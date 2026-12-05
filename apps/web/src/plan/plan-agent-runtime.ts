@@ -1,7 +1,7 @@
 import { followPlanEvents } from './plan-agent-client.ts';
 import { usePlanAgentStore } from './plan-agent-store.ts';
 import { usePlanStore } from './plan-store.ts';
-import { showError, showNotice } from '../lib/notices.ts';
+import { showNotice } from '../lib/notices.ts';
 import { useProjectStore } from '../project/project-store.ts';
 
 import type { PlanEvent } from '@nautink/contracts/plan-events';
@@ -52,13 +52,51 @@ export function handlePlanEvent(event: PlanEvent): void {
   }
 }
 
-/** Follows plan events until `signal` aborts, after reading what already waits. */
-export async function runPlanEvents(signal: AbortSignal): Promise<void> {
-  void usePlanAgentStore.getState().loadTrust();
+/** The first wait before following the stream again; it doubles up to `MAX_RETRY_MS`. */
+const FIRST_RETRY_MS: number = 1000;
+const MAX_RETRY_MS: number = 30_000;
+const RETRY_FACTOR: number = 2;
+
+/** Waits `ms`, or less when `signal` aborts. */
+async function pause(ms: number, signal: AbortSignal): Promise<void> {
+  await new Promise<void>((resolve) => {
+    const timer: ReturnType<typeof setTimeout> = setTimeout(resolve, ms);
+    signal.addEventListener(
+      'abort',
+      () => {
+        clearTimeout(timer);
+        resolve();
+      },
+      { once: true },
+    );
+  });
+}
+
+/** Reads what already waits, then follows the stream until it ends; `false` when no server answered. */
+async function followOnce(signal: AbortSignal): Promise<boolean> {
+  if (!(await usePlanAgentStore.getState().syncTrust())) {
+    return false;
+  }
   try {
     await followPlanEvents(signal, handlePlanEvent);
-  } catch (err) {
-    const message: string = err instanceof Error ? err.message : String(err);
-    showError(`Stopped listening for coding agents. ${message}`);
+  } catch {
+    // The server went away mid-stream; follow it again once it is back.
+  }
+  return true;
+}
+
+/**
+ * Follows plan events until `signal` aborts. When the server cannot be reached, or the stream ends,
+ * it tries again quietly, waiting longer each time: the app also runs without the server.
+ */
+export async function runPlanEvents(
+  signal: AbortSignal,
+  wait: (ms: number, signal: AbortSignal) => Promise<void> = pause,
+): Promise<void> {
+  let retryMs: number = FIRST_RETRY_MS;
+  while (!signal.aborted) {
+    const isConnected: boolean = await followOnce(signal);
+    retryMs = isConnected ? FIRST_RETRY_MS : Math.min(retryMs * RETRY_FACTOR, MAX_RETRY_MS);
+    await wait(retryMs, signal);
   }
 }

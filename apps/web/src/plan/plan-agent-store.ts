@@ -22,6 +22,8 @@ export interface PlanAgentState {
   loadProposals: (slug: string) => Promise<void>;
   decide: (proposal: Proposal, accept: number[]) => Promise<void>;
   loadTrust: () => Promise<void>;
+  /** Reads the trust state without a notice; `false` when the server cannot be reached. */
+  syncTrust: () => Promise<boolean>;
   answerTrust: (repo: string, isAllowed: boolean) => Promise<void>;
 }
 
@@ -70,8 +72,18 @@ async function readTrust(set: SetAgent, read: () => Promise<TrustState>): Promis
   }
 }
 
-function trustActions(set: SetAgent): Pick<PlanAgentState, 'loadTrust' | 'answerTrust'> {
+function trustActions(
+  set: SetAgent,
+): Pick<PlanAgentState, 'loadTrust' | 'syncTrust' | 'answerTrust'> {
   return {
+    syncTrust: async (): Promise<boolean> => {
+      try {
+        set({ trustRequests: (await fetchTrust()).pending });
+        return true;
+      } catch {
+        return false;
+      }
+    },
     loadTrust: async (): Promise<void> => {
       await readTrust(set, async () => fetchTrust());
     },
