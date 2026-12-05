@@ -3,8 +3,14 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
 
+import { PendingStore } from './pending-store.ts';
 import { nautinkDir, newToken, writePrivateFile } from './server-file.ts';
 
+import type {
+  AgentQuestion,
+  AskQuestionRequest,
+  PlanActivity,
+} from '@nautink/contracts/plan-agent';
 import type { PlanEvent, TrustRequest, TrustState } from '@nautink/contracts/plan-events';
 import type {
   Proposal,
@@ -96,40 +102,17 @@ function readTrusted(file: string): string[] {
   }
 }
 
-interface Waiting {
-  proposal: Proposal;
-  settled: Promise<Proposal>;
-  settle: (proposal: Proposal) => void;
-}
-
-/** A proposal with a promise that resolves once the user decides it. */
-function waitingFor(proposal: Proposal): Waiting {
-  const resolvers: ((settled: Proposal) => void)[] = [];
-  const settled: Promise<Proposal> = new Promise<Proposal>((resolve) => {
-    resolvers.push(resolve);
-  });
-  return {
-    proposal,
-    settled,
-    settle: (decided: Proposal): void => {
-      resolvers.forEach((resolve: (value: Proposal) => void) => {
-        resolve(decided);
-      });
-    },
-  };
-}
-
-/** Proposals by id. A proposal stays until the user decides; the agent may wait for that. */
-export class ProposalStore {
-  private readonly proposals: Map<string, Waiting> = new Map<string, Waiting>();
+/** Proposals: an agent proposes, the user decides, the agent may wait for that. */
+export class ProposalStore extends PendingStore<Proposal> {
   private readonly events: PlanEvents;
 
   constructor(events: PlanEvents) {
+    super('proposal');
     this.events = events;
   }
 
   create(slug: string, request: ProposeRequest, operations: ProposalOperation[]): Proposal {
-    const proposal: Proposal = {
+    const proposal: Proposal = this.add({
       id: randomUUID(),
       slug,
       agent: request.agent,
@@ -138,50 +121,72 @@ export class ProposalStore {
       status: 'pending',
       acceptedIds: [],
       createdAt: Date.now(),
-    };
-    this.proposals.set(proposal.id, waitingFor(proposal));
+    });
     this.events.emit({ type: 'proposal', proposal });
     return proposal;
   }
 
-  get(slug: string, id: string): Proposal | null {
-    const found: Proposal | undefined = this.proposals.get(id)?.proposal;
-    return found?.slug === slug ? found : null;
-  }
-
-  /** The plan's proposals still waiting for the user, oldest first. */
-  pending(slug: string): Proposal[] {
-    return [...this.proposals.values()]
-      .map((waiting: Waiting) => waiting.proposal)
-      .filter((proposal: Proposal) => proposal.slug === slug && proposal.status === 'pending');
-  }
-
-  /** The proposal once decided, or as it is after `waitMs`. */
-  async wait(id: string, waitMs: number): Promise<Proposal> {
-    const waiting: Waiting | undefined = this.proposals.get(id);
-    if (waiting === undefined) {
-      throw new Error(`No proposal ${id}.`);
-    }
-    let timer: NodeJS.Timeout | undefined;
-    const timeout: Promise<Proposal> = new Promise<Proposal>((resolve) => {
-      timer = setTimeout(() => {
-        resolve(waiting.proposal);
-      }, waitMs);
-    });
-    const proposal: Proposal = await Promise.race([waiting.settled, timeout]);
-    clearTimeout(timer);
+  decide(id: string, status: ProposalStatus, acceptedIds: string[]): Proposal {
+    const proposal: Proposal = this.settle(id, { status, acceptedIds });
+    this.events.emit({ type: 'proposal-decided', proposal });
     return proposal;
   }
+}
 
-  settle(id: string, status: ProposalStatus, acceptedIds: string[]): Proposal {
-    const waiting: Waiting | undefined = this.proposals.get(id);
-    if (waiting === undefined) {
-      throw new Error(`No proposal ${id}.`);
-    }
-    waiting.proposal = { ...waiting.proposal, status, acceptedIds };
-    waiting.settle(waiting.proposal);
-    this.events.emit({ type: 'proposal-decided', proposal: waiting.proposal });
-    return waiting.proposal;
+/** Questions an agent asks; the user answers in the app. */
+export class QuestionStore extends PendingStore<AgentQuestion> {
+  private readonly events: PlanEvents;
+
+  constructor(events: PlanEvents) {
+    super('question');
+    this.events = events;
+  }
+
+  ask(slug: string, request: AskQuestionRequest): AgentQuestion {
+    const question: AgentQuestion = this.add({
+      id: randomUUID(),
+      slug,
+      agent: request.agent,
+      text: request.text,
+      choices: request.choices,
+      status: 'pending',
+      answer: null,
+      itemId: null,
+      createdAt: Date.now(),
+    });
+    this.events.emit({ type: 'question', question });
+    return question;
+  }
+
+  answer(id: string, answer: string, itemId: string): AgentQuestion {
+    const question: AgentQuestion = this.settle(id, { status: 'answered', answer, itemId });
+    this.events.emit({ type: 'question-answered', question });
+    return question;
+  }
+}
+
+/** The most lines kept per plan in the agent panel. */
+const MAX_ACTIVITY: number = 200;
+
+/** What happened in each plan, for the agent panel. Kept in memory; a restart clears it. */
+export class ActivityLog {
+  private readonly lines: Map<string, PlanActivity[]> = new Map<string, PlanActivity[]>();
+  private readonly events: PlanEvents;
+
+  constructor(events: PlanEvents) {
+    this.events = events;
+  }
+
+  add(slug: string, entry: Pick<PlanActivity, 'actor' | 'kind' | 'text'>): PlanActivity {
+    const activity: PlanActivity = { id: randomUUID(), slug, ...entry, at: Date.now() };
+    const lines: PlanActivity[] = [...this.list(slug), activity].slice(-MAX_ACTIVITY);
+    this.lines.set(slug, lines);
+    this.events.emit({ type: 'activity', activity });
+    return activity;
+  }
+
+  list(slug: string): PlanActivity[] {
+    return this.lines.get(slug) ?? [];
   }
 }
 
@@ -191,6 +196,8 @@ export class PlanHub {
   readonly events: PlanEvents = new PlanEvents();
   readonly trust: RepoTrust;
   readonly proposals: ProposalStore = new ProposalStore(this.events);
+  readonly questions: QuestionStore = new QuestionStore(this.events);
+  readonly activity: ActivityLog = new ActivityLog(this.events);
 
   constructor(homeDir: string, token: string = newToken()) {
     this.token = token;

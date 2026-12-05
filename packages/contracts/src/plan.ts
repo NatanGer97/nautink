@@ -114,6 +114,8 @@ export interface OptionItem {
   group: string | null;
   title: string;
   status: OptionStatus;
+  /** The ADR that records a chosen option (`ADR-012`), or `null`. */
+  decision: string | null;
   pros: string[];
   cons: string[];
 }
@@ -141,7 +143,7 @@ export interface TaskItem {
   acceptance: string;
 }
 
-/** Every item a plan file holds. Decisions live in the repo's ADR folder and come later. */
+/** Every item a plan file holds. A decision is an ADR in the repo, linked from its chosen option. */
 export type PlanItem = SectionItem | NoteItem | QuestionItem | OptionItem | DiagramItem | TaskItem;
 
 export type PlanItemKind = PlanItem['kind'];
@@ -175,6 +177,7 @@ export const planItemSchema: z.ZodType<PlanItem> = z.discriminatedUnion('kind', 
     group: z.string().nullable(),
     title: z.string(),
     status: z.enum(['open', 'chosen', 'rejected']),
+    decision: z.string().nullable().default(null),
     pros: z.array(z.string()),
     cons: z.array(z.string()),
   }),

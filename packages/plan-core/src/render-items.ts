@@ -25,7 +25,7 @@ export const TAG_HEADINGS: Readonly<Record<NoteTag, string>> = {
 
 export const QUESTIONS_HEADING: string = 'Questions';
 
-function idComment(id: string): string {
+export function idComment(id: string): string {
   return `<!-- nautink:item ${id} -->`;
 }
 
@@ -44,7 +44,9 @@ export function renderQuestion(item: QuestionItem): string {
 export function renderOption(item: OptionItem): string[] {
   return [
     `## ${item.title} ${idComment(item.id)}`,
-    `Status: ${item.status}`,
+    item.decision === null
+      ? `Status: ${item.status}`
+      : `Status: ${item.status}, see ${item.decision}`,
     ...item.pros.map((pro: string) => `- Pro: ${pro}`),
     ...item.cons.map((con: string) => `- Con: ${con}`),
   ];
