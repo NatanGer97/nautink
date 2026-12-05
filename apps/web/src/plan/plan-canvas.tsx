@@ -12,12 +12,14 @@ import { useIsDarkTheme } from '../lib/use-is-dark-theme.ts';
 import type { PlanFlow, PlanFlowNode } from './plan-layout.ts';
 import type { ReviewedPlan } from './plan-review.ts';
 import type { Plan } from '@nautink/contracts/plan';
+import type { AgentQuestion } from '@nautink/contracts/plan-agent';
 import type { Proposal } from '@nautink/contracts/plan-proposal';
 import type { FitViewOptions } from '@xyflow/react';
 import type { ReactElement } from 'react';
 
 const MIN_ZOOM: number = 0.1;
 const MAX_ZOOM: number = 2;
+const NO_QUESTIONS: readonly AgentQuestion[] = [];
 const FIT: FitViewOptions = { padding: 0.08, maxZoom: 1 };
 
 /**
@@ -27,16 +29,19 @@ const FIT: FitViewOptions = { padding: 0.08, maxZoom: 1 };
 export function PlanCanvas({
   plan,
   proposal,
+  asked = NO_QUESTIONS,
 }: {
   plan: Plan;
   /** A proposal to show on the plan while the user reviews it. */
   proposal?: Proposal | undefined;
+  /** The agent's questions waiting for the user. */
+  asked?: readonly AgentQuestion[];
 }): ReactElement {
   const isDark: boolean = useIsDarkTheme();
   const flow: PlanFlow = useMemo(() => {
-    const reviewed: ReviewedPlan = reviewedPlan(plan, proposal);
+    const reviewed: ReviewedPlan = reviewedPlan(plan, proposal, asked);
     return markFlow(planFlow(reviewed.plan), reviewed.marks);
-  }, [plan, proposal]);
+  }, [plan, proposal, asked]);
   // The theme hides the canvas until it is fitted (react-flow-theme.css); `fitView` fits on init.
   const [isFitted, setIsFitted] = useState<boolean>(false);
   return (

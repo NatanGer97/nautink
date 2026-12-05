@@ -70,6 +70,8 @@ beforeEach(() => {
     ['GET /api/folder', (): Response => json({ folder: '/home/me/app' })],
     ['GET /api/files', (): Response => json({ folder: '/home/me/app', files: [] })],
     ['GET /api/plans/events', (): Response => events([])],
+    ['GET /api/plans/team-workspaces/questions', (): Response => json({ questions: [] })],
+    ['GET /api/plans/team-workspaces/activity', (): Response => json({ activity: [] })],
   ]);
   vi.stubGlobal(
     'fetch',
