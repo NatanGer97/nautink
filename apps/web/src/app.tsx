@@ -8,6 +8,8 @@ import { buildShellCommands } from './commands/shell-commands.ts';
 import { useRegisterCommands } from './commands/use-commands.ts';
 import { useViewCommands } from './edit/use-view-commands.ts';
 import { FeatureHost } from './feature-host.tsx';
+import { ConflictDialogHost } from './project/project-lazy.tsx';
+import { useProjectFolder } from './project/use-project-folder.ts';
 import { useReviewHistoryGuard } from './review/review-history-guard.ts';
 import { AppShell } from './shell/app-shell.tsx';
 import { TemplatesDialog } from './shell/templates-dialog.tsx';
@@ -40,6 +42,7 @@ export function App(): ReactElement {
   useWorkspaceCommands();
   useTwoTabNotice();
   useChatFeature();
+  useProjectFolder();
   useRegisterCommands(SHELL_COMMANDS);
   // After the shell's: palette groups keep their order (Panels before View).
   useViewCommands();
@@ -49,6 +52,7 @@ export function App(): ReactElement {
       <CommandPalette />
       <TemplatesDialog />
       <FeatureHost />
+      <ConflictDialogHost />
       <Toaster theme={theme} />
       <ChatAnnouncer />
     </TooltipProvider>

@@ -59,6 +59,14 @@ user making it run on your behalf. These defenses are in place:
   run commands or give Claude instructions on its own. Claude can still read those files with its
   tools, like any other file. Choose only folders whose contents you are fine with sending to
   Claude.
+- **Project folder mode writes only `.md` and `.mmd` files.** When you choose a project folder
+  (ADR-004), the server lists, reads and writes files in it for the web app. The folder must be inside
+  your home folder (the same check as the codebase folder). Paths are relative, may not contain `..`,
+  and must end in `.md` or `.mmd`; a path that leads outside the folder, including through a symlink,
+  is refused, and a symlink itself is never opened. Files are limited to 2 MB. Each write names the
+  hash of the text it was made from, so a file changed on disk is never overwritten without asking
+  you. The folder and file routes also refuse any request whose `Origin` is not a page on
+  this machine (`localhost`, `127.0.0.1` or `[::1]`).
 
 Things that are **out of scope**: anything another program running as your user can already do
 (it can run `claude` itself), and the behavior of the Claude Code CLI or the Anthropic API.
