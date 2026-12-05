@@ -30,28 +30,30 @@ function PlanHeader({ result }: { result: PlanReadResponse | null }): ReactEleme
   const closePlan: () => void = usePlanStore((state) => state.closePlan);
   const meta: PlanReadResponse['plan']['meta'] | undefined = result?.plan.meta;
   return (
-    <header className="flex shrink-0 items-center gap-3 border-b border-border-subtle bg-panel px-4 py-2">
-      <h1 className="truncate text-sm font-semibold text-foreground">{meta?.title ?? slug}</h1>
+    <header className="flex shrink-0 flex-col gap-1 border-b border-border-subtle bg-panel px-4 py-2">
+      <div className="flex min-w-0 items-center gap-3">
+        <h1 className="truncate text-sm font-semibold text-foreground">{meta?.title ?? slug}</h1>
+        {meta === undefined ? null : (
+          <span className="truncate text-xs text-muted-foreground">
+            {meta.status} · {meta.source}
+          </span>
+        )}
+        {result === null || result.problems.length === 0 ? null : (
+          <span className="shrink-0 rounded-xs bg-warning-bg px-1.5 text-2xs font-medium text-warning">
+            {problemCount(result.problems)}
+          </span>
+        )}
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label="Close plan"
+          className="ml-auto shrink-0"
+          onClick={closePlan}
+        >
+          <X aria-hidden="true" />
+        </Button>
+      </div>
       {meta === undefined || slug === null ? null : <PhaseBar slug={slug} meta={meta} />}
-      {meta === undefined ? null : (
-        <span className="truncate text-xs text-muted-foreground">
-          {meta.status} · {meta.source}
-        </span>
-      )}
-      {result === null || result.problems.length === 0 ? null : (
-        <span className="shrink-0 rounded-xs bg-warning-bg px-1.5 text-2xs font-medium text-warning">
-          {problemCount(result.problems)}
-        </span>
-      )}
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        aria-label="Close plan"
-        className="ml-auto"
-        onClick={closePlan}
-      >
-        <X aria-hidden="true" />
-      </Button>
     </header>
   );
 }
