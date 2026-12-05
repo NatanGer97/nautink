@@ -11,6 +11,7 @@ import { ProjectFolder } from './project-folder.ts';
 import {
   readServerFile,
   removeServerFile,
+  removeServerFileOnSignal,
   serverFilePath,
   writeServerFile,
 } from './server-file.ts';
@@ -81,6 +82,17 @@ describe('startServer', () => {
       });
     });
     expect(readServerFile(home)).toBeNull();
+  });
+
+  it('removes server.json and exits when the process is stopped', async () => {
+    const home = await makeTempDir('start-signal');
+    writeServerFile(home, { pid: process.pid, port: 1, token: 't' });
+    const exit = vi.spyOn(process, 'exit').mockImplementation((() => undefined) as never);
+    removeServerFileOnSignal(home);
+    process.emit('SIGTERM');
+    expect(readServerFile(home)).toBeNull();
+    expect(exit).toHaveBeenCalledWith(143);
+    process.removeAllListeners('SIGINT');
   });
 
   it('leaves a server.json that another server wrote since', async () => {

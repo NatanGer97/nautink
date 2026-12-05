@@ -1,14 +1,18 @@
 import { Button } from '@nautink/ui/components/button';
 import { cn } from '@nautink/ui/lib/utils';
 import { X } from 'lucide-react';
+import { useEffect } from 'react';
 
+import { firstProposal, usePlanAgentStore } from './plan-agent-store.ts';
 import { PlanCanvas } from './plan-canvas.tsx';
 import { FRAME_LABELS } from './plan-layout.ts';
+import { PlanReviewBar } from './plan-review-bar.tsx';
 import { usePlanStore } from './plan-store.ts';
 
 import type { PlanLoadStatus } from './plan-store.ts';
 import type { PlanProblem } from '@nautink/contracts/plan';
 import type { PlanReadResponse } from '@nautink/contracts/plan-api';
+import type { Proposal } from '@nautink/contracts/plan-proposal';
 import type { ReactElement } from 'react';
 
 // The open plan in place of the diagram canvas: a header, the frames, and what is wrong in the files.
@@ -72,17 +76,16 @@ function ProblemList({ problems }: { problems: readonly PlanProblem[] }): ReactE
   );
 }
 
-function PlanBody({
-  status,
-  result,
-  error,
-}: {
+interface PlanBodyProps {
   status: PlanLoadStatus;
   result: PlanReadResponse | null;
   error: string | null;
-}): ReactElement {
+  proposal: Proposal | undefined;
+}
+
+function PlanBody({ status, result, error, proposal }: PlanBodyProps): ReactElement {
   if (result !== null) {
-    return <PlanCanvas plan={result.plan} />;
+    return <PlanCanvas plan={result.plan} proposal={proposal} />;
   }
   const message: string =
     status === 'error' ? `Could not read this plan. ${error ?? ''}` : 'Reading the plan…';
@@ -101,17 +104,36 @@ function PlanBody({
   );
 }
 
-/** The open plan: its header, its canvas, and the problems found in its files. */
+/** The first proposal waiting for the open plan, read from the server when the plan opens. */
+function usePendingProposal(slug: string | null): Proposal | undefined {
+  const proposal: Proposal | undefined = usePlanAgentStore((state) =>
+    firstProposal(state.proposals, slug),
+  );
+  useEffect(() => {
+    if (slug !== null) {
+      void usePlanAgentStore.getState().loadProposals(slug);
+    }
+  }, [slug]);
+  return proposal;
+}
+
+/** The open plan: its header, its canvas, the agent's proposal, and the problems in its files. */
 export function PlanView(): ReactElement {
   const status: PlanLoadStatus = usePlanStore((state) => state.status);
   const result: PlanReadResponse | null = usePlanStore((state) => state.result);
   const error: string | null = usePlanStore((state) => state.error);
+  const proposal: Proposal | undefined = usePendingProposal(
+    usePlanStore((state) => state.openSlug),
+  );
   return (
     <main aria-label="Plan" className="flex h-full min-w-0 flex-1 flex-col bg-background">
       <PlanHeader result={result} />
       <div className="relative min-h-0 flex-1 bg-[radial-gradient(var(--grid-dot)_1px,transparent_1px)] bg-size-[20px_20px]">
-        <PlanBody status={status} result={result} error={error} />
+        <PlanBody status={status} result={result} error={error} proposal={proposal} />
       </div>
+      {proposal === undefined || result === null ? null : (
+        <PlanReviewBar key={proposal.id} proposal={proposal} plan={result.plan} />
+      )}
       <ProblemList problems={result?.problems ?? []} />
     </main>
   );

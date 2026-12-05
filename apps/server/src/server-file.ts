@@ -2,6 +2,7 @@ import { SERVER_FILE_VERSION, serverFileSchema } from '@nautink/contracts/plan-e
 import { randomBytes } from 'node:crypto';
 import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import process from 'node:process';
 
 import type { ServerFile } from '@nautink/contracts/plan-events';
 
@@ -53,5 +54,24 @@ export function readServerFile(homeDir: string): ServerFile | null {
 export function removeServerFile(homeDir: string, pid: number): void {
   if (readServerFile(homeDir)?.pid === pid) {
     rmSync(serverFilePath(homeDir), { force: true });
+  }
+}
+
+/** Exit codes for a stop by signal: 128 + the signal's number. */
+const SIGNAL_EXIT_CODES: Readonly<Record<'SIGINT' | 'SIGTERM', number>> = {
+  SIGINT: 130,
+  SIGTERM: 143,
+};
+
+/**
+ * Ctrl+C or a kill ends the process without closing the server, so `server.json` would stay behind.
+ * For the entry points only: removes it, then exits.
+ */
+export function removeServerFileOnSignal(homeDir: string): void {
+  for (const signal of ['SIGINT', 'SIGTERM'] as const) {
+    process.once(signal, () => {
+      removeServerFile(homeDir, process.pid);
+      process.exit(SIGNAL_EXIT_CODES[signal]);
+    });
   }
 }

@@ -3,6 +3,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { createProcessLogger } from '@nautink/server/logger';
 import { runMcpServer } from '@nautink/server/mcp';
 import { startServer } from '@nautink/server/server';
+import { removeServerFileOnSignal } from '@nautink/server/server-file';
 import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import os from 'node:os';
@@ -38,6 +39,8 @@ async function runMcp(): Promise<void> {
   };
   await runMcpServer(deps, new StdioServerTransport());
 }
+
+removeServerFileOnSignal(os.homedir());
 
 process.exitCode = await run(process.argv.slice(FIRST_ARG), {
   env: process.env,

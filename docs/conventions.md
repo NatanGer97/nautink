@@ -105,7 +105,7 @@ still fire.
 
 | Budget | Gzip | Measured when set |
 |---|---|---|
-| Entry script (`index-*.js`) | 168 kB | 160.2 kB |
+| Entry script (`index-*.js`) | 183 kB | 174.3 kB (raised when the plan agent host moved the workspace store from a preloaded chunk into the entry; the initial JavaScript did not grow) |
 | Initial JavaScript (entry + the chunks `index.html` preloads) | 249 kB | 236.7 kB |
 | `monaco-setup` (the code drawer) | 1045 kB | 994.7 kB |
 | `editor.worker` (Monaco's worker) | 97 kB | 92.4 kB |

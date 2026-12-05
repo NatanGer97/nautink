@@ -6,6 +6,7 @@ import { useIsDarkTheme } from '../lib/use-is-dark-theme.ts';
 import { renderDiagram } from '../preview/render-diagram.ts';
 
 import type { FrameNode, ItemNode } from './plan-layout.ts';
+import type { ReviewMark } from './plan-review.ts';
 import type { RenderOutcome } from '../preview/render-diagram.ts';
 import type {
   DiagramItem,
@@ -242,8 +243,45 @@ export function ItemCard({ item }: { item: PlanItem }): ReactElement {
   }
 }
 
+const REVIEW_CLASSES: Readonly<Record<ReviewMark, string>> = {
+  added: 'outline-2 outline-offset-2 outline-success outline-dashed',
+  changed: 'outline-2 outline-offset-2 outline-warning',
+  removed: 'opacity-55 [&_p]:line-through',
+};
+
+const REVIEW_LABELS: Readonly<Record<ReviewMark, string>> = {
+  added: 'Proposed',
+  changed: 'Changed',
+  removed: 'Removed',
+};
+
+const REVIEW_BADGES: Readonly<Record<ReviewMark, string>> = {
+  added: 'bg-success text-panel',
+  changed: 'bg-warning text-panel',
+  removed: 'bg-destructive text-panel',
+};
+
 function ItemNodeView({ data }: NodeProps<ItemNode>): ReactElement {
-  return <ItemCard item={data.item} />;
+  const { review } = data;
+  if (review === undefined) {
+    return <ItemCard item={data.item} />;
+  }
+  return (
+    <div
+      data-review={review}
+      className={cn('relative h-full w-full rounded-track', REVIEW_CLASSES[review])}
+    >
+      <ItemCard item={data.item} />
+      <span
+        className={cn(
+          'absolute -top-2 right-2 rounded-xs px-1.5 text-2xs font-semibold',
+          REVIEW_BADGES[review],
+        )}
+      >
+        {REVIEW_LABELS[review]}
+      </span>
+    </div>
+  );
 }
 
 /** React Flow node types for the plan canvas. */
