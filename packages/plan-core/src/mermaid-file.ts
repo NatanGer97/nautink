@@ -27,7 +27,8 @@ function diagramKind(idLine: MermaidIdLine | null, file: string): [DiagramKind, 
 
 /** Reads one `.mmd` file of the plan folder. */
 export function readMermaidFile(file: string, text: string): ParsedFile {
-  const lines: string[] = text.replace(/\r\n/g, '\n').split('\n');
+  // The file's last newline ends the file, not the code, so the code reads the same as it is written.
+  const lines: string[] = text.replace(/\r\n/g, '\n').replace(/\n$/, '').split('\n');
   const idLine: MermaidIdLine | null = mermaidIdLine(lines[0] ?? '');
   const code: string = (idLine === null ? lines : lines.slice(1)).join('\n');
   const [kind, problems] = diagramKind(idLine, file);

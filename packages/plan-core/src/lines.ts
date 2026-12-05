@@ -61,6 +61,14 @@ export function blockCode(lines: readonly SourceLine[], openIndex: number): stri
   return body.join('\n');
 }
 
+/** The level of a Markdown heading outside a fence (`##` is 2), or `null` for any other line. */
+export function headingLevel(source: SourceLine): number | null {
+  if (source.fence !== 'none') {
+    return null;
+  }
+  return /^(#{1,6})\s/.exec(source.text)?.[1]?.length ?? null;
+}
+
 /** A Markdown heading of exactly `level` (`##` for 2) outside a fence, or `null`. */
 export function headingText(source: SourceLine, level: number): string | null {
   if (source.fence !== 'none') {
