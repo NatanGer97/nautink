@@ -39,6 +39,18 @@ export interface ChatMessage {
   agent?: AgentId | undefined;
 }
 
+/**
+ * Where a diagram lives in the project folder (ADR-004): the file, which Mermaid block in a `.md`
+ * file (`null` for a `.mmd` file, which is one diagram), and the file's hash and the diagram's code
+ * when they last matched. Code that differs from `code` has changes not yet written to the file.
+ */
+export interface DiagramFileLink {
+  path: string;
+  block: number | null;
+  hash: string;
+  code: string;
+}
+
 /** One diagram of the workspace. */
 export interface Diagram {
   id: string;
@@ -56,6 +68,8 @@ export interface Diagram {
   draft: string;
   createdAt: number;
   updatedAt: number;
+  /** Set for a diagram opened from the project folder (ADR-004). Missing: browser storage only. */
+  file?: DiagramFileLink | undefined;
 }
 
 export type VersionKind = 'claude' | 'manual' | 'restore';
@@ -112,6 +126,13 @@ export const chatMessageSchema: z.ZodType<ChatMessage> = z.object({
   agent: agentIdSchema.optional(),
 });
 
+export const diagramFileLinkSchema: z.ZodType<DiagramFileLink> = z.object({
+  path: z.string().min(1),
+  block: z.number().int().nonnegative().nullable(),
+  hash: z.string(),
+  code: z.string(),
+});
+
 export const diagramSchema: z.ZodType<Diagram> = z.object({
   id: z.string().min(1),
   title: z.string(),
@@ -125,6 +146,7 @@ export const diagramSchema: z.ZodType<Diagram> = z.object({
   draft: z.string(),
   createdAt: z.number(),
   updatedAt: z.number(),
+  file: diagramFileLinkSchema.optional(),
 });
 
 export const versionSchema: z.ZodType<Version> = z.object({
