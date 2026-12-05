@@ -74,9 +74,13 @@ describe('/api/folder', () => {
     expect(malformed.status).toBe(403);
   });
 
-  it('accepts a request from its own origin', async () => {
+  it('accepts a request from its own origin, and from the dev server on another local port', async () => {
     const response = await fetch(`${server.url}/api/folder`, { headers: { Origin: server.url } });
     expect(response.status).toBe(200);
+    const dev = await fetch(`${server.url}/api/folder`, {
+      headers: { Origin: 'http://localhost:5190' },
+    });
+    expect(dev.status).toBe(200);
   });
 });
 
