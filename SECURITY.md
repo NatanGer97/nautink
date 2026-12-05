@@ -67,6 +67,11 @@ user making it run on your behalf. These defenses are in place:
   hash of the text it was made from, so a file changed on disk is never overwritten without asking
   you. The folder and file routes also refuse any request whose `Origin` is not a page on
   this machine (`localhost`, `127.0.0.1` or `[::1]`).
+- **Plans are read only from `docs/plan/` in the project folder.** The plan routes read plan folders
+  (`docs/plan/<slug>/`, ADR-005) through the same folder checks and the same `Origin` check. A plan
+  name must be lowercase letters, digits and dashes, so it cannot climb out of `docs/plan/`. Only
+  the plan folder's own `.md`, `.mmd` and `.layout.json` files are read, never a subfolder or a
+  symlink, and each is limited to 2 MB. The plan routes do not write files.
 
 Things that are **out of scope**: anything another program running as your user can already do
 (it can run `claude` itself), and the behavior of the Claude Code CLI or the Anthropic API.

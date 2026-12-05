@@ -7,6 +7,7 @@ import { guardHost } from './host-guard.ts';
 import { NOT_FOUND, sendError } from './http-errors.ts';
 import { createInfoRouter } from './info-routes.ts';
 import { parseJsonBody } from './json-body.ts';
+import { createPlanRouter } from './plan-routes.ts';
 import { RepoSelection } from './repo-selection.ts';
 import { serveWebApp } from './web-app.ts';
 
@@ -39,6 +40,7 @@ export function createApp(options: AppOptions): Express {
   app.use(parseJsonBody);
   app.use(createInfoRouter({ ...options, repoSelection }));
   app.use(createFolderRouter({ projectFolder: options.projectFolder, homeDir: options.homeDir }));
+  app.use(createPlanRouter({ projectFolder: options.projectFolder }));
   app.post(API_ROUTES.chat, createChatHandler({ ...options, repoSelection }));
   app.use('/api', (req: Request, res: Response) => {
     sendError(res, NOT_FOUND, `Not found: ${req.method} ${req.originalUrl}`);
