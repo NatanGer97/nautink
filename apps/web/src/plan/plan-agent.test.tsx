@@ -93,6 +93,20 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+/** Runs the stream loop for `rounds` rounds and returns each wait before the next one. */
+async function runRounds(rounds: number): Promise<number[]> {
+  const controller: AbortController = new AbortController();
+  const waits: number[] = [];
+  await runPlanEvents(controller.signal, async (ms: number) => {
+    waits.push(ms);
+    if (waits.length >= rounds) {
+      controller.abort();
+    }
+    await Promise.resolve();
+  });
+  return waits;
+}
+
 /** Error toasts, spied: `setup.ts` loads sonner before this file could mock it. */
 function spyErrors(): MockInstance<typeof toast.error> {
   return vi.spyOn(toast, 'error');
@@ -214,7 +228,7 @@ describe('plan events', () => {
       ]),
     );
     render(<Toaster />);
-    await runPlanEvents(new AbortController().signal);
+    expect(await runRounds(1)).toEqual([1000]);
     expect(usePlanAgentStore.getState().proposals).toEqual([PROPOSAL]);
     expect(
       await screen.findByText('claude-code proposed changes to the plan team-workspaces.'),
@@ -229,20 +243,31 @@ describe('plan events', () => {
     handlePlanEvent({ type: 'trust-decided', repo: '/r', isAllowed: false });
   });
 
-  it('opens the plan from the notice, and reports a lost stream', async () => {
+  it('opens the plan from the notice', async () => {
     const user = userEvent.setup();
-    const errors: MockInstance<typeof toast.error> = spyErrors();
     render(<Toaster />);
     handlePlanEvent({ type: 'proposal', proposal: PROPOSAL });
     await user.click(await screen.findByRole('button', { name: 'Review' }));
     await waitFor(() => {
       expect(usePlanStore.getState().openSlug).toBe('team-workspaces');
     });
+  });
+
+  it('follows the stream again, quietly and less often, while the server is away', async () => {
+    const errors: MockInstance<typeof toast.error> = spyErrors();
     answers.set('GET /api/plans/events', (): Response => json({ error: 'No events.' }, 500));
-    await runPlanEvents(new AbortController().signal);
-    expect(errors).toHaveBeenCalledWith(
-      expect.stringMatching(/^Stopped listening for coding agents\./),
-      expect.anything(),
-    );
+    expect(await runRounds(2)).toEqual([1000, 1000]);
+    answers.set('GET /api/plans/trust', (): Response => json({ error: 'No server.' }, 502));
+    expect(await runRounds(6)).toEqual([2000, 4000, 8000, 16_000, 30_000, 30_000]);
+    expect(errors).not.toHaveBeenCalled();
+    const trustCalls = (): number => calls.filter((call) => call.url === '/api/plans/trust').length;
+    const before: number = trustCalls();
+    const controller: AbortController = new AbortController();
+    const running: Promise<void> = runPlanEvents(controller.signal);
+    await waitFor(() => {
+      expect(trustCalls()).toBe(before + 1);
+    });
+    controller.abort();
+    await running;
   });
 });
