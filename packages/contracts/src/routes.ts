@@ -5,6 +5,10 @@ export interface ApiRoutes {
   readonly repo: '/api/repo';
   readonly chat: '/api/chat';
   readonly models: '/api/models';
+  readonly folder: '/api/folder';
+  readonly files: '/api/files';
+  readonly fileContent: '/api/files/content';
+  readonly fileEvents: '/api/files/events';
 }
 
 export const API_ROUTES: ApiRoutes = {
@@ -13,6 +17,10 @@ export const API_ROUTES: ApiRoutes = {
   repo: '/api/repo',
   chat: '/api/chat',
   models: '/api/models',
+  folder: '/api/folder',
+  files: '/api/files',
+  fileContent: '/api/files/content',
+  fileEvents: '/api/files/events',
 };
 
 export type ApiRoute = ApiRoutes[keyof ApiRoutes];
