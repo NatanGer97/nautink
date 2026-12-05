@@ -5,6 +5,7 @@ import type { ParseArgsOptionsConfig } from 'node:util';
 /** What one `nautink` invocation asks for. `port: null` leaves the port to the server (`API_PORT`, 8791). */
 export type CliCommand =
   | { kind: 'run'; port: number | null; shouldOpen: boolean }
+  | { kind: 'mcp' }
   | { kind: 'help' }
   | { kind: 'version' };
 
@@ -23,8 +24,13 @@ const OPTIONS: ParseArgsOptionsConfig = {
 };
 
 export const HELP_TEXT: string = `Usage: nautink [options]
+       nautink mcp
 
 Starts Nautink on http://127.0.0.1 and opens it in your browser.
+
+\`nautink mcp\` is the MCP server a coding agent starts: it gives the agent the plan tools and
+starts Nautink when it is not running. Add it to Claude Code with:
+  claude mcp add nautink -- npx nautink mcp
 
 Options:
   --port <number>  Port to listen on (default: API_PORT, or 8791)
@@ -32,7 +38,7 @@ Options:
   -h, --help       Show this help
   -v, --version    Show the version
 
-Environment: API_PORT, CLAUDE_BIN, CODEX_BIN, REPO_DIR (see the README).`;
+Environment: API_PORT, CLAUDE_BIN, CODEX_BIN, REPO_DIR, NAUTINK_MCP_WAIT_SECONDS (see the README).`;
 
 function toPort(value: string | undefined): number {
   if (value === undefined) {
@@ -68,6 +74,12 @@ function readRun(options: OptionToken[]): CliCommand {
 
 /** Reads the command line. Throws one clear error for anything it does not understand. */
 export function parseCliArgs(argv: readonly string[]): CliCommand {
+  if (argv[0] === 'mcp') {
+    if (argv.length > 1) {
+      throw new Error(`nautink mcp takes no options, got '${argv.slice(1).join(' ')}'.`);
+    }
+    return { kind: 'mcp' };
+  }
   const { tokens } = parseArgs({ args: [...argv], options: OPTIONS, strict: false, tokens: true });
   tokens.forEach(checkToken);
   const options: OptionToken[] = tokens.filter((token: Token) => token.kind === 'option');

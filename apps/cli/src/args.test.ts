@@ -45,4 +45,11 @@ describe('parseCliArgs', () => {
       "Option '--port' needs a value. Run nautink --help to see the options.",
     );
   });
+
+  it('reads the mcp command, which takes no options', () => {
+    expect(parseCliArgs(['mcp'])).toEqual({ kind: 'mcp' });
+    expect(() => parseCliArgs(['mcp', '--port', '1'])).toThrow(
+      "nautink mcp takes no options, got '--port 1'.",
+    );
+  });
 });

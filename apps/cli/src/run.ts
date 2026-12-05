@@ -18,6 +18,8 @@ export interface RunDeps {
   startServer: (options: StartOptions) => Promise<Server>;
   /** Resolves to a hint for the user when no browser could be opened, else `null`. */
   openBrowser: (url: string, platform: NodeJS.Platform) => Promise<string | null>;
+  /** Serves the plan tools on stdio (`nautink mcp`); the process stays up while the agent runs. */
+  runMcp: () => Promise<void>;
 }
 
 type RunCommand = Extract<CliCommand, { kind: 'run' }>;
@@ -43,22 +45,26 @@ async function startAndOpen(command: RunCommand, deps: RunDeps): Promise<number>
   return 0;
 }
 
+async function runCommand(command: CliCommand, deps: RunDeps): Promise<number> {
+  if (command.kind === 'help') {
+    deps.logger.info(HELP_TEXT);
+  } else if (command.kind === 'version') {
+    deps.logger.info(deps.version);
+  } else if (command.kind === 'mcp') {
+    await deps.runMcp();
+  } else {
+    return startAndOpen(command, deps);
+  }
+  return 0;
+}
+
 /**
  * Runs one `nautink` invocation and resolves to its exit code. On success the server keeps
  * running (it holds the process open) until the user stops it.
  */
 export async function run(argv: readonly string[], deps: RunDeps): Promise<number> {
   try {
-    const command: CliCommand = parseCliArgs(argv);
-    if (command.kind === 'help') {
-      deps.logger.info(HELP_TEXT);
-      return 0;
-    }
-    if (command.kind === 'version') {
-      deps.logger.info(deps.version);
-      return 0;
-    }
-    return await startAndOpen(command, deps);
+    return await runCommand(parseCliArgs(argv), deps);
   } catch (err) {
     deps.logger.error(messageOf(err));
     return 1;
