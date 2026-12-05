@@ -85,7 +85,47 @@ function stepTool(deps: ToolDeps): PlanTool {
   );
 }
 
-/** The phase, question and step tools. */
+function handoffTool(deps: ToolDeps): PlanTool {
+  const wait: string = String(deps.waitSeconds);
+  return apiTool(
+    deps,
+    {
+      name: 'handoff',
+      description: `Asks the user to hand the plan off in the Nautink app, where they check what is missing and choose where the tasks go: prompts for a coding agent, a plan file, or GitHub issues. Waits up to ${wait} s, then answers "pending": call get_handoff later. The result lists the files written, the issues made, and a prompt per task in dependency order: start the first one on a new branch.`,
+      inputSchema: { slug: planSlugSchema },
+    },
+    {
+      method: 'POST',
+      route: (args: ToolArgs) => `${planRoute(slugOf(args), 'handoff-asks')}?wait=${wait}`,
+    },
+  );
+}
+
+function getHandoffTool(deps: ToolDeps): PlanTool {
+  const wait: string = String(deps.waitSeconds);
+  return apiTool(
+    deps,
+    {
+      name: 'get_handoff',
+      description: `Reads a handoff you asked for, waiting up to ${wait} s for the user.`,
+      inputSchema: { slug: planSlugSchema, id: z.string() },
+    },
+    {
+      method: 'GET',
+      route: (args: ToolArgs) =>
+        `${planRoute(slugOf(args), 'handoff-asks', String(args.id))}?wait=${wait}`,
+    },
+  );
+}
+
+/** The phase, question, step and handoff tools. */
 export function workTools(deps: ToolDeps): PlanTool[] {
-  return [phaseTool(deps), askTool(deps), answerTool(deps), stepTool(deps)];
+  return [
+    phaseTool(deps),
+    askTool(deps),
+    answerTool(deps),
+    stepTool(deps),
+    handoffTool(deps),
+    getHandoffTool(deps),
+  ];
 }

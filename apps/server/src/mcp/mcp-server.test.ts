@@ -114,6 +114,8 @@ describe('nautink mcp', () => {
       'ask_question',
       'get_answer',
       'report_step',
+      'handoff',
+      'get_handoff',
     ]);
     expect(client.getInstructions()).toMatch(/^Nautink is the user's plan canvas/);
     expect(tools.find((tool) => tool.name === 'propose')?.description).toMatch(/Waits up to 0 s/);
@@ -182,10 +184,17 @@ describe('nautink mcp', () => {
     const later = await callTool(client, 'get_answer', { slug: SLUG, id: asked.id });
     expect(JSON.parse(textOf(later))).toMatchObject({ id: asked.id, status: 'pending' });
     await callTool(client, 'report_step', { slug: SLUG, text: 'Read the code' });
+    const handoff = JSON.parse(textOf(await callTool(client, 'handoff', { slug: SLUG }))) as {
+      id: string;
+    };
+    expect(handoff).toMatchObject({ status: 'pending', result: null });
+    const again = await callTool(client, 'get_handoff', { slug: SLUG, id: handoff.id });
+    expect(JSON.parse(textOf(again))).toMatchObject({ id: handoff.id, status: 'pending' });
     expect(hub.activity.list(SLUG).map((line) => [line.actor, line.kind])).toEqual([
       ['claude-code', 'phase'],
       ['claude-code', 'question'],
       ['claude-code', 'step'],
+      ['claude-code', 'handoff'],
     ]);
   });
 

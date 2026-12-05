@@ -106,7 +106,7 @@ export const stepRequestSchema: z.ZodType<StepRequest> = z.object({
 
 /** What a line in the agent panel is about. */
 export type ActivityKind =
-  'step' | 'proposal' | 'decision' | 'question' | 'answer' | 'phase' | 'adr';
+  'step' | 'proposal' | 'decision' | 'question' | 'answer' | 'phase' | 'adr' | 'handoff';
 
 /** One line in the agent panel. */
 export interface PlanActivity {
@@ -123,7 +123,7 @@ export const planActivitySchema: z.ZodType<PlanActivity> = z.object({
   id: z.string(),
   slug: z.string(),
   actor: z.string(),
-  kind: z.enum(['step', 'proposal', 'decision', 'question', 'answer', 'phase', 'adr']),
+  kind: z.enum(['step', 'proposal', 'decision', 'question', 'answer', 'phase', 'adr', 'handoff']),
   text: z.string(),
   at: z.number(),
 });

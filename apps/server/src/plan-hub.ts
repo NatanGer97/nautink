@@ -12,6 +12,7 @@ import type {
   PlanActivity,
 } from '@nautink/contracts/plan-agent';
 import type { PlanEvent, TrustRequest, TrustState } from '@nautink/contracts/plan-events';
+import type { HandoffAsk, HandoffResult } from '@nautink/contracts/plan-handoff';
 import type {
   Proposal,
   ProposalOperation,
@@ -165,6 +166,29 @@ export class QuestionStore extends PendingStore<AgentQuestion> {
   }
 }
 
+/** An agent's asks that the user hands a plan off; each settles when the user does. */
+export class HandoffAskStore extends PendingStore<HandoffAsk> {
+  private readonly events: PlanEvents;
+
+  constructor(events: PlanEvents) {
+    super('handoff request');
+    this.events = events;
+  }
+
+  ask(slug: string, agent: string): HandoffAsk {
+    const ask: HandoffAsk = this.add({ id: randomUUID(), slug, status: 'pending', result: null });
+    this.events.emit({ type: 'handoff-requested', slug, agent });
+    return ask;
+  }
+
+  /** Settles every ask for the plan with the handoff's result. */
+  handedOff(slug: string, result: HandoffResult): void {
+    this.pending(slug).forEach((ask: HandoffAsk) => {
+      this.settle(ask.id, { status: 'done', result });
+    });
+  }
+}
+
 /** The most lines kept per plan in the agent panel. */
 const MAX_ACTIVITY: number = 200;
 
@@ -198,6 +222,7 @@ export class PlanHub {
   readonly proposals: ProposalStore = new ProposalStore(this.events);
   readonly questions: QuestionStore = new QuestionStore(this.events);
   readonly activity: ActivityLog = new ActivityLog(this.events);
+  readonly handoffs: HandoffAskStore = new HandoffAskStore(this.events);
 
   constructor(homeDir: string, token: string = newToken()) {
     this.token = token;
