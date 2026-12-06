@@ -55,7 +55,8 @@ export type PlanEvent =
   | { type: 'open-plan'; slug: string }
   | { type: 'question'; question: AgentQuestion }
   | { type: 'question-answered'; question: AgentQuestion }
-  | { type: 'activity'; activity: PlanActivity };
+  | { type: 'activity'; activity: PlanActivity }
+  | { type: 'handoff-requested'; slug: string; agent: string };
 
 export const planEventSchema: z.ZodType<PlanEvent> = z.discriminatedUnion('type', [
   z.object({ type: z.literal('proposal'), proposal: proposalSchema }),
@@ -66,6 +67,7 @@ export const planEventSchema: z.ZodType<PlanEvent> = z.discriminatedUnion('type'
   z.object({ type: z.literal('question'), question: agentQuestionSchema }),
   z.object({ type: z.literal('question-answered'), question: agentQuestionSchema }),
   z.object({ type: z.literal('activity'), activity: planActivitySchema }),
+  z.object({ type: z.literal('handoff-requested'), slug: z.string(), agent: z.string() }),
 ]);
 
 /** `POST /api/plans`: start a plan folder. */
