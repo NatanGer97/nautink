@@ -1,19 +1,19 @@
 import { API_ROUTES } from '@nautink/contracts/routes';
 import express from 'express';
 
-import { createChatHandler } from './chat-route.ts';
-import { createFolderRouter } from './folder-routes.ts';
-import { guardHost } from './host-guard.ts';
-import { NOT_FOUND, sendError } from './http-errors.ts';
-import { createInfoRouter } from './info-routes.ts';
-import { parseJsonBody } from './json-body.ts';
-import { PlanHub } from './plan-hub.ts';
-import { createPlanRouter } from './plan-routes.ts';
-import { RepoSelection } from './repo-selection.ts';
-import { serveWebApp } from './web-app.ts';
+import { createChatHandler } from './chat/chat-route.ts';
+import { createFolderRouter } from './folder/folder-routes.ts';
+import { guardHost } from './http/host-guard.ts';
+import { NOT_FOUND, sendError } from './http/http-errors.ts';
+import { parseJsonBody } from './http/json-body.ts';
+import { serveWebApp } from './http/web-app.ts';
+import { createInfoRouter } from './info/info-routes.ts';
+import { PlanHub } from './plan/plan-hub.ts';
+import { createPlanRouter } from './plan/plan-routes.ts';
+import { RepoSelection } from './repo/repo-selection.ts';
 
+import type { ProjectFolder } from './folder/project-folder.ts';
 import type { Logger } from './logger.ts';
-import type { ProjectFolder } from './project-folder.ts';
 import type { Express, Request, Response, Router } from 'express';
 
 export interface AppOptions {

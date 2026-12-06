@@ -10,7 +10,7 @@ import { readProjectFile, writeProjectFile } from './project-client.ts';
 
 import type { ConflictState, FileConflictKind } from './conflict-store.ts';
 import type { WriteOutcome } from './project-client.ts';
-import type { WorkspaceState, WorkspaceStore } from '../workspace/workspace-state.ts';
+import type { WorkspaceState, WorkspaceStore } from '../workspace/store/workspace-state.ts';
 import type { ProjectFileContent, WriteProjectFileRequest } from '@nautink/contracts/project-files';
 import type { Diagram, DiagramFileLink } from '@nautink/storage/records';
 import type { StoreApi, UseBoundStore } from 'zustand';

@@ -15,9 +15,26 @@ pnpm --filter @nautink/server start
 | `CODEX_BIN` | `codex` | The Codex CLI to run when the user picks Codex (ADR-002) |
 | `REPO_DIR` | none | A codebase the agent may read at startup (repo-aware mode); must be inside your home folder |
 
-The prompt Claude gets is built in `src/prompt.ts` (`SYSTEM_PROMPT_VERSION`, `buildPrompt`). A
+The prompt Claude gets is built in `src/chat/prompt.ts` (`SYSTEM_PROMPT_VERSION`, `buildPrompt`). A
 canvas selection adds a block that lists the selected items (kind, id, label) and tells Claude to
 change only them and their direct links, keeping every other line byte-identical (PRD §4.1).
+
+## Layout
+
+| Path | What |
+|---|---|
+| `src/main.ts`, `src/server.ts`, `src/app.ts` | Entry point, `startServer`/`listen`, and the Express app that wires the routes |
+| `src/config.ts`, `src/logger.ts`, `src/server-file.ts` | Environment config, the process logger, and `~/.nautink/server.json` (ADR-006) |
+| `src/chat/` | `POST /api/chat`: the route and the prompt |
+| `src/info/` | The health, info, models and repo routes |
+| `src/agents/` | Running an agent CLI (`cli-run.ts`) and checking it (`health.ts`); `claude/` and `codex/` hold each CLI's arguments and output parser |
+| `src/repo/` | The codebase the agent may read (repo-aware mode) |
+| `src/folder/` | Project folder mode (ADR-004): the folder's files, paths, watcher and routes |
+| `src/plan/` | The plan routes (ADR-005, ADR-006): read plans, agent access, proposals, questions, decisions, work, handoff and writes |
+| `src/mcp/` | The `nautink mcp` server and its tools (ADR-006) |
+| `src/http/` | HTTP plumbing: host and same-origin guards, errors, JSON body, SSE stream, serving the web app |
+| `tests/` | Fake CLIs and the test server helpers |
+| `scripts/` | The selection check (below) |
 
 ## Selection check (PRD §4.1 "done when")
 

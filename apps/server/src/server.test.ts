@@ -6,8 +6,8 @@ import process from 'node:process';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { createApp } from './app.ts';
+import { ProjectFolder } from './folder/project-folder.ts';
 import { createProcessLogger } from './logger.ts';
-import { ProjectFolder } from './project-folder.ts';
 import {
   readServerFile,
   removeServerFile,
