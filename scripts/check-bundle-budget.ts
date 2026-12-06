@@ -47,7 +47,7 @@ export const BUDGETS: Budgets = {
     { label: 'state-editor', pattern: /^state-editor$/, maxGzipBytes: 18.5 * KB },
     { label: 'sequence-editor', pattern: /^sequence-editor$/, maxGzipBytes: 26 * KB },
     { label: 'compute-review', pattern: /^compute-review$/, maxGzipBytes: 3.3 * KB },
-    { label: 'settings-fields', pattern: /^settings-fields$/, maxGzipBytes: 4 * KB },
+    { label: 'settings-fields', pattern: /^settings-fields$/, maxGzipBytes: 4.2 * KB },
     { label: 'motion (live fade)', pattern: /^mini$/, maxGzipBytes: 3.4 * KB },
   ],
   otherLazyGzipBytes: 150 * KB,

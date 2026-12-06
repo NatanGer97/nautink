@@ -3,7 +3,16 @@ import { applyPatch, findDiagram } from './workspace-context.ts';
 import type { FieldActions, RequestActions, StoreContext } from './workspace-state.ts';
 import type { AgentId } from '@nautink/contracts/agents';
 import type { NautinkDb } from '@nautink/storage/db';
-import type { ChatMessage, DiagramView } from '@nautink/storage/records';
+import type { ChatMessage, DiagramFileLink, DiagramView } from '@nautink/storage/records';
+
+/** The project file a diagram is linked to (ADR-004). */
+function linkActions(ctx: StoreContext): Pick<FieldActions, 'setFileLink'> {
+  return {
+    setFileLink: (id: string, file: DiagramFileLink | undefined): void => {
+      applyPatch(ctx, id, { file });
+    },
+  };
+}
 
 /** Chat messages, session id, draft and view, each saved through autosave. */
 export function fieldActions(ctx: StoreContext): FieldActions {
@@ -22,6 +31,7 @@ export function fieldActions(ctx: StoreContext): FieldActions {
     setView: (id: string, view: DiagramView): void => {
       applyPatch(ctx, id, { view });
     },
+    ...linkActions(ctx),
     flushSaves: async (): Promise<void> => ctx.runtime.autosaver.flush(),
     requireDb: (): NautinkDb => ctx.runtime.requireDb(),
   };
