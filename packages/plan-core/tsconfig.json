@@ -1,0 +1,7 @@
+{
+  "extends": "../../tsconfig.library.json",
+  "compilerOptions": {
+    "lib": ["ES2023"]
+  },
+  "include": ["src", "vitest.config.ts"]
+}
