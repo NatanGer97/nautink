@@ -10,7 +10,7 @@ import {
   writeProjectFile,
 } from './project-client.ts';
 
-import type { FetchLike } from './project-client.ts';
+import type { FetchLike } from '../lib/api-json.ts';
 import type { FolderEvent } from '@nautink/contracts/project-files';
 
 function answer(body: unknown, status: number = 200): FetchLike {

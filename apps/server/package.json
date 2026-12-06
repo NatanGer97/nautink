@@ -21,6 +21,7 @@
   },
   "dependencies": {
     "@nautink/contracts": "workspace:^",
+    "@nautink/plan-core": "workspace:^",
     "express": "^5.3.0",
     "zod": "^4.6.5"
   },

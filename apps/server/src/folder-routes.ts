@@ -16,6 +16,7 @@ import {
 } from './folder-files.ts';
 import { ProjectPathError } from './folder-paths.ts';
 import { BAD_REQUEST, NOT_FOUND, describeIssues, sendError } from './http-errors.ts';
+import { NoFolderError } from './project-folder.ts';
 import { InvalidRepoDirError, resolveRepoDir } from './repo-dir.ts';
 import { guardSameOrigin } from './same-origin-guard.ts';
 
@@ -47,17 +48,8 @@ const SSE_HEADERS: Readonly<Record<string, string>> = {
   Connection: 'keep-alive',
 };
 
-/** Thrown when a file route runs with no project folder chosen. */
-class NoFolderError extends Error {
-  override name: string = 'NoFolderError';
-}
-
 function requireFolder(options: FolderRoutesOptions): string {
-  const folder: string | null = options.projectFolder.get();
-  if (folder === null) {
-    throw new NoFolderError('No project folder is chosen.');
-  }
-  return folder;
+  return options.projectFolder.require();
 }
 
 function sendConflict(res: Response, path: string, err: ProjectFileConflictError): void {

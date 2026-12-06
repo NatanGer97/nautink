@@ -221,12 +221,22 @@ export interface PlanLayout {
   items: Record<string, LayoutBox>;
 }
 
+const framesSchema: z.ZodType<Partial<Record<PlanPhase, LayoutBox>>> = z.partialRecord(
+  planPhaseSchema,
+  layoutBoxSchema,
+);
+
+const itemBoxesSchema: z.ZodType<Record<string, LayoutBox>> = z.record(
+  itemIdSchema,
+  layoutBoxSchema,
+);
+
+export const planLayoutSchema: z.ZodType<PlanLayout> = z
+  .object({ frames: framesSchema, items: itemBoxesSchema })
+  .strict();
+
 export const planLayoutFileSchema: z.ZodType<PlanLayout & { format: LayoutFormat }> = z
-  .object({
-    format: z.literal(LAYOUT_FORMAT),
-    frames: z.partialRecord(planPhaseSchema, layoutBoxSchema),
-    items: z.record(itemIdSchema, layoutBoxSchema),
-  })
+  .object({ format: z.literal(LAYOUT_FORMAT), frames: framesSchema, items: itemBoxesSchema })
   .strict();
 
 /** Where an item was read from, for problems and for writing it back. */
