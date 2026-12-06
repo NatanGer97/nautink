@@ -8,6 +8,7 @@ import { buildShellCommands } from './commands/shell-commands.ts';
 import { useRegisterCommands } from './commands/use-commands.ts';
 import { useViewCommands } from './edit/use-view-commands.ts';
 import { FeatureHost } from './feature-host.tsx';
+import { PlanAgentHostLazy } from './plan/plan-lazy.tsx';
 import { ConflictDialogHost } from './project/project-lazy.tsx';
 import { useProjectFolder } from './project/use-project-folder.ts';
 import { useReviewHistoryGuard } from './review/review-history-guard.ts';
@@ -53,6 +54,7 @@ export function App(): ReactElement {
       <TemplatesDialog />
       <FeatureHost />
       <ConflictDialogHost />
+      <PlanAgentHostLazy />
       <Toaster theme={theme} />
       <ChatAnnouncer />
     </TooltipProvider>

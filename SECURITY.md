@@ -68,10 +68,27 @@ user making it run on your behalf. These defenses are in place:
   you. The folder and file routes also refuse any request whose `Origin` is not a page on
   this machine (`localhost`, `127.0.0.1` or `[::1]`).
 - **Plans are read only from `docs/plan/` in the project folder.** The plan routes read plan folders
-  (`docs/plan/<slug>/`, ADR-005) through the same folder checks and the same `Origin` check. A plan
-  name must be lowercase letters, digits and dashes, so it cannot climb out of `docs/plan/`. Only
-  the plan folder's own `.md`, `.mmd` and `.layout.json` files are read, never a subfolder or a
-  symlink, and each is limited to 2 MB. The plan routes do not write files.
+  (`docs/plan/<slug>/`, ADR-005) through the same folder checks. A plan name must be lowercase
+  letters, digits and dashes, so it cannot climb out of `docs/plan/`. Only the plan folder's own
+  `.md`, `.mmd` and `.layout.json` files are read, never a subfolder or a symlink, and each is limited
+  to 2 MB.
+- **Only the app and the MCP server may call the plan routes (ADR-006).** On start the server writes
+  `~/.nautink/server.json` (folder mode `0700`, file mode `0600`) with its pid, port and a random
+  token that changes on every start, and removes it on close. The `nautink mcp` wrapper sends the
+  token as `Authorization: Bearer`; it is compared in constant time. A request without the token is
+  let in only when it comes from a page of this server: the browser sends `Sec-Fetch-Site:
+  same-origin` (a page cannot set that header, and same-origin `GET`s carry no `Origin`), or a
+  loopback `Origin` (the Vite dev proxy). Anything else gets a 403.
+- **An agent plans only in a repo the user allowed.** The repo is the git root of the agent's
+  working folder, checked like a codebase folder (inside the home folder, symlinks resolved). The
+  first call from a new repo asks the user in the app and answers `not_allowed`. Allowed repos are
+  kept in `~/.nautink/trusted-repos.json` (mode `0600`). Deciding a proposal and allowing a repo are
+  for the app only; a token caller gets a 403.
+- **Agents propose; Nautink writes only after the user accepts.** A proposal is checked (at most 200
+  operations and 500 items, 20 KB of text per item, 200 KB of Mermaid per diagram) and kept in
+  memory. Only when the user accepts in the app does the server write, and only inside
+  `docs/plan/<slug>/`, each path checked by the folder layer, each file written through a temporary
+  file and a rename. A plan whose files have errors is not written.
 
 Things that are **out of scope**: anything another program running as your user can already do
 (it can run `claude` itself), and the behavior of the Claude Code CLI or the Anthropic API.

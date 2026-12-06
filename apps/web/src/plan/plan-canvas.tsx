@@ -5,11 +5,14 @@ import { useMemo, useState } from 'react';
 
 import { planFlow } from './plan-layout.ts';
 import { PLAN_NODE_TYPES } from './plan-nodes.tsx';
+import { markFlow, reviewedPlan } from './plan-review.ts';
 import { FlowZoomControls } from '../edit/canvas/flow-zoom-controls.tsx';
 import { useIsDarkTheme } from '../lib/use-is-dark-theme.ts';
 
 import type { PlanFlow, PlanFlowNode } from './plan-layout.ts';
+import type { ReviewedPlan } from './plan-review.ts';
 import type { Plan } from '@nautink/contracts/plan';
+import type { Proposal } from '@nautink/contracts/plan-proposal';
 import type { FitViewOptions } from '@xyflow/react';
 import type { ReactElement } from 'react';
 
@@ -17,10 +20,23 @@ const MIN_ZOOM: number = 0.1;
 const MAX_ZOOM: number = 2;
 const FIT: FitViewOptions = { padding: 0.08, maxZoom: 1 };
 
-/** The plan's frames and items, read-only for now: edits go through the files (PRD-plan-canvas §8). */
-export function PlanCanvas({ plan }: { plan: Plan }): ReactElement {
+/**
+ * The plan's frames and items, read-only: edits go through the files or an agent's proposal
+ * (PRD-plan-canvas §8). A pending proposal shows on top of the plan.
+ */
+export function PlanCanvas({
+  plan,
+  proposal,
+}: {
+  plan: Plan;
+  /** A proposal to show on the plan while the user reviews it. */
+  proposal?: Proposal | undefined;
+}): ReactElement {
   const isDark: boolean = useIsDarkTheme();
-  const flow: PlanFlow = useMemo(() => planFlow(plan), [plan]);
+  const flow: PlanFlow = useMemo(() => {
+    const reviewed: ReviewedPlan = reviewedPlan(plan, proposal);
+    return markFlow(planFlow(reviewed.plan), reviewed.marks);
+  }, [plan, proposal]);
   // The theme hides the canvas until it is fitted (react-flow-theme.css); `fitView` fits on init.
   const [isFitted, setIsFitted] = useState<boolean>(false);
   return (

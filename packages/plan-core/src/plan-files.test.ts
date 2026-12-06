@@ -6,7 +6,7 @@ import { readFrontMatter } from './front-matter.ts';
 import { mermaidIdLine, splitIdComment, wholeLineId } from './id-comment.ts';
 import { nextFreeId, resolveIds } from './item-ids.ts';
 import { readLayout, writeLayout } from './layout.ts';
-import { blockCode, scanLines } from './lines.ts';
+import { blockCode, headingLevel, scanLines } from './lines.ts';
 import { readMermaidFile } from './mermaid-file.ts';
 import { mermaidTitle } from './mermaid-title.ts';
 import { readOptions } from './options-markdown.ts';
@@ -71,6 +71,13 @@ describe('front matter', () => {
 });
 
 describe('lines and ids', () => {
+  it('reads heading levels outside fences only', () => {
+    const [heading, open, inside] = scanLines('### Three\n```\n## not a heading');
+    expect(heading === undefined ? null : headingLevel(heading)).toBe(3);
+    expect(open === undefined ? null : headingLevel(open)).toBeNull();
+    expect(inside === undefined ? null : headingLevel(inside)).toBeNull();
+  });
+
   it('marks fences, closing only on the same character and length', () => {
     const lines = scanLines('````md\n```\n~~~~\n````\n## after\n~~~\nopen to the end');
     expect(lines.map((line) => line.fence)).toEqual([

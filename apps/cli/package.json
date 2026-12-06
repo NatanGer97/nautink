@@ -25,7 +25,9 @@
     "esbuild": "^0.28.2"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "express": "^5.3.0",
+    "mermaid": "^12.1.0",
     "zod": "^4.6.5"
   }
 }

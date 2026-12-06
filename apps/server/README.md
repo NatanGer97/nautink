@@ -24,13 +24,14 @@ change only them and their direct links, keeping every other line byte-identical
 | Path | What |
 |---|---|
 | `src/main.ts`, `src/server.ts`, `src/app.ts` | Entry point, `startServer`/`listen`, and the Express app that wires the routes |
-| `src/config.ts`, `src/logger.ts` | Environment config and the process logger |
+| `src/config.ts`, `src/logger.ts`, `src/server-file.ts` | Environment config, the process logger, and `~/.nautink/server.json` (ADR-006) |
 | `src/chat/` | `POST /api/chat`: the route and the prompt |
 | `src/info/` | The health, info, models and repo routes |
 | `src/agents/` | Running an agent CLI (`cli-run.ts`) and checking it (`health.ts`); `claude/` and `codex/` hold each CLI's arguments and output parser |
 | `src/repo/` | The codebase the agent may read (repo-aware mode) |
 | `src/folder/` | Project folder mode (ADR-004): the folder's files, paths, watcher and routes |
-| `src/plan/` | The plan routes (ADR-005): list the project's plans and read one |
+| `src/plan/` | The plan routes (ADR-005, ADR-006): read plans, agent access, proposals and writes |
+| `src/mcp/` | The `nautink mcp` server and its tools (ADR-006) |
 | `src/http/` | HTTP plumbing: host and same-origin guards, errors, JSON body, SSE stream, serving the web app |
 | `tests/` | Fake CLIs and the test server helpers |
 | `scripts/` | The selection check (below) |
