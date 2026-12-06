@@ -34,6 +34,7 @@ import type {
   HandoffResult,
   HandoffTask,
 } from '@nautink/contracts/plan-handoff';
+import type { IssueWhere } from '@nautink/plan-core/handoff';
 import type { Request, Response } from 'express';
 
 // Handoff (PRD-plan-canvas §7.5): the screen's checklist and tasks, then the handoff itself. It marks
@@ -97,10 +98,14 @@ async function readTemplate(root: string): Promise<string | null> {
 
 /** Makes one issue per task, in dependency order, each linking the issues it depends on. */
 async function createIssues(root: string, plan: Plan): Promise<HandoffIssue[]> {
+  const repoUrl: string = (
+    await runGh(['repo', 'view', '--json', 'url', '--jq', '.url'], root)
+  ).trim();
   const made: Map<string, string> = new Map<string, string>();
   const issues: HandoffIssue[] = [];
   for (const task of taskOrder(plan)) {
-    const body: string = issueBody(plan, task, { planFolder: planFolder(plan.slug), issues: made });
+    const where: IssueWhere = { planFolder: planFolder(plan.slug), repoUrl, issues: made };
+    const body: string = issueBody(plan, task, where);
     const title: string = `${task.key} · ${task.title}`;
     const url: string = await createIssue(root, { title, body }, issues);
     made.set(task.key, `#${url.split('/').at(-1) ?? ''}`);
@@ -136,7 +141,7 @@ async function send(root: string, plan: Plan, destination: HandoffDestination): 
   if (destination === 'plan-file') {
     const text: string = planFileText(
       plan,
-      { planFolder: planFolder(plan.slug) },
+      { planFolder: planFolder(plan.slug), fileFolder: `${PLAN_FILES_FOLDER}/` },
       await readTemplate(root),
     );
     await writeProjectFile(root, planFilePath(plan.slug), text);

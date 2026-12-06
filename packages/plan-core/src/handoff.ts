@@ -1,3 +1,5 @@
+import { relinkMarkdown } from './markdown-links.ts';
+
 import type { DiagramItem, OptionItem, Plan, PlanItem, TaskItem } from '@nautink/contracts/plan';
 
 // Handoff (PRD-plan-canvas §7.5): the tasks in dependency order, what is still missing, and the text
@@ -9,9 +11,22 @@ export class HandoffError extends Error {
   override name: string = 'HandoffError';
 }
 
-/** Where the plan's folder is, relative to the repo, and the repo's own template for plan files. */
+/** Where the plan's folder is, relative to the repo, such as `docs/plan/<slug>/`. */
 export interface HandoffWhere {
   planFolder: string;
+}
+
+/**
+ * Where plan text is read from, so its relative links still work: `from` is the plan folder, `to` a
+ * repo folder (`''` for the repo root) or a URL base (see `relinkMarkdown`).
+ */
+interface Links {
+  from: string;
+  to: string;
+}
+
+function relink(markdown: string, links: Links): string {
+  return relinkMarkdown(markdown, links.from, links.to);
 }
 
 function tasksOf(plan: Plan): TaskItem[] {
@@ -64,12 +79,12 @@ export function handoffGaps(plan: Plan): string[] {
   return [...questions, ...choices, ...tasks];
 }
 
-function sectionText(plan: Plan, heading: string): string | null {
+function sectionText(plan: Plan, heading: string, links: Links): string | null {
   const section: PlanItem | undefined = plan.items.find(
     (item: PlanItem) => item.kind === 'section' && item.heading.toLowerCase() === heading,
   );
   return section?.kind === 'section' && section.markdown.trim() !== ''
-    ? section.markdown.trim()
+    ? relink(section.markdown.trim(), links)
     : null;
 }
 
@@ -109,20 +124,20 @@ function code(path: string): string {
 }
 
 /** The context every task carries: the problem and what was decided. */
-function planContext(plan: Plan): string[] {
+function planContext(plan: Plan, links: Links): string[] {
   const decided: string[] = chosenLines(plan);
   return [
     '## Context',
-    sectionText(plan, 'problem') ?? `See plan.md (source: ${plan.meta.source}).`,
+    sectionText(plan, 'problem', links) ?? `See plan.md (source: ${plan.meta.source}).`,
     '',
     '## Decision',
     decided.length === 0
-      ? (sectionText(plan, 'decision') ?? 'No decision recorded.')
+      ? (sectionText(plan, 'decision', links) ?? 'No decision recorded.')
       : decided.join('\n'),
   ];
 }
 
-function taskDetails(plan: Plan, task: TaskItem): string[] {
+function taskDetails(plan: Plan, task: TaskItem, links: Links): string[] {
   const diagrams: DiagramItem[] = touchedDiagrams(plan, task);
   return [
     '## Depends on',
@@ -133,21 +148,24 @@ function taskDetails(plan: Plan, task: TaskItem): string[] {
     ...(diagrams.length === 0 ? [] : ['', '## Diagrams', ...diagrams.map(diagramBlock)]),
     '',
     '## Acceptance',
-    task.acceptance === '' ? 'Not written yet: ask the user before you start.' : task.acceptance,
+    task.acceptance === ''
+      ? 'Not written yet: ask the user before you start.'
+      : relink(task.acceptance, links),
   ];
 }
 
-/** The prompt for a coding agent that starts the task. */
+/** The prompt for a coding agent that starts the task; its links are repo paths. */
 export function taskPrompt(plan: Plan, task: TaskItem, where: HandoffWhere): string {
   const branch: string = `plan/${plan.slug}-${task.key.toLowerCase()}`;
+  const links: Links = { from: where.planFolder, to: '' };
   return [
     `# ${task.key} · ${task.title}`,
     '',
     `You are implementing one task of the plan "${plan.meta.title}". The whole plan is in ${code(where.planFolder)}; read its plan.md first.`,
     '',
-    ...planContext(plan),
+    ...planContext(plan, links),
     '',
-    ...taskDetails(plan, task),
+    ...taskDetails(plan, task, links),
     '',
     `Start on a new branch (\`git switch -c ${branch}\`). Write the failing test first, make it pass, then run the project's checks.`,
     '',
@@ -189,40 +207,51 @@ The items in [\`docs/plans/README.md\`](README.md), plus this plan's acceptance 
 {{openQuestions}}
 `;
 
-function planFileTask(task: TaskItem): string {
+function planFileTask(task: TaskItem, links: Links): string {
   const after: string = task.dependsOn.length === 0 ? 'none' : task.dependsOn.join(', ');
+  const acceptance: string = relink(task.acceptance, links);
   return [
     `- [ ] **${task.key} — ${task.title}**`,
     `  - context - \`depends on ${after}; assignee ${task.assignee ?? 'anyone'}\``,
     `  - Files: ${task.touches.length === 0 ? 'not listed' : task.touches.map(code).join(', ')}`,
-    `  - Red: a test that checks: ${task.acceptance || 'the acceptance, once written'}`,
+    `  - Red: a test that checks: ${acceptance || 'the acceptance, once written'}`,
     '  - Verify: the narrowest test command, then the full check',
-    `  - Acceptance: ${task.acceptance || 'not written yet'}`,
+    `  - Acceptance: ${acceptance || 'not written yet'}`,
   ].join('\n');
 }
 
-function planFileFields(plan: Plan, where: HandoffWhere): Map<string, string> {
-  const questions: string[] = plan.items.flatMap((item: PlanItem) =>
+/** Where the plan file goes: `fileFolder` is its repo folder, such as `docs/plans/`. */
+export type PlanFileWhere = HandoffWhere & { fileFolder: string };
+
+function openQuestions(plan: Plan): string[] {
+  return plan.items.flatMap((item: PlanItem) =>
     item.kind === 'question' && item.answer === null ? [item.text] : [],
   );
+}
+
+function planFileFields(plan: Plan, where: PlanFileWhere): Map<string, string> {
+  const links: Links = { from: where.planFolder, to: where.fileFolder };
+  const tasks: string = taskOrder(plan)
+    .map((task: TaskItem) => planFileTask(task, links))
+    .join('\n');
   const decided: string[] = chosenLines(plan);
   return new Map<string, string>([
     ['title', plan.meta.title],
     [
       'context',
-      `${sectionText(plan, 'problem') ?? 'See the plan folder.'}\n\nSource: ${plan.meta.source}`,
+      `${sectionText(plan, 'problem', links) ?? 'See the plan folder.'}\n\nSource: ${plan.meta.source}`,
     ],
-    ['target', sectionText(plan, 'decision') ?? (decided.join('\n') || plan.meta.title)],
-    ['outOfScope', sectionText(plan, 'out of scope') ?? 'Nothing noted.'],
-    ['tasks', taskOrder(plan).map(planFileTask).join('\n') || 'No tasks yet.'],
-    ['openQuestions', bullets(questions, 'None.')],
+    ['target', sectionText(plan, 'decision', links) ?? (decided.join('\n') || plan.meta.title)],
+    ['outOfScope', sectionText(plan, 'out of scope', links) ?? 'Nothing noted.'],
+    ['tasks', tasks || 'No tasks yet.'],
+    ['openQuestions', bullets(openQuestions(plan), 'None.')],
     ['planFolder', code(where.planFolder)],
     ['source', plan.meta.source],
   ]);
 }
 
 /** The plan file for an SDLC pipeline, in the repo's template or Nautink's. */
-export function planFileText(plan: Plan, where: HandoffWhere, template: string | null): string {
+export function planFileText(plan: Plan, where: PlanFileWhere, template: string | null): string {
   const fields: Map<string, string> = planFileFields(plan, where);
   return (template ?? PLAN_FILE_TEMPLATE).replace(/\{\{(\w+)\}\}/g, (...[, found]: string[]) => {
     const name: string = String(found);
@@ -235,34 +264,34 @@ export function planFileText(plan: Plan, where: HandoffWhere, template: string |
   });
 }
 
-/** The body of the GitHub issue for a task; `issues` maps task keys to issues already created. */
-export function issueBody(
-  plan: Plan,
-  task: TaskItem,
-  where: HandoffWhere & { issues: ReadonlyMap<string, string> },
-): string {
+/** Where an issue goes: `repoUrl` is the GitHub repo, `issues` the task keys' issues made so far. */
+export type IssueWhere = HandoffWhere & { repoUrl: string; issues: ReadonlyMap<string, string> };
+
+/** The body of the GitHub issue for a task; its links point at the repo's default branch. */
+export function issueBody(plan: Plan, task: TaskItem, where: IssueWhere): string {
+  const links: Links = { from: where.planFolder, to: `${where.repoUrl}/blob/HEAD/` };
   const after: string[] = task.dependsOn.map(
     (key: string) => `- [ ] ${where.issues.get(key) ?? key} ${key}`,
   );
   return [
     `Task ${task.key} of the plan **${plan.meta.title}** (${code(where.planFolder)}).`,
     '',
-    ...planContext(plan),
+    ...planContext(plan, links),
     '',
     '## Depends on',
     after.length === 0 ? 'Nothing.' : after.join('\n'),
-    ...issueTail(task),
+    ...issueTail(task, links),
   ].join('\n');
 }
 
-function issueTail(task: TaskItem): string[] {
+function issueTail(task: TaskItem, links: Links): string[] {
   return [
     '',
     '## Touches',
     bullets(task.touches.map(code), 'Not listed.'),
     '',
     '## Acceptance',
-    task.acceptance || 'Not written yet.',
+    relink(task.acceptance, links) || 'Not written yet.',
     '',
     `Assignee in the plan: ${task.assignee ?? 'anyone'}.`,
     '',

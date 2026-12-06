@@ -28,13 +28,17 @@ const TOKEN: string = 'test-token';
 const SLUG: string = 'team-workspaces';
 const PLAN: string = `/api/plans/${SLUG}`;
 
-/** A stand-in for `gh`: prints the next issue URL, logs its arguments, fails on issue `FAIL_AT`. */
+/**
+ * A stand-in for `gh`: prints the repo URL for `repo view`, else the next issue URL; logs its
+ * arguments and fails on issue `FAIL_AT`.
+ */
 const FAKE_GH: string = `#!/bin/sh
 dir=$(dirname "$0")
+printf '%s\\n---\\n' "$*" >> "$dir/args"
+if [ "$1" = "repo" ]; then echo "https://github.com/acme/app"; exit 0; fi
 n=$(cat "$dir/count" 2>/dev/null || echo 11)
 n=$((n+1))
 echo $n > "$dir/count"
-printf '%s\\n---\\n' "$*" >> "$dir/args"
 if [ "$n" = "$FAIL_AT" ]; then echo "HTTP 401: Bad credentials" >&2; exit 1; fi
 echo "Creating issue in acme/app"
 echo "https://github.com/acme/app/issues/$n"
@@ -169,6 +173,7 @@ describe('handing off', () => {
       'utf8',
     );
     expect(written).toContain('- [ ] **T1 — Add team_id to diagrams**');
+    expect(written).toContain('See [ADR-012](../adr/012-row-level-tenancy.md).');
     const preview: HandoffPreview = handoffPreviewSchema.parse(
       await (await asApp(`${PLAN}/handoff`)).json(),
     );
@@ -183,6 +188,9 @@ describe('handing off', () => {
   });
 
   it('makes one GitHub issue per task with gh, linking the issues they depend on', async () => {
+    const planFile: string = path.join(planDir, 'plan.md');
+    const text: string = await readFile(planFile, 'utf8');
+    await writeFile(planFile, text.replace('copies rows.', 'copies rows ([map](map.mmd)).'));
     const result: HandoffResult = handoffResultSchema.parse(await (await handOff('github')).json());
     expect(result.issues).toEqual([
       { key: 'T1', url: 'https://github.com/acme/app/issues/12' },
@@ -191,6 +199,19 @@ describe('handing off', () => {
     const args: string = await readFile(path.join(ghDir, 'args'), 'utf8');
     expect(args).toContain('issue create --title T1 · Add team_id to diagrams --body Task T1');
     expect(args).toContain('## Depends on\n- [ ] #12 T1');
+    expect(args).toContain('repo view --json url --jq .url');
+    expect(args).toContain(
+      `copies rows ([map](https://github.com/acme/app/blob/HEAD/docs/plan/${SLUG}/map.mmd)).`,
+    );
+  });
+
+  it('refuses plan text with a link that leaves the repo', async () => {
+    const planFile: string = path.join(planDir, 'plan.md');
+    const text: string = await readFile(planFile, 'utf8');
+    await writeFile(planFile, text.replace('copies rows.', '[x](../../../../../x.md).'));
+    expect(await readError(await asApp(`${PLAN}/handoff`))).toBe(
+      `The link ../../../../../x.md in docs/plan/${SLUG}/ points outside the repo.`,
+    );
   });
 
   it('says which issues were made when gh fails, and when gh is missing', async () => {

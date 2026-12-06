@@ -9,6 +9,7 @@ import { DecisionError } from '@nautink/plan-core/adr';
 import { PlanOperationError } from '@nautink/plan-core/apply-operations';
 import { PlanFormatError } from '@nautink/plan-core/errors';
 import { HandoffError } from '@nautink/plan-core/handoff';
+import { MarkdownLinkError } from '@nautink/plan-core/markdown-links';
 import { readPlan } from '@nautink/plan-core/read-plan';
 import { Router } from 'express';
 
@@ -80,6 +81,7 @@ function isBadRequest(err: unknown): err is Error {
     InvalidRepoDirError,
     DecisionError,
     HandoffError,
+    MarkdownLinkError,
     RangeError,
   ].some((type: new (...args: never[]) => Error) => err instanceof type);
 }
