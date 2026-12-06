@@ -3,7 +3,13 @@ import { chmod, cp, mkdir, symlink, truncate, writeFile } from 'node:fs/promises
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { makeTempDir, postJson, readError, startTestServer } from '../tests/test-server.ts';
+import {
+  APP_PAGE,
+  makeTempDir,
+  postJson,
+  readError,
+  startTestServer,
+} from '../tests/test-server.ts';
 
 import type { TestServer } from '../tests/test-server.ts';
 
@@ -37,7 +43,7 @@ afterEach(async () => {
 });
 
 async function getJson(route: string): Promise<{ status: number; body: unknown }> {
-  const response: Response = await fetch(`${server.url}${route}`);
+  const response: Response = await fetch(`${server.url}${route}`, { headers: APP_PAGE });
   return { status: response.status, body: await response.json() };
 }
 
@@ -89,7 +95,7 @@ describe('GET /api/plans', () => {
 
   it('needs a project folder', async () => {
     await postJson(`${server.url}/api/folder`, { path: null });
-    const response: Response = await fetch(`${server.url}/api/plans`);
+    const response: Response = await fetch(`${server.url}/api/plans`, { headers: APP_PAGE });
     expect(response.status).toBe(400);
     expect(await readError(response)).toBe('No project folder is chosen.');
   });
@@ -131,7 +137,7 @@ describe('GET /api/plans/:slug', () => {
   it('answers 404 for a plan folder with no plan.md, and skips symlinked files', async () => {
     await mkdir(path.join(plans, 'linked'));
     await symlink(path.join(FIXTURE, 'plan.md'), path.join(plans, 'linked', 'plan.md'));
-    const response: Response = await fetch(`${server.url}/api/plans/linked`);
+    const response: Response = await fetch(`${server.url}/api/plans/linked`, { headers: APP_PAGE });
     expect(response.status).toBe(422);
     expect(await readError(response)).toBe('plan.md:0: The plan folder linked has no plan.md.');
   });
@@ -143,7 +149,9 @@ describe('GET /api/plans/:slug', () => {
     await mkdir(path.join(plans, 'locked'));
     await chmod(path.join(plans, 'locked'), 0o000);
     try {
-      expect((await fetch(`${server.url}/api/plans/locked`)).status).toBe(500);
+      expect((await fetch(`${server.url}/api/plans/locked`, { headers: APP_PAGE })).status).toBe(
+        500,
+      );
     } finally {
       await chmod(path.join(plans, 'locked'), 0o755);
     }

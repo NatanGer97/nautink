@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, stat, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import path from 'node:path';
 import process from 'node:process';
@@ -8,6 +8,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from './app.ts';
 import { createProcessLogger } from './logger.ts';
 import { ProjectFolder } from './project-folder.ts';
+import {
+  readServerFile,
+  removeServerFile,
+  removeServerFileOnSignal,
+  serverFilePath,
+  writeServerFile,
+} from './server-file.ts';
 import { HOST, REPO_ROOT, listen, startServer } from './server.ts';
 import { FAKE_CLAUDE, FAKE_CODEX, createMemoryLogger, makeTempDir } from '../tests/test-server.ts';
 
@@ -52,13 +59,58 @@ describe('startServer', () => {
     expect(info).toEqual({ repoDir: repo });
   });
 
+  it('writes ~/.nautink/server.json for the MCP server, only for the user, and removes it on close', async () => {
+    const home = await makeTempDir('start-file');
+    const server: Server = await startServer({
+      env: { API_PORT: '0' },
+      homeDir: home,
+      logger: createMemoryLogger(),
+    });
+    const { port } = server.address() as AddressInfo;
+    const file = readServerFile(home);
+    expect(file).toMatchObject({ pid: process.pid, port, version: 1 });
+    expect(file?.token).toMatch(/^[0-9a-f]{64}$/);
+    expect((await stat(serverFilePath(home))).mode & 0o777).toBe(0o600);
+    expect((await stat(path.dirname(serverFilePath(home)))).mode & 0o777).toBe(0o700);
+    const plans = await fetch(`http://127.0.0.1:${String(port)}/api/plans`, {
+      headers: { Authorization: `Bearer ${String(file?.token)}` },
+    });
+    expect(plans.status).toBe(400);
+    await new Promise<void>((resolve) => {
+      server.close(() => {
+        resolve();
+      });
+    });
+    expect(readServerFile(home)).toBeNull();
+  });
+
+  it('removes server.json and exits when the process is stopped', async () => {
+    const home = await makeTempDir('start-signal');
+    writeServerFile(home, { pid: process.pid, port: 1, token: 't' });
+    const exit = vi.spyOn(process, 'exit').mockImplementation((() => undefined) as never);
+    removeServerFileOnSignal(home);
+    process.emit('SIGTERM');
+    expect(readServerFile(home)).toBeNull();
+    expect(exit).toHaveBeenCalledWith(143);
+    process.removeAllListeners('SIGINT');
+  });
+
+  it('leaves a server.json that another server wrote since', async () => {
+    const home = await makeTempDir('start-other');
+    writeServerFile(home, { pid: 1, port: 1, token: 't' });
+    removeServerFile(home, process.pid);
+    expect(readServerFile(home)?.pid).toBe(1);
+    await writeFile(serverFilePath(home), 'not json');
+    expect(readServerFile(home)).toBeNull();
+  });
+
   it('serves the web app folder it is given, whatever NODE_ENV says', async () => {
     const webDistDir = await makeTempDir('start-web');
     await writeFile(path.join(webDistDir, 'index.html'), '<title>given app</title>');
     const env = { API_PORT: '0' };
     const server = await startServer({
       env,
-      homeDir: '/',
+      homeDir: await makeTempDir('start-web-home'),
       logger: createMemoryLogger(),
       webDistDir,
     });

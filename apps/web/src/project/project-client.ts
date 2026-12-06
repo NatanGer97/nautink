@@ -7,9 +7,9 @@ import {
   writeProjectFileResponseSchema,
 } from '@nautink/contracts/project-files';
 import { API_ROUTES } from '@nautink/contracts/routes';
-import { createSseStreamDecoder } from '@nautink/contracts/sse';
 
-import { JSON_HEADERS, failureMessage, readJson } from '../lib/api-json.ts';
+import { JSON_HEADERS, readJson } from '../lib/api-json.ts';
+import { followSse } from '../lib/follow-sse.ts';
 
 import type { FetchLike } from '../lib/api-json.ts';
 import type {
@@ -21,7 +21,6 @@ import type {
   WriteProjectFileRequest,
   WriteProjectFileResponse,
 } from '@nautink/contracts/project-files';
-import type { SseStreamDecoder } from '@nautink/contracts/sse';
 
 const NOT_FOUND: number = 404;
 const CONFLICT: number = 409;
@@ -95,22 +94,6 @@ export async function writeProjectFile(
   return { kind: 'written', hash: written.hash };
 }
 
-async function pumpEvents(
-  body: ReadableStream<Uint8Array>,
-  onEvent: (event: FolderEvent) => void,
-): Promise<void> {
-  const reader: ReadableStreamDefaultReader<Uint8Array> = body.getReader();
-  const text: TextDecoder = new TextDecoder();
-  const frames: SseStreamDecoder<FolderEvent> = createSseStreamDecoder(folderEventSchema);
-  for (;;) {
-    const { done: isDone, value } = await reader.read();
-    frames.push(isDone ? text.decode() : text.decode(value, { stream: true })).forEach(onEvent);
-    if (isDone) {
-      return;
-    }
-  }
-}
-
 /**
  * Follows `GET /api/files/events` until `signal` aborts or the stream ends. Throws on a failed
  * request; an abort ends it quietly.
@@ -120,15 +103,8 @@ export async function followFolderEvents(
   onEvent: (event: FolderEvent) => void,
   fetchImpl: FetchLike = fetch,
 ): Promise<void> {
-  try {
-    const response: Response = await fetchImpl(API_ROUTES.fileEvents, { signal });
-    if (!response.ok || response.body === null) {
-      throw new Error(await failureMessage(response, API_ROUTES.fileEvents));
-    }
-    await pumpEvents(response.body, onEvent);
-  } catch (err) {
-    if (!signal.aborted) {
-      throw err;
-    }
-  }
+  await followSse(
+    { route: API_ROUTES.fileEvents, schema: folderEventSchema, signal, onEvent },
+    fetchImpl,
+  );
 }

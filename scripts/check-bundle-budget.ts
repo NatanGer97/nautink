@@ -34,7 +34,7 @@ const KB = 1000;
 
 // About 5% above the sizes measured when each budget was set (docs/conventions.md).
 export const BUDGETS: Budgets = {
-  entryGzipBytes: 168 * KB,
+  entryGzipBytes: 183 * KB,
   initialGzipBytes: 249 * KB,
   lazy: [
     { label: 'monaco-setup', pattern: /^monaco-setup$/, maxGzipBytes: 1045 * KB },

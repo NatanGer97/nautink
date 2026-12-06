@@ -10,7 +10,8 @@ import type { ParsedItem } from './parsed.ts';
 import type { PlanMeta } from '@nautink/contracts/plan';
 
 // `plan.md` (ADR-005): front matter, then the plan document. A `##` heading with an id comment is a
-// section item; a Mermaid block with an id comment on the line before it is a diagram item.
+// section item, up to the next heading or diagram item; a Mermaid block with an id comment on the
+// line before it is a diagram item.
 // Headings and blocks with no id, and all other text, are not modelled and stay as they are.
 
 export const PLAN_FILE: string = 'plan.md';
@@ -24,13 +25,16 @@ export interface PlanMarkdown {
   items: ParsedItem[];
 }
 
-function isHeading(source: SourceLine): boolean {
-  return headingText(source, TITLE_LEVEL) !== null || headingText(source, SECTION_LEVEL) !== null;
+/** Where a section's text ends: a `#` or `##` heading, or the id comment of a diagram item. */
+function endsSection(source: SourceLine): boolean {
+  const isHeading: boolean =
+    headingText(source, TITLE_LEVEL) !== null || headingText(source, SECTION_LEVEL) !== null;
+  return isHeading || (source.fence === 'none' && wholeLineId(source.text) !== null);
 }
 
 function sectionBody(lines: readonly SourceLine[], headingIndex: number): string {
   const rest: readonly SourceLine[] = lines.slice(headingIndex + 1);
-  const end: number = rest.findIndex(isHeading);
+  const end: number = rest.findIndex(endsSection);
   const body: readonly SourceLine[] = end === -1 ? rest : rest.slice(0, end);
   return body
     .map((source: SourceLine) => source.text)

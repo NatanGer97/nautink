@@ -1,5 +1,6 @@
 import { PLAN_PHASES } from '@nautink/contracts/plan';
 
+import type { ReviewMark } from './plan-review.ts';
 import type {
   LayoutBox,
   Plan,
@@ -68,6 +69,8 @@ export interface FrameNodeData extends Record<string, unknown> {
 
 export interface ItemNodeData extends Record<string, unknown> {
   item: PlanItem;
+  /** What a pending proposal does to the item, while the user reviews it. */
+  review?: ReviewMark | undefined;
 }
 
 export type FrameNode = Node<FrameNodeData, 'frame'>;

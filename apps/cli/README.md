@@ -24,6 +24,21 @@ npx nautink
 An unknown option, a bad port or a port already in use stops the command with a message and exit
 code 1. If no browser can be opened, it prints the URL to open yourself and keeps running.
 
+## `nautink mcp`: plan tools for a coding agent
+
+`nautink mcp` is an MCP server on stdio. A coding agent starts it and gets the plan tools:
+`list_plans`, `get_plan`, `create_plan`, `open_plan`, `propose`, `get_proposal` and
+`validate_diagram`. Add it to Claude Code with:
+
+```bash
+claude mcp add nautink -- npx nautink mcp
+```
+
+It finds the running Nautink through `~/.nautink/server.json` and starts it (without a browser)
+when none answers. The first call from a repo asks you, in the app, to allow agents to plan there.
+Every change an agent proposes waits for you to accept it in the app; `propose` waits up to
+`NAUTINK_MCP_WAIT_SECONDS` (default 300, at most 3600) and then answers `pending`.
+
 ## How it is built
 
 `pnpm --filter nautink build` (run by `pnpm build` after the web app) writes `dist/`:

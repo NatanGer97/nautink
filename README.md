@@ -94,6 +94,8 @@ npx nautink
 This starts Nautink on http://127.0.0.1:8791 (localhost only) and opens it in your browser. Stop it
 with Ctrl+C. `npx nautink --help` lists the options (`--port`, `--no-open`); the settings
 (`API_PORT`, `CLAUDE_BIN`, `CODEX_BIN`, `REPO_DIR`) are in [`apps/cli/README.md`](apps/cli/README.md).
+`npx nautink mcp` is the MCP server that lets a coding agent fill a plan you review on the canvas
+(see [`apps/cli/README.md`](apps/cli/README.md#nautink-mcp-plan-tools-for-a-coding-agent)).
 
 `npx nautink` works once the first release is on npm. Until then, or to work on Nautink itself, run
 it from source with pnpm 9:
