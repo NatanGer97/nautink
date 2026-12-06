@@ -91,7 +91,7 @@ describe('the New plan dialog', () => {
     await user.type(screen.getByRole('textbox', { name: 'Ticket link' }), 'https://x.test/T-1');
     await user.click(screen.getByRole('button', { name: 'Open plan canvas' }));
     expect((await screen.findByRole('alert')).textContent).toBe(
-      'slug: Use lowercase letters, digits and dashes, up to 80 characters.',
+      'Folder name: Use lowercase letters, digits and dashes, up to 80 characters.',
     );
     created = (): Response => json({ error: 'A plan named invites is already there.' }, 409);
     await user.clear(screen.getByRole('textbox', { name: 'Folder name' }));
@@ -102,5 +102,8 @@ describe('the New plan dialog', () => {
     });
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).toBeNull();
+    await waitFor(() => {
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'New plan' }));
+    });
   });
 });

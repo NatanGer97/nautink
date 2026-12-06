@@ -1,3 +1,4 @@
+import { Dialog, DialogTrigger } from '@nautink/ui/components/dialog';
 import { cn } from '@nautink/ui/lib/utils';
 import { LayoutDashboard, Plus } from 'lucide-react';
 import { Suspense, lazy, useEffect, useState } from 'react';
@@ -43,21 +44,20 @@ function PlanButton({ plan }: { plan: PlanListEntry }): ReactElement {
   );
 }
 
-/** "New plan", which opens the dialog on demand. */
+/** "New plan", which opens the dialog; its form loads on demand. */
 function NewPlanButton(): ReactElement {
   const [isOpen, setIsOpen] = useState<boolean>(false);
   return (
-    <>
-      <button
-        type="button"
-        className="flex items-center gap-1 rounded-track px-2 py-0.5 text-2xs text-muted-foreground hover:bg-muted/60 hover:text-foreground"
-        onClick={() => {
-          setIsOpen(true);
-        }}
-      >
-        <Plus aria-hidden="true" className="size-3" />
-        New plan
-      </button>
+    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+      <DialogTrigger asChild>
+        <button
+          type="button"
+          className="flex items-center gap-1 rounded-track px-2 py-0.5 text-2xs text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+        >
+          <Plus aria-hidden="true" className="size-3" />
+          New plan
+        </button>
+      </DialogTrigger>
       {isOpen ? (
         <Suspense fallback={null}>
           <LazyNewPlanDialog
@@ -67,7 +67,7 @@ function NewPlanButton(): ReactElement {
           />
         </Suspense>
       ) : null}
-    </>
+    </Dialog>
   );
 }
 

@@ -3,7 +3,6 @@ import { createPlanRequestSchema } from '@nautink/contracts/plan-events';
 import { API_ROUTES } from '@nautink/contracts/routes';
 import { Button } from '@nautink/ui/components/button';
 import {
-  Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -60,6 +59,15 @@ const EMPTY: Draft = {
   phases: [...PLAN_PHASES],
 };
 
+/** The form's label for each request field, so an error names what to fix. */
+const FIELD_LABELS: ReadonlyMap<string, string> = new Map<string, string>([
+  ['title', 'Title'],
+  ['source', 'Ticket link'],
+  ['slug', 'Folder name'],
+  ['agent', 'Agent'],
+  ['phases', 'Phases'],
+]);
+
 function requestOf(draft: Draft): CreatePlanRequest {
   const request: unknown = {
     slug: draft.slug,
@@ -72,7 +80,8 @@ function requestOf(draft: Draft): CreatePlanRequest {
     createPlanRequestSchema.safeParse(request);
   if (!parsed.success) {
     const issue: z.core.$ZodIssue | undefined = parsed.error.issues[0];
-    throw new Error(`${issue?.path.join('.') ?? 'plan'}: ${issue?.message ?? 'not valid'}`);
+    const field: string = String(issue?.path[0] ?? '');
+    throw new Error(`${FIELD_LABELS.get(field) ?? 'Plan'}: ${issue?.message ?? 'not valid'}`);
   }
   return parsed.data;
 }
@@ -214,7 +223,10 @@ function DraftFields({
   );
 }
 
-/** The New plan dialog; `onClose` runs when it closes, made or not. */
+/**
+ * The New plan dialog's content, inside the `Dialog` its trigger owns (so focus goes back to the
+ * trigger on close); `onClose` runs once the plan is made and opened.
+ */
 export function NewPlanDialog({ onClose }: { onClose: () => void }): ReactElement {
   const [draft, setDraft] = useState<Draft>(EMPTY);
   const [error, setError] = useState<string | null>(null);
@@ -237,41 +249,32 @@ export function NewPlanDialog({ onClose }: { onClose: () => void }): ReactElemen
     }
   };
   return (
-    <Dialog
-      open
-      onOpenChange={(isOpen: boolean) => {
-        if (!isOpen) {
-          onClose();
-        }
-      }}
-    >
-      <DialogContent>
-        <form onSubmit={(event) => void submit(event)} className="flex flex-col gap-4">
-          <DialogHeader>
-            <DialogTitle>New plan</DialogTitle>
-            <DialogDescription>
-              A plan folder in docs/plan/ of the project. Your coding agent fills it in, phase by
-              phase.
-            </DialogDescription>
-          </DialogHeader>
-          <DraftFields
-            draft={draft}
-            update={(patch: Partial<Draft>) => {
-              setDraft({ ...draft, ...patch });
-            }}
-          />
-          {error === null ? null : (
-            <p role="alert" className="text-xs text-destructive">
-              {error}
-            </p>
-          )}
-          <DialogFooter>
-            <Button type="submit" disabled={isSending || draft.title.trim() === ''}>
-              Open plan canvas
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+    <DialogContent>
+      <form onSubmit={(event) => void submit(event)} className="flex flex-col gap-4">
+        <DialogHeader>
+          <DialogTitle>New plan</DialogTitle>
+          <DialogDescription>
+            A plan folder in docs/plan/ of the project. Your coding agent fills it in, phase by
+            phase.
+          </DialogDescription>
+        </DialogHeader>
+        <DraftFields
+          draft={draft}
+          update={(patch: Partial<Draft>) => {
+            setDraft({ ...draft, ...patch });
+          }}
+        />
+        {error === null ? null : (
+          <p role="alert" className="text-xs text-destructive">
+            {error}
+          </p>
+        )}
+        <DialogFooter>
+          <Button type="submit" disabled={isSending || draft.title.trim() === ''}>
+            Open plan canvas
+          </Button>
+        </DialogFooter>
+      </form>
+    </DialogContent>
   );
 }
