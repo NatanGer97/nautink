@@ -41,6 +41,17 @@ when none answers. The first call from a repo asks you, in the app, to allow age
 Every change an agent proposes waits for you to accept it in the app; `propose` waits up to
 `NAUTINK_MCP_WAIT_SECONDS` (default 300, at most 3600) and then answers `pending`.
 
+## `nautink skill`: the `/plan` skill
+
+`nautink skill` prints a Claude Code skill that teaches the agent to plan with Nautink: start or open
+a plan, work one phase at a time, ask instead of guessing, and hand off at the end. Install it with:
+
+```bash
+mkdir -p ~/.claude/skills/plan && npx nautink skill > ~/.claude/skills/plan/SKILL.md
+```
+
+Then `/plan <ticket or idea>` in Claude Code opens the plan canvas and starts the first phase.
+
 ## How it is built
 
 `pnpm --filter nautink build` (run by `pnpm build` after the web app) writes `dist/`:

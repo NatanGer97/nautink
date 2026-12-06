@@ -27,18 +27,31 @@ export interface FrontMatter {
   bodyStart: number;
 }
 
-function unquote(value: string): string {
-  const trimmed: string = value.trim();
-  return /^(["']).*\1$/.test(trimmed) ? trimmed.slice(1, -1) : trimmed;
+/** A double-quoted value, read with its escapes (`\"`, `\\`, `\n`, …) as YAML and JSON share them. */
+function readDoubleQuoted(value: string, line: number): string {
+  try {
+    return String(JSON.parse(value));
+  } catch {
+    const message: string = `${value} is not a valid quoted value: write \\" for a quote and \\\\ for a backslash inside it.`;
+    throw new PlanFormatError(FILE, line, message);
+  }
 }
 
-function parseValue(raw: string): string | string[] {
+function unquote(value: string, line: number): string {
+  const trimmed: string = value.trim();
+  if (/^".*"$/s.test(trimmed)) {
+    return readDoubleQuoted(trimmed, line);
+  }
+  return /^'.*'$/s.test(trimmed) ? trimmed.slice(1, -1).replaceAll("''", "'") : trimmed;
+}
+
+function parseValue(raw: string, line: number): string | string[] {
   const trimmed: string = raw.trim();
   if (!trimmed.startsWith('[') || !trimmed.endsWith(']')) {
-    return unquote(trimmed);
+    return unquote(trimmed, line);
   }
   const inner: string = trimmed.slice(1, -1).trim();
-  return inner === '' ? [] : inner.split(',').map(unquote);
+  return inner === '' ? [] : inner.split(',').map((item: string) => unquote(item, line));
 }
 
 /** Line 1 is the opening `---`, so the first entry is on line 2. */
@@ -57,7 +70,7 @@ function readEntry(entries: Map<string, Entry>, text: string, line: number): voi
   if (entries.has(key)) {
     throw new PlanFormatError(FILE, line, `"${key}" is set twice in the front matter.`);
   }
-  entries.set(key, { value: parseValue(group(match, VALUE_GROUP)), line });
+  entries.set(key, { value: parseValue(group(match, VALUE_GROUP), line), line });
 }
 
 function readEntries(lines: readonly string[], end: number): Map<string, Entry> {

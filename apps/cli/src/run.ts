@@ -1,4 +1,5 @@
 import { parseCliArgs, HELP_TEXT } from './args.ts';
+import { PLAN_SKILL } from './plan-skill.ts';
 
 import type { CliCommand } from './args.ts';
 import type { Logger } from '@nautink/server/logger';
@@ -50,6 +51,8 @@ async function runCommand(command: CliCommand, deps: RunDeps): Promise<number> {
     deps.logger.info(HELP_TEXT);
   } else if (command.kind === 'version') {
     deps.logger.info(deps.version);
+  } else if (command.kind === 'skill') {
+    deps.logger.info(PLAN_SKILL);
   } else if (command.kind === 'mcp') {
     await deps.runMcp();
   } else {
