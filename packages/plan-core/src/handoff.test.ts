@@ -17,7 +17,11 @@ import { readPlan } from './read-plan.ts';
 import type { Plan, PlanItem, TaskItem } from '@nautink/contracts/plan';
 
 const FIXTURE: string = path.join(import.meta.dirname, '..', 'fixtures', 'team-workspaces');
-const WHERE = { planFolder: 'docs/plan/team-workspaces/' };
+const WHERE = {
+  planFolder: 'docs/plan/team-workspaces/',
+  fileFolder: 'docs/plans/',
+  repoUrl: 'https://github.com/acme/app',
+};
 
 function fixturePlan(): Plan {
   const files = new Map<string, string>(
@@ -139,6 +143,31 @@ describe('handoff', () => {
     );
     const none: Plan = { ...plan, items: plan.items.filter((item) => item.kind !== 'task') };
     expect(planFileText(none, WHERE, '{{tasks}}')).toBe('No tasks yet.');
+  });
+
+  it('points the relative links in plan text at the same files from where the text lands', () => {
+    const fixture: Plan = fixturePlan();
+    const plan: Plan = withTasks(
+      {
+        ...fixture,
+        items: fixture.items.map((item: PlanItem) =>
+          item.kind === 'section' && item.heading.toLowerCase() === 'problem'
+            ? { ...item, markdown: 'Read [the ADR](decisions/001-pick.md).' }
+            : item,
+        ),
+      },
+      [{ key: 'T1', title: 'a', dependsOn: [], ...BLANK, acceptance: 'Matches [spec](spec.md).' }],
+    );
+    const text: string = planFileText(plan, WHERE, null);
+    expect(text).toContain('Read [the ADR](../plan/team-workspaces/decisions/001-pick.md).');
+    expect(text).toContain('Acceptance: Matches [spec](../plan/team-workspaces/spec.md)');
+    const prompt: string = taskPrompt(plan, task(plan, 'T1'), WHERE);
+    expect(prompt).toContain('Read [the ADR](docs/plan/team-workspaces/decisions/001-pick.md).');
+    expect(prompt).toContain('Matches [spec](docs/plan/team-workspaces/spec.md).');
+    const body: string = issueBody(plan, task(plan, 'T1'), { ...WHERE, issues: new Map() });
+    const blob: string = 'https://github.com/acme/app/blob/HEAD/docs/plan/team-workspaces';
+    expect(body).toContain(`Read [the ADR](${blob}/decisions/001-pick.md).`);
+    expect(body).toContain(`Matches [spec](${blob}/spec.md).`);
   });
 
   it('writes an issue body that links the issues of the tasks it depends on', () => {
