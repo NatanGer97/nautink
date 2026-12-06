@@ -6,6 +6,9 @@ import { fetchPlan, fetchPlanList } from './plan-client.ts';
 import type { PlanListEntry, PlanReadResponse } from '@nautink/contracts/plan-api';
 import type { StoreApi, UseBoundStore } from 'zustand';
 
+/** What the open plan shows: its canvas, or the handoff screen. */
+export type PlanViewName = 'canvas' | 'handoff';
+
 /** Where reading the open plan stands. */
 export type PlanLoadStatus = 'idle' | 'loading' | 'ready' | 'error';
 
@@ -15,11 +18,13 @@ export interface PlanState {
   /** The plan shown in place of the diagram canvas, or `null`. */
   openSlug: string | null;
   status: PlanLoadStatus;
+  view: PlanViewName;
   result: PlanReadResponse | null;
   error: string | null;
   loadPlans: () => Promise<void>;
   openPlan: (slug: string) => Promise<void>;
   closePlan: () => void;
+  showView: (view: PlanViewName) => void;
   /** A project file changed on disk: re-reads the plan list, and the open plan when it is its file. */
   fileChanged: (path: string) => Promise<void>;
 }
@@ -70,12 +75,13 @@ function fileChangedAction(set: SetPlan, get: GetPlan): PlanState['fileChanged']
 
 const INITIAL_PLAN: Pick<
   PlanState,
-  'plans' | 'listError' | 'openSlug' | 'status' | 'result' | 'error'
+  'plans' | 'listError' | 'openSlug' | 'status' | 'view' | 'result' | 'error'
 > = {
   plans: [],
   listError: null,
   openSlug: null,
   status: 'idle',
+  view: 'canvas',
   result: null,
   error: null,
 };
@@ -85,11 +91,14 @@ export const usePlanStore: UseBoundStore<StoreApi<PlanState>> = create<PlanState
   ...INITIAL_PLAN,
   loadPlans: loadPlansAction(set),
   openPlan: async (slug: string): Promise<void> => {
-    set({ openSlug: slug, status: 'loading', result: null, error: null });
+    set({ openSlug: slug, status: 'loading', view: 'canvas', result: null, error: null });
     await readOpenPlan(set, get, slug);
   },
   closePlan: (): void => {
-    set({ openSlug: null, status: 'idle', result: null, error: null });
+    set({ openSlug: null, status: 'idle', view: 'canvas', result: null, error: null });
+  },
+  showView: (view: PlanViewName): void => {
+    set({ view });
   },
   fileChanged: fileChangedAction(set, get),
 }));

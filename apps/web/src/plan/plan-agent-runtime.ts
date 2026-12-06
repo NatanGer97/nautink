@@ -44,7 +44,19 @@ function trustDecided(isAllowed: boolean): void {
   }
 }
 
-type AgentEvent = Exclude<PlanEvent, { type: 'question' | 'question-answered' | 'activity' }>;
+type AgentEvent = Exclude<
+  PlanEvent,
+  { type: 'question' | 'question-answered' | 'activity' | 'handoff-requested' }
+>;
+
+/** An agent asks the user to hand the plan off: shows the handoff screen. */
+async function handoffRequested(slug: string, agent: string): Promise<void> {
+  showNotice(`${agent} asks you to hand off the plan ${slug}.`);
+  if (usePlanStore.getState().openSlug !== slug) {
+    await showPlan(slug);
+  }
+  usePlanStore.getState().showView('handoff');
+}
 
 /** Applies a proposal, trust or open-plan event. */
 function handleAgentEvent(event: AgentEvent): void {
@@ -77,6 +89,9 @@ export function handlePlanEvent(event: PlanEvent): void {
       return;
     case 'activity':
       usePlanWorkStore.getState().activityAdded(event.activity);
+      return;
+    case 'handoff-requested':
+      void handoffRequested(event.slug, event.agent);
       return;
     default:
       handleAgentEvent(event);
