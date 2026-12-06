@@ -1,6 +1,6 @@
 import { PLANS_FOLDER } from '@nautink/contracts/plan-api';
+import { starterPlanFiles } from '@nautink/plan-core/plan-template';
 import { hasPlanErrors, readPlan } from '@nautink/plan-core/read-plan';
-import { renderFrontMatter } from '@nautink/plan-core/render-items';
 import { writePlanChanges } from '@nautink/plan-core/write-plan';
 import { randomBytes } from 'node:crypto';
 import { mkdir, rename, rm, stat, writeFile } from 'node:fs/promises';
@@ -62,15 +62,9 @@ export async function createPlanFolder(root: string, request: CreatePlanRequest)
   if (await exists(folder)) {
     throw new PlanExistsError(`A plan named ${request.slug} is already there.`);
   }
-  const meta: string[] = renderFrontMatter({
-    title: request.title,
-    source: request.source,
-    phases: request.phases,
-    phase: request.phases[0] ?? 'brainstorm',
-    status: 'draft',
-    agent: request.agent,
-  });
-  await writeAtomically(path.join(folder, 'plan.md'), `${meta.join('\n')}\n\n# ${request.title}\n`);
+  for (const [name, text] of starterPlanFiles(request)) {
+    await writeAtomically(path.join(folder, name), text);
+  }
 }
 
 /** The plan folder's files and the plan read from them. */

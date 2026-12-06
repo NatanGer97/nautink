@@ -12,10 +12,12 @@ import { mermaidTitle } from './mermaid-title.ts';
 import { readOptions } from './options-markdown.ts';
 import { group, unquoteCode } from './parsed.ts';
 import { readPlanMarkdown } from './plan-markdown.ts';
+import { renderFrontMatter } from './render-items.ts';
 import { checkTaskGraph } from './task-graph.ts';
 import { readTasks } from './tasks-markdown.ts';
 
 import type { ParsedItem } from './parsed.ts';
+import type { PlanMeta } from '@nautink/contracts/plan';
 
 const FRONT: string[] = [
   '---',
@@ -62,11 +64,58 @@ describe('front matter', () => {
       ],
       [front((lines) => lines.toSpliced(6, 1, 'phases: []')), 'Front matter "phases"'],
       [front((lines) => lines.toSpliced(3, 1)), 'plan.md:1: Front matter "source"'],
+      [front((lines) => lines.toSpliced(2, 1, 'title: "a "b" c"')), 'plan.md:3: "a "b" c" is'],
     ];
     cases.forEach(([lines, message]) => {
       expect(() => readFrontMatter(lines)).toThrow(PlanFormatError);
       expect(() => readFrontMatter(lines)).toThrow(message);
     });
+  });
+});
+
+describe('front matter written by Nautink', () => {
+  const META: PlanMeta = {
+    title: 'Plain title',
+    source: 'idea',
+    phases: ['brainstorm', 'tasks'],
+    phase: 'brainstorm',
+    status: 'draft',
+    agent: 'claude',
+  };
+
+  it('reads back every title as it was typed', () => {
+    const titles: string[] = [
+      '[WIP]',
+      '[WIP] invites',
+      '"Quoted"',
+      "'single'",
+      ' padded ',
+      'a: b',
+      'Invites #2',
+      '# heading-like',
+      '{x}',
+      '- dash',
+      'back\\slash and "quote"',
+      'two\nlines',
+      "it's fine",
+    ];
+    titles.forEach((title: string) => {
+      const lines: string[] = renderFrontMatter({ ...META, title, source: title });
+      expect(readFrontMatter(lines).meta).toMatchObject({ title, source: title });
+    });
+  });
+
+  it('keeps plain values unquoted', () => {
+    const lines: string[] = renderFrontMatter({ ...META, source: 'https://x.test/T-1#a' });
+    expect(lines).toContain('title: Plain title');
+    expect(lines).toContain('source: https://x.test/T-1#a');
+    expect(renderFrontMatter({ ...META, title: '[WIP]' })).toContain('title: "[WIP]"');
+  });
+
+  it("reads single quotes the YAML way, '' for one quote", () => {
+    expect(
+      readFrontMatter(front((lines) => lines.toSpliced(2, 1, "title: 'it''s'"))).meta.title,
+    ).toBe("it's");
   });
 });
 

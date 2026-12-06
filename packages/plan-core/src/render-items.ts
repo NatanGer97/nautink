@@ -81,12 +81,24 @@ export function renderMermaidFile(item: DiagramItem): string {
 }
 
 /** `plan.md`'s front matter, `---` lines included. */
+/**
+ * A front matter value as written: plain when it reads back as typed, else double-quoted with JSON
+ * escapes, which YAML reads the same way (`[WIP]`, `a: b`, `#2`, a quote or space at either end).
+ */
+function frontValue(value: string): string {
+  const isPlain: boolean =
+    value === value.trim() &&
+    !/^[-?:,[\]{}#&*!|>'"%@`]/.test(value) &&
+    !/: |:$| #|[\n\r\t]/.test(value);
+  return isPlain ? value : JSON.stringify(value);
+}
+
 export function renderFrontMatter(meta: PlanMeta): string[] {
   return [
     '---',
     `nautink: ${PLAN_FORMAT}`,
-    `title: ${meta.title}`,
-    `source: ${meta.source}`,
+    `title: ${frontValue(meta.title)}`,
+    `source: ${frontValue(meta.source)}`,
     `phases: [${meta.phases.join(', ')}]`,
     `phase: ${meta.phase}`,
     `status: ${meta.status}`,
