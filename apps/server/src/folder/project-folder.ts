@@ -5,6 +5,11 @@ import type { FolderEvent } from '@nautink/contracts/project-files';
 
 type FolderListener = (event: FolderEvent) => void;
 
+/** Thrown when a route needs the project folder and none is chosen. */
+export class NoFolderError extends Error {
+  override name: string = 'NoFolderError';
+}
+
 /**
  * The project folder of ADR-004, kept in memory, and the watch on it. Listeners hear when a file
  * in it changes and when the folder itself is changed or cleared.
@@ -15,6 +20,14 @@ export class ProjectFolder {
   private readonly listeners: Set<FolderListener> = new Set<FolderListener>();
 
   get(): string | null {
+    return this.folder;
+  }
+
+  /** The folder, or a `NoFolderError` when none is chosen. */
+  require(): string {
+    if (this.folder === null) {
+      throw new NoFolderError('No project folder is chosen.');
+    }
     return this.folder;
   }
 

@@ -8,6 +8,7 @@ import { conflictText, FileConflictDialog } from './file-conflict-dialog.tsx';
 import { ProjectFolderSetting } from './project-folder-setting.tsx';
 import { handleFolderEvent } from './project-runtime.ts';
 import { useProjectStore } from './project-store.ts';
+import { usePlanStore } from '../plan/plan-store.ts';
 import { DiagramsPanel } from '../shell/panels/diagrams-panel.tsx';
 import { selectActiveDiagram, useWorkspaceStore } from '../workspace/use-workspace.ts';
 
@@ -38,6 +39,9 @@ function serve(input: string, init?: RequestInit): Response {
   }
   if (input === '/api/folder') {
     return json({ folder });
+  }
+  if (input === '/api/plans') {
+    return json({ folder: '/p', plans: [] });
   }
   if (input === '/api/files') {
     const files = Object.keys(FILES).map((path) => ({ path, size: 1, modifiedAt: 1 }));
@@ -134,12 +138,23 @@ describe('file conflict dialog', () => {
 });
 
 describe('handleFolderEvent', () => {
+  it('re-reads the plans when a plan file changes', async () => {
+    const sync = { fileChanged: vi.fn(async () => Promise.resolve()) } as unknown as ProjectSync;
+    usePlanStore.setState({ listError: 'stale' });
+    handleFolderEvent({ type: 'change', path: 'docs/plan/a/plan.md' }, sync);
+    await waitFor(() => {
+      expect(usePlanStore.getState().listError).toBeNull();
+    });
+  });
+
   it('reads changed files in and follows a new folder', () => {
     const fileChanged = vi.fn(async () => Promise.resolve());
     const sync = { fileChanged } as unknown as ProjectSync;
     handleFolderEvent({ type: 'change', path: 'a.md' }, sync);
     expect(fileChanged).toHaveBeenCalledWith('a.md');
+    usePlanStore.setState({ openSlug: 'old', status: 'ready' });
     handleFolderEvent({ type: 'folder', folder: '/new' }, sync);
     expect(useProjectStore.getState().folder).toBe('/new');
+    expect(usePlanStore.getState().openSlug).toBeNull();
   });
 });

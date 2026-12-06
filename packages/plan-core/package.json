@@ -1,0 +1,19 @@
+{
+  "name": "@nautink/plan-core",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "The Plan Canvas model: reading and writing plan folders (ADR-005) as pure functions.",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@nautink/contracts": "workspace:^",
+    "zod": "^4.6.5"
+  }
+}

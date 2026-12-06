@@ -4,6 +4,7 @@ import { fileBaseName } from './file-diagrams.ts';
 import { openProjectFile } from './open-project-file.ts';
 import { useProjectStore } from './project-store.ts';
 import { showError } from '../lib/notices.ts';
+import { PlanList } from '../plan/plan-list.tsx';
 import { useWorkspaceStore } from '../workspace/use-workspace.ts';
 
 import type { ProjectFileEntry } from '@nautink/contracts/project-files';
@@ -76,6 +77,7 @@ export function ProjectFilesSection(): ReactElement | null {
       <span title={folder} className="truncate px-2 text-2xs text-faint uppercase">
         {folderName(folder)}
       </span>
+      <PlanList folder={folder} />
       <FilesBody />
     </section>
   );
