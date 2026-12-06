@@ -94,6 +94,11 @@ user making it run on your behalf. These defenses are in place:
   option as an ADR are for the app only. An ADR is the one file written outside `docs/plan/<slug>/`:
   a new file in the repo's `docs/adr/` (when it holds ADRs), through the same folder checks, and
   never over a file that is already there.
+- **Handoff is the user's, from the app.** Handing a plan off rewrites the plan's `plan.md` (its status)
+  and, for the plan-file destination, writes `docs/plans/<slug>.md` through the same folder checks.
+  For GitHub issues the server runs the user's own `gh` CLI (`GH_BIN` to change it) as an argument
+  list, never through a shell, in the project folder, with the user's own sign-in. An agent can only
+  ask for a handoff; the user confirms it in the app.
 
 Things that are **out of scope**: anything another program running as your user can already do
 (it can run `claude` itself), and the behavior of the Claude Code CLI or the Anthropic API.

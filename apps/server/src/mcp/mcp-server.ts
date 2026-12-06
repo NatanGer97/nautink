@@ -20,7 +20,7 @@ const MAX_WAIT_SECONDS: number = 3600;
 
 const INSTRUCTIONS: string = `Nautink is the user's plan canvas. Plans live in docs/plan/<slug>/ of the repo you work in.
 Read a plan with get_plan before you change it. Change it only with propose: the user reviews every change in the Nautink app, and nothing is written until they accept. Check Mermaid code with validate_diagram before you propose a diagram. Use open_plan to show the user the plan.
-Work phase by phase: call set_phase when a phase's work starts, report_step for each thing you do, and ask_question when you need the user to choose; their answer comes back, or call get_answer later. A chosen option is recorded as an ADR by the user in the app.
+Work phase by phase: call set_phase when a phase's work starts, report_step for each thing you do, and ask_question when you need the user to choose; their answer comes back, or call get_answer later. A chosen option is recorded as an ADR by the user in the app. When the tasks are ready, call handoff: the user hands the plan off and you get a prompt per task.
 The first call from a new repo asks the user to allow it; tell them to answer in the app, then call again.`;
 
 /** `NAUTINK_MCP_WAIT_SECONDS`: how long `propose` waits for the user; 300 s when unset. */

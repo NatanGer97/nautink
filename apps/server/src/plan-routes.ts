@@ -8,15 +8,24 @@ import { encodeSseEvent } from '@nautink/contracts/sse';
 import { DecisionError } from '@nautink/plan-core/adr';
 import { PlanOperationError } from '@nautink/plan-core/apply-operations';
 import { PlanFormatError } from '@nautink/plan-core/errors';
+import { HandoffError } from '@nautink/plan-core/handoff';
+import { MarkdownLinkError } from '@nautink/plan-core/markdown-links';
 import { readPlan } from '@nautink/plan-core/read-plan';
 import { Router } from 'express';
 
 import { checkDiagram } from './diagram-check.ts';
 import { ProjectPathError } from './folder-paths.ts';
+import { GitHubCliError } from './github-cli.ts';
 import { BAD_REQUEST, NOT_FOUND, sendError } from './http-errors.ts';
 import { browserOnly, planAccess, requireTrustedRepo } from './plan-access.ts';
 import { decisionsHandler } from './plan-decision-routes.ts';
 import { PlanNotFoundError, listPlans, readPlanFolder } from './plan-files.ts';
+import {
+  askHandoffHandler,
+  getHandoffAskHandler,
+  handoffHandler,
+  previewHandler,
+} from './plan-handoff-routes.ts';
 import {
   decisionHandler,
   getProposalHandler,
@@ -55,6 +64,8 @@ const CREATED: number = 201;
 /** A plan whose `plan.md` cannot be read at all (PlanFormatError). */
 const UNPROCESSABLE: number = 422;
 const OK: number = 200;
+/** `gh` failed: the request was fine, the tool behind it was not. */
+const BAD_GATEWAY: number = 502;
 
 export interface PlanRoutesOptions {
   projectFolder: ProjectFolder;
@@ -69,6 +80,8 @@ function isBadRequest(err: unknown): err is Error {
     PlanOperationError,
     InvalidRepoDirError,
     DecisionError,
+    HandoffError,
+    MarkdownLinkError,
     RangeError,
   ].some((type: new (...args: never[]) => Error) => err instanceof type);
 }
@@ -81,6 +94,8 @@ function sendPlanError(res: Response, err: unknown): void {
     sendError(res, NOT_FOUND, err.message);
   } else if (err instanceof PlanExistsError || err instanceof PlanHasErrorsError) {
     sendError(res, CONFLICT, err.message);
+  } else if (err instanceof GitHubCliError) {
+    sendError(res, BAD_GATEWAY, err.message);
   } else if (err instanceof PlanFormatError) {
     sendError(res, UNPROCESSABLE, err.message);
   } else {
@@ -216,6 +231,15 @@ function addWorkRoutes(router: Router, one: string, options: PlanRoutesOptions):
   router.get(`${one}/questions/:id`, handled(getQuestionHandler(options)));
   router.post(`${one}/questions/:id/answer`, browserOnly, handled(answerHandler(options)));
   router.post(`${one}/decisions`, browserOnly, handled(decisionsHandler(options)));
+  addHandoffRoutes(router, one, options);
+}
+
+/** Handing the plan off (PRD-plan-canvas §7.5), and an agent asking the user to. */
+function addHandoffRoutes(router: Router, one: string, options: PlanRoutesOptions): void {
+  router.get(`${one}/handoff`, handled(previewHandler(options)));
+  router.post(`${one}/handoff`, browserOnly, handled(handoffHandler(options)));
+  router.post(`${one}/handoff-asks`, handled(askHandoffHandler(options)));
+  router.get(`${one}/handoff-asks/:id`, handled(getHandoffAskHandler(options)));
 }
 
 /** The plan routes. The web app and the MCP wrapper may call them, nothing else (ADR-006). */

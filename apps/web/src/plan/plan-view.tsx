@@ -6,12 +6,13 @@ import { useEffect, useMemo } from 'react';
 import { AgentPanel } from './plan-agent-panel.tsx';
 import { firstProposal, usePlanAgentStore } from './plan-agent-store.ts';
 import { PlanCanvas } from './plan-canvas.tsx';
+import { HandoffView } from './plan-handoff.tsx';
 import { PhaseBar } from './plan-phase-bar.tsx';
 import { PlanReviewBar } from './plan-review-bar.tsx';
 import { usePlanStore } from './plan-store.ts';
 import { forPlan, usePlanWorkStore } from './plan-work-store.ts';
 
-import type { PlanLoadStatus } from './plan-store.ts';
+import type { PlanLoadStatus, PlanViewName } from './plan-store.ts';
 import type { PlanProblem } from '@nautink/contracts/plan';
 import type { AgentQuestion } from '@nautink/contracts/plan-agent';
 import type { PlanReadResponse } from '@nautink/contracts/plan-api';
@@ -43,11 +44,12 @@ function PlanHeader({ result }: { result: PlanReadResponse | null }): ReactEleme
             {problemCount(result.problems)}
           </span>
         )}
+        <ViewSwitch />
         <Button
           variant="ghost"
           size="icon-sm"
           aria-label="Close plan"
-          className="ml-auto shrink-0"
+          className="shrink-0"
           onClick={closePlan}
         >
           <X aria-hidden="true" />
@@ -55,6 +57,25 @@ function PlanHeader({ result }: { result: PlanReadResponse | null }): ReactEleme
       </div>
       {meta === undefined || slug === null ? null : <PhaseBar slug={slug} meta={meta} />}
     </header>
+  );
+}
+
+/** "Hand off" on the canvas, "Back to canvas" on the handoff screen. */
+function ViewSwitch(): ReactElement {
+  const view: PlanViewName = usePlanStore((state) => state.view);
+  const showView: (view: PlanViewName) => void = usePlanStore((state) => state.showView);
+  const next: PlanViewName = view === 'canvas' ? 'handoff' : 'canvas';
+  return (
+    <Button
+      variant={view === 'canvas' ? 'default' : 'outline'}
+      size="xs"
+      className="ml-auto shrink-0"
+      onClick={() => {
+        showView(next);
+      }}
+    >
+      {view === 'canvas' ? 'Hand off' : 'Back to canvas'}
+    </Button>
   );
 }
 
@@ -131,6 +152,21 @@ function useAsked(slug: string | null): readonly AgentQuestion[] {
   return useMemo(() => forPlan(questions, slug), [questions, slug]);
 }
 
+/** The canvas and, once the plan is read, the agent panel beside it. */
+function PlanWorkspace(props: PlanBodyProps & { slug: string | null }): ReactElement {
+  const { result, slug, proposal } = props;
+  return (
+    <div className="flex min-h-0 flex-1">
+      <div className="relative min-w-0 flex-1 bg-[radial-gradient(var(--grid-dot)_1px,transparent_1px)] bg-size-[20px_20px]">
+        <PlanBody {...props} />
+      </div>
+      {result === null || slug === null ? null : (
+        <AgentPanel slug={slug} plan={result.plan} proposal={proposal} />
+      )}
+    </div>
+  );
+}
+
 /** The open plan: its header, its canvas, the agent's proposal, and the problems in its files. */
 export function PlanView(): ReactElement {
   const status: PlanLoadStatus = usePlanStore((state) => state.status);
@@ -139,17 +175,15 @@ export function PlanView(): ReactElement {
   const slug: string | null = usePlanStore((state) => state.openSlug);
   const proposal: Proposal | undefined = usePendingProposal(slug);
   const asked: readonly AgentQuestion[] = useAsked(slug);
+  const view: PlanViewName = usePlanStore((state) => state.view);
   return (
     <main aria-label="Plan" className="flex h-full min-w-0 flex-1 flex-col bg-background">
       <PlanHeader result={result} />
-      <div className="flex min-h-0 flex-1">
-        <div className="relative min-w-0 flex-1 bg-[radial-gradient(var(--grid-dot)_1px,transparent_1px)] bg-size-[20px_20px]">
-          <PlanBody {...{ status, result, error, proposal, asked }} />
-        </div>
-        {result === null || slug === null ? null : (
-          <AgentPanel slug={slug} plan={result.plan} proposal={proposal} />
-        )}
-      </div>
+      {view === 'handoff' && result !== null && slug !== null ? (
+        <HandoffView slug={slug} plan={result.plan} />
+      ) : (
+        <PlanWorkspace {...{ status, result, error, proposal, asked, slug }} />
+      )}
       {proposal === undefined || result === null ? null : (
         <PlanReviewBar key={proposal.id} proposal={proposal} plan={result.plan} />
       )}

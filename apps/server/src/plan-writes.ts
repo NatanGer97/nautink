@@ -100,15 +100,24 @@ function firstError(read: PlanReadResult): string {
  * Reads the plan as it is on disk now, changes it, and writes the files that changed. Throws
  * `PlanHasErrorsError` when the plan's files have errors, so Nautink never writes over them.
  */
+/** The plan as it is on disk now. Throws `PlanHasErrorsError` when its files have errors. */
+export async function readWritablePlan(
+  root: string,
+  slug: string,
+): Promise<{ files: Map<string, string>; read: PlanReadResult }> {
+  const { files, read } = await readPlanWithFiles(root, slug);
+  if (hasPlanErrors(read)) {
+    throw new PlanHasErrorsError(`Fix the errors in the plan's files first.${firstError(read)}`);
+  }
+  return { files, read };
+}
+
 export async function changePlan(
   root: string,
   slug: string,
   change: (plan: Plan) => Plan,
 ): Promise<Plan> {
-  const { files, read } = await readPlanWithFiles(root, slug);
-  if (hasPlanErrors(read)) {
-    throw new PlanHasErrorsError(`Fix the errors in the plan's files first.${firstError(read)}`);
-  }
+  const { files, read } = await readWritablePlan(root, slug);
   const after: Plan = change(read.plan);
   await writePlanFolder(root, slug, writePlanChanges(files, read, after));
   return after;
@@ -128,4 +137,18 @@ export async function writeNewProjectFile(
     throw new PlanExistsError(`${relativePath} is already there.`);
   }
   await writeAtomically(absolute, text);
+}
+
+/** Whether a file is at `relativePath` inside the project folder. */
+export async function projectFileExists(root: string, relativePath: string): Promise<boolean> {
+  return exists(await resolveInsideFolder(root, relativePath));
+}
+
+/** Writes a file at `relativePath` inside the project folder (ADR-004), replacing what is there. */
+export async function writeProjectFile(
+  root: string,
+  relativePath: string,
+  text: string,
+): Promise<void> {
+  await writeAtomically(await resolveInsideFolder(root, relativePath), text);
 }
