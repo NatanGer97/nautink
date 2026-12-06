@@ -39,7 +39,16 @@ describe('plan schemas', () => {
       { kind: 'section', id: 's1', heading: 'Problem', markdown: 'Text' },
       { kind: 'note', id: 'n1', tag: 'risk', text: 'Data loss', source: null },
       { kind: 'question', id: 'q1', text: 'Email?', choices: ['yes'], answer: null },
-      { kind: 'option', id: 'o1', group: null, title: 'A', status: 'open', pros: [], cons: [] },
+      {
+        kind: 'option',
+        id: 'o1',
+        group: null,
+        title: 'A',
+        status: 'chosen',
+        decision: 'ADR-1',
+        pros: [],
+        cons: [],
+      },
       {
         kind: 'diagram',
         id: 'd1',

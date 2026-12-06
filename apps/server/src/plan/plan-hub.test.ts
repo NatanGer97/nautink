@@ -9,7 +9,7 @@ describe('ProposalStore', () => {
   it('refuses to wait for or settle a proposal it does not have', async () => {
     const store: ProposalStore = new ProposalStore(new PlanEvents());
     await expect(store.wait('nope', 0)).rejects.toThrow('No proposal nope.');
-    expect(() => store.settle('nope', 'rejected', [])).toThrow('No proposal nope.');
+    expect(() => store.settle('nope', { status: 'rejected' })).toThrow('No proposal nope.');
   });
 
   it('finds a proposal only under its own plan', () => {

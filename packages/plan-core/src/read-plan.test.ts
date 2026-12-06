@@ -76,6 +76,7 @@ describe('readPlan on a hand-written plan folder', () => {
       group: 'Tenancy',
       title: 'A · Row-level tenancy',
       status: 'chosen',
+      decision: 'ADR-012',
       pros: ['one schema, cheap to run'],
       cons: ['every query needs `team_id`'],
     });

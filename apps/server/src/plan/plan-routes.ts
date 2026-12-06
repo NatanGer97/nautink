@@ -5,6 +5,7 @@ import {
 } from '@nautink/contracts/plan-events';
 import { API_ROUTES } from '@nautink/contracts/routes';
 import { encodeSseEvent } from '@nautink/contracts/sse';
+import { DecisionError } from '@nautink/plan-core/adr';
 import { PlanOperationError } from '@nautink/plan-core/apply-operations';
 import { PlanFormatError } from '@nautink/plan-core/errors';
 import { readPlan } from '@nautink/plan-core/read-plan';
@@ -12,22 +13,30 @@ import { Router } from 'express';
 
 import { checkDiagram } from './diagram-check.ts';
 import { browserOnly, planAccess, requireTrustedRepo } from './plan-access.ts';
+import { decisionsHandler } from './plan-decision-routes.ts';
 import { PlanNotFoundError, listPlans, readPlanFolder } from './plan-files.ts';
 import {
-  PlanHasErrorsError,
   decisionHandler,
   getProposalHandler,
   listProposalsHandler,
   proposeHandler,
 } from './plan-proposal-routes.ts';
-import { PlanExistsError, createPlanFolder } from './plan-writes.ts';
+import {
+  answerHandler,
+  askHandler,
+  getQuestionHandler,
+  listQuestionsHandler,
+} from './plan-question-routes.ts';
+import { CONFLICT, bodyOf } from './plan-route-kit.ts';
+import { activityHandler, phaseHandler, stepHandler } from './plan-work-routes.ts';
+import { PlanExistsError, PlanHasErrorsError, createPlanFolder } from './plan-writes.ts';
 import { ProjectPathError } from '../folder/folder-paths.ts';
 import { NoFolderError } from '../folder/project-folder.ts';
-import { BAD_REQUEST, NOT_FOUND, describeIssues, sendError } from '../http/http-errors.ts';
+import { BAD_REQUEST, NOT_FOUND, sendError } from '../http/http-errors.ts';
 import { InvalidRepoDirError, resolveRepoDir } from '../repo/repo-dir.ts';
 
 import type { PlanHub } from './plan-hub.ts';
-import type { PlanHandler } from './plan-proposal-routes.ts';
+import type { PlanHandler } from './plan-route-kit.ts';
 import type { ProjectFolder } from '../folder/project-folder.ts';
 import type { PlanListResponse, PlanReadResponse } from '@nautink/contracts/plan-api';
 import type {
@@ -38,13 +47,11 @@ import type {
   TrustDecision,
 } from '@nautink/contracts/plan-events';
 import type { Request, RequestHandler, Response } from 'express';
-import type { z } from 'zod';
 
 // The plan routes (PRD-plan-canvas §11, ADR-006): read plans, start one, propose changes and decide
 // them, check a diagram, and stream plan events to the web app.
 
 const CREATED: number = 201;
-const CONFLICT: number = 409;
 /** A plan whose `plan.md` cannot be read at all (PlanFormatError). */
 const UNPROCESSABLE: number = 422;
 const OK: number = 200;
@@ -61,6 +68,7 @@ function isBadRequest(err: unknown): err is Error {
     ProjectPathError,
     PlanOperationError,
     InvalidRepoDirError,
+    DecisionError,
     RangeError,
   ].some((type: new (...args: never[]) => Error) => err instanceof type);
 }
@@ -88,16 +96,6 @@ function handled(handler: PlanHandler): RequestHandler {
       sendPlanError(res, err);
     }
   };
-}
-
-/** Parses the body with `schema`, or answers 400 and returns `null`. */
-function bodyOf<T>(req: Request, res: Response, schema: z.ZodType<T>): T | null {
-  const parsed: z.ZodSafeParseResult<T> = schema.safeParse(req.body);
-  if (!parsed.success) {
-    sendError(res, BAD_REQUEST, describeIssues(parsed.error));
-    return null;
-  }
-  return parsed.data;
 }
 
 function listHandler(options: PlanRoutesOptions): PlanHandler {
@@ -205,6 +203,19 @@ function addPlanRoutes(router: Router, options: PlanRoutesOptions): void {
   router.post(`${one}/proposals`, handled(proposeHandler(options)));
   router.get(`${one}/proposals/:id`, handled(getProposalHandler(options)));
   router.post(`${one}/proposals/:id/decision`, browserOnly, handled(decisionHandler(options)));
+  addWorkRoutes(router, one, options);
+}
+
+/** Phases, questions, steps, the agent panel, and decisions as ADRs (PRD-plan-canvas §7.2–7.4). */
+function addWorkRoutes(router: Router, one: string, options: PlanRoutesOptions): void {
+  router.post(`${one}/phase`, handled(phaseHandler(options)));
+  router.post(`${one}/steps`, handled(stepHandler(options)));
+  router.get(`${one}/activity`, handled(activityHandler(options)));
+  router.get(`${one}/questions`, handled(listQuestionsHandler(options)));
+  router.post(`${one}/questions`, handled(askHandler(options)));
+  router.get(`${one}/questions/:id`, handled(getQuestionHandler(options)));
+  router.post(`${one}/questions/:id/answer`, browserOnly, handled(answerHandler(options)));
+  router.post(`${one}/decisions`, browserOnly, handled(decisionsHandler(options)));
 }
 
 /** The plan routes. The web app and the MCP wrapper may call them, nothing else (ADR-006). */

@@ -30,7 +30,7 @@ change only them and their direct links, keeping every other line byte-identical
 | `src/agents/` | Running an agent CLI (`cli-run.ts`) and checking it (`health.ts`); `claude/` and `codex/` hold each CLI's arguments and output parser |
 | `src/repo/` | The codebase the agent may read (repo-aware mode) |
 | `src/folder/` | Project folder mode (ADR-004): the folder's files, paths, watcher and routes |
-| `src/plan/` | The plan routes (ADR-005, ADR-006): read plans, agent access, proposals and writes |
+| `src/plan/` | The plan routes (ADR-005, ADR-006): read plans, agent access, proposals, questions, decisions, work and writes |
 | `src/mcp/` | The `nautink mcp` server and its tools (ADR-006) |
 | `src/http/` | HTTP plumbing: host and same-origin guards, errors, JSON body, SSE stream, serving the web app |
 | `tests/` | Fake CLIs and the test server helpers |

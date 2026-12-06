@@ -110,6 +110,10 @@ describe('nautink mcp', () => {
       'open_plan',
       'propose',
       'get_proposal',
+      'set_phase',
+      'ask_question',
+      'get_answer',
+      'report_step',
     ]);
     expect(client.getInstructions()).toMatch(/^Nautink is the user's plan canvas/);
     expect(tools.find((tool) => tool.name === 'propose')?.description).toMatch(/Waits up to 0 s/);
@@ -160,6 +164,29 @@ describe('nautink mcp', () => {
     const check = await callTool(client, 'validate_diagram', { code: 'flowchart LR\n  a --> b' });
     expect(JSON.parse(textOf(check))).toEqual({ isValid: true, error: null, line: null });
     expect((await callTool(client, 'open_plan', { slug: 'nope' })).isError).toBe(true);
+  });
+
+  it('moves the plan to a phase, asks the user, and reports steps', async () => {
+    await startNautink();
+    hub.trust.decide(project, true);
+    const client: Client = await connect();
+    expect(
+      JSON.parse(textOf(await callTool(client, 'set_phase', { slug: SLUG, phase: 'tasks' }))),
+    ).toEqual({
+      phase: 'tasks',
+    });
+    const asked = JSON.parse(
+      textOf(await callTool(client, 'ask_question', { slug: SLUG, text: 'Seats?' })),
+    ) as { id: string; status: string; choices: string[] };
+    expect(asked).toMatchObject({ status: 'pending', choices: [] });
+    const later = await callTool(client, 'get_answer', { slug: SLUG, id: asked.id });
+    expect(JSON.parse(textOf(later))).toMatchObject({ id: asked.id, status: 'pending' });
+    await callTool(client, 'report_step', { slug: SLUG, text: 'Read the code' });
+    expect(hub.activity.list(SLUG).map((line) => [line.actor, line.kind])).toEqual([
+      ['claude-code', 'phase'],
+      ['claude-code', 'question'],
+      ['claude-code', 'step'],
+    ]);
   });
 
   it('opens a browser when no app tab shows the plan', async () => {

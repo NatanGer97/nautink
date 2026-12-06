@@ -27,8 +27,9 @@ code 1. If no browser can be opened, it prints the URL to open yourself and keep
 ## `nautink mcp`: plan tools for a coding agent
 
 `nautink mcp` is an MCP server on stdio. A coding agent starts it and gets the plan tools:
-`list_plans`, `get_plan`, `create_plan`, `open_plan`, `propose`, `get_proposal` and
-`validate_diagram`. Add it to Claude Code with:
+`list_plans`, `get_plan`, `create_plan`, `open_plan`, `propose`, `get_proposal`,
+`validate_diagram`, and for working phase by phase `set_phase`, `ask_question`, `get_answer` and
+`report_step`. Add it to Claude Code with:
 
 ```bash
 claude mcp add nautink -- npx nautink mcp

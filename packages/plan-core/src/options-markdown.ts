@@ -15,7 +15,8 @@ export const OPTIONS_FILE: string = 'options.md';
 const GROUP_LEVEL: number = 1;
 const OPTION_LEVEL: number = 2;
 const STATUSES: readonly OptionStatus[] = ['open', 'chosen', 'rejected'];
-const STATUS: RegExp = /^Status:\s*([A-Za-z-]+)/i;
+/** `Status: chosen, see ADR-012`: the status, then the decision that records it. */
+const STATUS: RegExp = /^Status:\s*([A-Za-z-]+)(?:\s*,\s*see\s+(.+?))?\s*$/i;
 const POINT: RegExp = /^(Pro|Con):\s*(.*)$/i;
 /** The capture group that holds the value after the label. */
 const VALUE_GROUP: number = 2;
@@ -51,6 +52,7 @@ class OptionsReader {
       group: this.group,
       title: split.text,
       status: 'open',
+      decision: null,
       pros: [],
       cons: [],
     };
@@ -63,9 +65,10 @@ class OptionsReader {
     if (option === null) {
       return;
     }
-    const status: string | undefined = STATUS.exec(source.text.trim())?.[1]?.toLowerCase();
-    if (status !== undefined) {
-      option.status = this.checkedStatus(status, option.title, source.line);
+    const status: RegExpExecArray | null = STATUS.exec(source.text.trim());
+    if (status !== null) {
+      option.status = this.checkedStatus(group(status, 1).toLowerCase(), option.title, source.line);
+      option.decision = status[VALUE_GROUP] ?? null;
       return;
     }
     const point: RegExpExecArray | null = POINT.exec(listItemText(source) ?? '');

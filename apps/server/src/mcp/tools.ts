@@ -4,6 +4,8 @@ import { planOperationsSchema, proposalsUrl } from '@nautink/contracts/plan-prop
 import { API_ROUTES } from '@nautink/contracts/routes';
 import { z } from 'zod';
 
+import { workTools } from './work-tools.ts';
+
 import type { ApiAnswer, ServerConnection } from './connection.ts';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
@@ -29,7 +31,7 @@ export interface PlanTool {
   call: (args: ToolArgs, agent: string) => Promise<ApiAnswer>;
 }
 
-interface Request {
+export interface ToolRequest {
   method: 'GET' | 'POST';
   route: (args: ToolArgs) => string;
   body?: (args: ToolArgs, agent: string) => unknown;
@@ -57,7 +59,11 @@ function withArgs(args: ToolArgs): unknown {
 }
 
 /** A tool that makes one server call. */
-function apiTool(deps: ToolDeps, tool: Omit<PlanTool, 'call'>, request: Request): PlanTool {
+export function apiTool(
+  deps: ToolDeps,
+  tool: Omit<PlanTool, 'call'>,
+  request: ToolRequest,
+): PlanTool {
   return {
     ...tool,
     call: async (args: ToolArgs, agent: string): Promise<ApiAnswer> =>
@@ -186,6 +192,7 @@ export function allTools(deps: ToolDeps): PlanTool[] {
     ...planTools(deps),
     proposeTool(deps),
     getProposalTool(deps),
+    ...workTools(deps),
   ];
 }
 
