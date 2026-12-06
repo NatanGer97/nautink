@@ -128,6 +128,9 @@ function OptionCard({ item }: { item: OptionItem }): ReactElement {
     <Card kind="option" className={item.status === 'chosen' ? 'border-success' : undefined}>
       <span className="flex items-center gap-2">
         <Badge className={STATUS_CLASSES[item.status]}>{item.status}</Badge>
+        {item.decision === null ? null : (
+          <Badge className="bg-primary/10 text-primary">{item.decision}</Badge>
+        )}
         {item.group === null ? null : <span className="truncate text-faint">{item.group}</span>}
       </span>
       <p className="font-medium text-foreground">{item.title}</p>
@@ -247,18 +250,21 @@ const REVIEW_CLASSES: Readonly<Record<ReviewMark, string>> = {
   added: 'outline-2 outline-offset-2 outline-success outline-dashed',
   changed: 'outline-2 outline-offset-2 outline-warning',
   removed: 'opacity-55 [&_p]:line-through',
+  asked: 'outline-2 outline-offset-2 outline-warning outline-dashed',
 };
 
 const REVIEW_LABELS: Readonly<Record<ReviewMark, string>> = {
   added: 'Proposed',
   changed: 'Changed',
   removed: 'Removed',
+  asked: 'Asked',
 };
 
 const REVIEW_BADGES: Readonly<Record<ReviewMark, string>> = {
   added: 'bg-success text-panel',
   changed: 'bg-warning text-panel',
   removed: 'bg-destructive text-panel',
+  asked: 'bg-warning text-panel',
 };
 
 function ItemNodeView({ data }: NodeProps<ItemNode>): ReactElement {

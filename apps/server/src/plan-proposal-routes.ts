@@ -1,15 +1,13 @@
 import { proposalDecisionSchema, proposeRequestSchema } from '@nautink/contracts/plan-proposal';
 import { applyOperations, applyProposalOperations } from '@nautink/plan-core/apply-operations';
-import { hasPlanErrors } from '@nautink/plan-core/read-plan';
-import { writePlanChanges } from '@nautink/plan-core/write-plan';
 
 import { BAD_REQUEST, NOT_FOUND, describeIssues, sendError } from './http-errors.ts';
 import { callerOf } from './plan-access.ts';
-import { readPlanWithFiles, writePlanFolder } from './plan-writes.ts';
+import { CONFLICT, slugOf, waitMs } from './plan-route-kit.ts';
+import { changePlan, readPlanWithFiles } from './plan-writes.ts';
 
-import type { PlanHub } from './plan-hub.ts';
-import type { ProjectFolder } from './project-folder.ts';
-import type { PlanProblem } from '@nautink/contracts/plan';
+import type { PlanHandler, PlanRouteOptions } from './plan-route-kit.ts';
+import type { Plan } from '@nautink/contracts/plan';
 import type {
   Proposal,
   ProposalDecision,
@@ -18,46 +16,13 @@ import type {
   ProposeRequest,
 } from '@nautink/contracts/plan-proposal';
 import type { AppliedOperations } from '@nautink/plan-core/apply-operations';
-import type { PlanReadResult } from '@nautink/plan-core/read-plan';
 import type { Request, Response } from 'express';
 import type { z } from 'zod';
 
 // Proposals (PRD-plan-canvas §7.3, ADR-006): an agent proposes, the user decides in the app, and only
 // then does Nautink write the plan's files.
 
-export interface ProposalRoutesOptions {
-  projectFolder: ProjectFolder;
-  hub: PlanHub;
-}
-
-export type PlanHandler = (req: Request, res: Response) => Promise<void>;
-
-const CONFLICT: number = 409;
-const MS_PER_SECOND: number = 1000;
-/** The longest an agent may wait for the user in one call: an hour. */
-const MAX_WAIT_SECONDS: number = 3600;
-
-function slugOf(req: Request): string {
-  return String(req.params.slug);
-}
-
-function waitText(req: Request): string {
-  const raw: unknown = req.query.wait;
-  if (raw === undefined) {
-    return '0';
-  }
-  return typeof raw === 'string' ? raw : JSON.stringify(raw);
-}
-
-/** `?wait=<seconds>`: how long the agent waits for the user before it gets `pending`. */
-function waitMs(req: Request): number {
-  const text: string = waitText(req);
-  const seconds: number = Number(text);
-  if (text.trim() === '' || !Number.isFinite(seconds) || seconds < 0) {
-    throw new RangeError(`"wait" must be a number of seconds, got "${text}".`);
-  }
-  return Math.min(seconds, MAX_WAIT_SECONDS) * MS_PER_SECOND;
-}
+export type ProposalRoutesOptions = PlanRouteOptions;
 
 /** The agent's proposal, or `null` after answering 400 (not an agent, or a bad body). */
 function proposeRequest(req: Request, res: Response): ProposeRequest | null {
@@ -73,6 +38,21 @@ function proposeRequest(req: Request, res: Response): ProposeRequest | null {
   return parsed.data;
 }
 
+/** Keeps the proposal for the user and logs it for the agent panel. */
+function createProposal(
+  options: ProposalRoutesOptions,
+  slug: string,
+  ...[request, applied]: [ProposeRequest, AppliedOperations]
+): Proposal {
+  const created: Proposal = options.hub.proposals.create(slug, request, applied.operations);
+  options.hub.activity.add(slug, {
+    actor: request.agent,
+    kind: 'proposal',
+    text: `Proposed ${String(applied.operations.length)}: ${request.summary}`,
+  });
+  return created;
+}
+
 /** `POST /api/plans/<slug>/proposals`: checks the operations, keeps them, waits for the user. */
 export function proposeHandler(options: ProposalRoutesOptions): PlanHandler {
   return async (req: Request, res: Response): Promise<void> => {
@@ -83,11 +63,7 @@ export function proposeHandler(options: ProposalRoutesOptions): PlanHandler {
     const wait: number = waitMs(req);
     const { read } = await readPlanWithFiles(options.projectFolder.require(), slugOf(req));
     const applied: AppliedOperations = applyOperations(read.plan, request.operations);
-    const created: Proposal = options.hub.proposals.create(
-      slugOf(req),
-      request,
-      applied.operations,
-    );
+    const created: Proposal = createProposal(options, slugOf(req), request, applied);
     res.json(await options.hub.proposals.wait(created.id, wait));
   };
 }
@@ -122,15 +98,6 @@ export function getProposalHandler(options: ProposalRoutesOptions): PlanHandler 
   };
 }
 
-function firstError(read: PlanReadResult): string {
-  const problem: PlanProblem | undefined = read.problems.find(
-    (entry: PlanProblem) => entry.severity === 'error',
-  );
-  return problem === undefined
-    ? ''
-    : ` ${problem.file}:${String(problem.line)}: ${problem.message}`;
-}
-
 /** The operations the user accepted, by index. Throws `RangeError` for an index that is not there. */
 function acceptedOperations(proposal: Proposal, decision: ProposalDecision): ProposalOperation[] {
   const missing: number | undefined = decision.accept.find(
@@ -144,47 +111,50 @@ function acceptedOperations(proposal: Proposal, decision: ProposalDecision): Pro
   );
 }
 
-/** The plan's files and the plan, or `PlanHasErrorsError` when Nautink cannot write it safely. */
-async function readWritablePlan(
-  root: string,
-  slug: string,
-): Promise<{ files: Map<string, string>; read: PlanReadResult }> {
-  const found: { files: Map<string, string>; read: PlanReadResult } = await readPlanWithFiles(
-    root,
-    slug,
-  );
-  if (hasPlanErrors(found.read)) {
-    throw new PlanHasErrorsError(
-      `Fix the errors in the plan's files before accepting.${firstError(found.read)}`,
-    );
+/** What the user did with a proposal, for the agent panel. */
+function decisionLine(proposal: Proposal, accepted: number): string {
+  const total: number = proposal.operations.length;
+  if (accepted === 0) {
+    return `Rejected: ${proposal.summary}`;
   }
-  return found;
+  const count: string = accepted === total ? 'all' : `${String(accepted)} of ${String(total)}`;
+  return `Accepted ${count}: ${proposal.summary}`;
 }
 
-/** Applies the accepted operations to the plan as it is on disk now, writes it, and settles. */
+/** Applies the accepted operations to the plan as it is on disk now, and writes it. */
+async function applyAccepted(
+  options: ProposalRoutesOptions,
+  proposal: Proposal,
+  accepted: ProposalOperation[],
+): Promise<string[]> {
+  let touchedIds: string[] = [];
+  await changePlan(options.projectFolder.require(), proposal.slug, (plan: Plan) => {
+    const result: { plan: Plan; touchedIds: string[] } = applyProposalOperations(plan, accepted);
+    touchedIds = result.touchedIds;
+    return result.plan;
+  });
+  return touchedIds;
+}
+
+/** Writes what the user accepted, logs it for the agent panel, and settles the proposal. */
 async function decide(
   options: ProposalRoutesOptions,
   proposal: Proposal,
   accepted: ProposalOperation[],
 ): Promise<Proposal> {
+  const touchedIds: string[] =
+    accepted.length === 0 ? [] : await applyAccepted(options, proposal, accepted);
+  options.hub.activity.add(proposal.slug, {
+    actor: 'You',
+    kind: 'decision',
+    text: decisionLine(proposal, accepted.length),
+  });
   if (accepted.length === 0) {
-    return options.hub.proposals.settle(proposal.id, 'rejected', []);
+    return options.hub.proposals.decide(proposal.id, 'rejected', []);
   }
-  const root: string = options.projectFolder.require();
-  const { files, read } = await readWritablePlan(root, proposal.slug);
-  const result: { plan: PlanReadResult['plan']; touchedIds: string[] } = applyProposalOperations(
-    read.plan,
-    accepted,
-  );
-  await writePlanFolder(root, proposal.slug, writePlanChanges(files, read, result.plan));
   const status: Proposal['status'] =
     accepted.length === proposal.operations.length ? 'accepted' : 'partly';
-  return options.hub.proposals.settle(proposal.id, status, result.touchedIds);
-}
-
-/** Thrown when a plan cannot be written because its files have errors. */
-export class PlanHasErrorsError extends Error {
-  override name: string = 'PlanHasErrorsError';
+  return options.hub.proposals.decide(proposal.id, status, touchedIds);
 }
 
 /** `POST /api/plans/<slug>/proposals/<id>/decision`: the user accepts all, some or none. */

@@ -303,7 +303,12 @@ describe('proposals', () => {
     const decided: Response = await decide(shown.proposal.id, [0, 1]);
     expect(await decided.json()).toMatchObject({ status: 'accepted', acceptedIds: ['n3', 'd1'] });
     expect(await (await waiting).json()).toMatchObject({ status: 'accepted' });
-    expect((await events.next(1))[0]?.type).toBe('proposal-decided');
+    const after: PlanEvent[] = await events.next(3);
+    expect(after.map((event: PlanEvent) => event.type)).toEqual([
+      'activity',
+      'activity',
+      'proposal-decided',
+    ]);
     events.stop();
     expect(await readFile(path.join(planDir, 'brainstorm.md'), 'utf8')).toContain(
       'Teams may outgrow one workspace',
@@ -356,7 +361,7 @@ describe('proposals', () => {
     const refused: Response = await decide(proposal.id, [0]);
     expect(refused.status).toBe(409);
     expect(await readError(refused)).toMatch(
-      /^Fix the errors in the plan's files before accepting\. tasks\.md:\d+: /,
+      /^Fix the errors in the plan's files first\. tasks\.md:\d+: /,
     );
   });
 });

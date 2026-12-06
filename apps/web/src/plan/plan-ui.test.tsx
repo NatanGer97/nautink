@@ -101,7 +101,9 @@ describe('plan view', () => {
     );
     const header = screen.getByRole('banner');
     expect(within(header).getByRole('heading', { name: 'Team workspaces' })).toBeTruthy();
-    expect(within(header).getByText('Design · draft · idea')).toBeTruthy();
+    expect(within(header).getByText('draft · idea')).toBeTruthy();
+    const phases = within(header).getByRole('navigation', { name: 'Phases' });
+    expect(within(phases).getByRole('button', { current: 'step' }).textContent).toBe('Design');
     expect(within(header).getByText('1 problem')).toBeTruthy();
     expect(screen.getByRole('region', { name: 'Design frame' })).toBeTruthy();
     expect(screen.getByText('Current phase')).toBeTruthy();

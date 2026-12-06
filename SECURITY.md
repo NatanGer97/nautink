@@ -89,6 +89,11 @@ user making it run on your behalf. These defenses are in place:
   memory. Only when the user accepts in the app does the server write, and only inside
   `docs/plan/<slug>/`, each path checked by the folder layer, each file written through a temporary
   file and a rename. A plan whose files have errors is not written.
+- **An agent may move a plan to a phase and ask questions; only the user answers and records
+  decisions.** `set_phase` rewrites the plan's `plan.md`. Answering a question and recording a chosen
+  option as an ADR are for the app only. An ADR is the one file written outside `docs/plan/<slug>/`:
+  a new file in the repo's `docs/adr/` (when it holds ADRs), through the same folder checks, and
+  never over a file that is already there.
 
 Things that are **out of scope**: anything another program running as your user can already do
 (it can run `claude` itself), and the behavior of the Claude Code CLI or the Anthropic API.

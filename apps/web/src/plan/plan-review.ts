@@ -2,12 +2,14 @@ import { operationItemId } from '@nautink/contracts/plan-proposal';
 
 import type { PlanFlow, PlanFlowNode } from './plan-layout.ts';
 import type { Plan, PlanItem } from '@nautink/contracts/plan';
+import type { AgentQuestion } from '@nautink/contracts/plan-agent';
 import type { Proposal, ProposalOperation } from '@nautink/contracts/plan-proposal';
 
 // A proposal shown on the plan before the user decides (PRD-plan-canvas §7.3): added items dashed
 // green, changed items in their new version, removed items struck out.
 
-export type ReviewMark = 'added' | 'changed' | 'removed';
+/** `asked`: a question an agent asked that waits for the user's answer. */
+export type ReviewMark = 'added' | 'changed' | 'removed' | 'asked';
 
 export interface ReviewedPlan {
   plan: Plan;
@@ -31,19 +33,40 @@ function applyForReview(items: readonly PlanItem[], operation: ProposalOperation
   return [...items];
 }
 
-/** The plan as it would be after the proposal, with what each operation touches marked. */
-export function reviewedPlan(plan: Plan, proposal: Proposal | undefined): ReviewedPlan {
-  if (proposal === undefined) {
+/** The question card for a question an agent asked; its id cannot clash with a plan item's. */
+function askedItem(question: AgentQuestion): PlanItem {
+  return {
+    kind: 'question',
+    id: `asked-${question.id}`,
+    text: question.text,
+    choices: question.choices,
+    answer: null,
+  };
+}
+
+/**
+ * The plan as it would be after the proposal, with what each operation touches marked, and the
+ * agent's pending questions as question cards.
+ */
+export function reviewedPlan(
+  plan: Plan,
+  proposal: Proposal | undefined,
+  asked: readonly AgentQuestion[] = [],
+): ReviewedPlan {
+  const operations: readonly ProposalOperation[] = proposal?.operations ?? [];
+  const questions: PlanItem[] = asked.map(askedItem);
+  if (operations.length === 0 && questions.length === 0) {
     return { plan, marks: new Map<string, ReviewMark>() };
   }
-  const items: PlanItem[] = proposal.operations.reduce(applyForReview, [...plan.items]);
-  const marks: Map<string, ReviewMark> = new Map<string, ReviewMark>(
-    proposal.operations.map((operation: ProposalOperation) => [
+  const items: PlanItem[] = operations.reduce(applyForReview, [...plan.items]);
+  const marks: Map<string, ReviewMark> = new Map<string, ReviewMark>([
+    ...operations.map((operation: ProposalOperation): [string, ReviewMark] => [
       operationItemId(operation),
       MARKS[operation.op],
     ]),
-  );
-  return { plan: { ...plan, items }, marks };
+    ...questions.map((item: PlanItem): [string, ReviewMark] => [item.id, 'asked']),
+  ]);
+  return { plan: { ...plan, items: [...items, ...questions] }, marks };
 }
 
 /** Puts each item's review mark on its node. */

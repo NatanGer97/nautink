@@ -209,6 +209,7 @@ describe('options.md', () => {
         group: null,
         title: 'Only option',
         status: 'open',
+        decision: null,
         pros: ['fast'],
         cons: [],
       },

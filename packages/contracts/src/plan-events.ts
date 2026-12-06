@@ -1,8 +1,10 @@
 import { z } from 'zod';
 
+import { agentQuestionSchema, planActivitySchema } from './plan-agent.ts';
 import { proposalSchema } from './plan-proposal.ts';
 import { planAgentSchema, planPhaseSchema, planSlugSchema } from './plan.ts';
 
+import type { AgentQuestion, PlanActivity } from './plan-agent.ts';
 import type { Proposal } from './plan-proposal.ts';
 import type { PlanAgent, PlanPhase } from './plan.ts';
 
@@ -50,7 +52,10 @@ export type PlanEvent =
   | { type: 'proposal-decided'; proposal: Proposal }
   | { type: 'trust-request'; request: TrustRequest }
   | { type: 'trust-decided'; repo: string; isAllowed: boolean }
-  | { type: 'open-plan'; slug: string };
+  | { type: 'open-plan'; slug: string }
+  | { type: 'question'; question: AgentQuestion }
+  | { type: 'question-answered'; question: AgentQuestion }
+  | { type: 'activity'; activity: PlanActivity };
 
 export const planEventSchema: z.ZodType<PlanEvent> = z.discriminatedUnion('type', [
   z.object({ type: z.literal('proposal'), proposal: proposalSchema }),
@@ -58,6 +63,9 @@ export const planEventSchema: z.ZodType<PlanEvent> = z.discriminatedUnion('type'
   z.object({ type: z.literal('trust-request'), request: trustRequestSchema }),
   z.object({ type: z.literal('trust-decided'), repo: z.string(), isAllowed: z.boolean() }),
   z.object({ type: z.literal('open-plan'), slug: planSlugSchema }),
+  z.object({ type: z.literal('question'), question: agentQuestionSchema }),
+  z.object({ type: z.literal('question-answered'), question: agentQuestionSchema }),
+  z.object({ type: z.literal('activity'), activity: planActivitySchema }),
 ]);
 
 /** `POST /api/plans`: start a plan folder. */

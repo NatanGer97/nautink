@@ -11,6 +11,7 @@ export const PLAN_ITEMS: PlanItem[] = [
   { kind: 'question', id: 'q2', text: 'Per seat?', choices: [], answer: 'Yes, per seat.' },
   {
     kind: 'option',
+    decision: null,
     id: 'o1',
     group: 'Tenancy',
     title: 'Row-level tenancy',
@@ -20,6 +21,7 @@ export const PLAN_ITEMS: PlanItem[] = [
   },
   {
     kind: 'option',
+    decision: null,
     id: 'o2',
     group: null,
     title: 'One schema each',
