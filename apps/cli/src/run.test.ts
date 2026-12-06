@@ -42,6 +42,14 @@ describe('run', () => {
     expect(failing.lines).toEqual(['error: bad wait']);
   });
 
+  it('prints the /plan skill for nautink skill', async () => {
+    const deps = makeDeps();
+    await expect(run(['skill'], deps)).resolves.toBe(0);
+    expect(deps.lines[0]).toMatch(/^info: ---\nname: plan\n/);
+    expect(deps.lines[0]).toContain('Never edit the plan');
+    expect(deps.startServer).not.toHaveBeenCalled();
+  });
+
   it('starts the server with the shipped web app, prints the URL and opens it', async () => {
     const deps = makeDeps();
     await expect(run([], deps)).resolves.toBe(0);

@@ -75,7 +75,7 @@ describe('plan list', () => {
     expect(within(list).getByRole('button', { name: /Team workspaces/ }).ariaCurrent).toBe('true');
   });
 
-  it('shows why the plans cannot be listed, and nothing when there are none', async () => {
+  it('shows why the plans cannot be listed, and only New plan when there are none', async () => {
     usePlanStore.setState({ listError: 'No project folder is chosen.' });
     vi.stubGlobal(
       'fetch',
@@ -86,7 +86,7 @@ describe('plan list', () => {
     act(() => {
       usePlanStore.setState({ listError: null, plans: [] });
     });
-    expect(container.textContent).toBe('');
+    expect(container.textContent).toBe('New plan');
   });
 });
 
