@@ -6,6 +6,7 @@ import process from 'node:process';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { createApp } from './app.ts';
+import { ProjectFolder } from './folder/project-folder.ts';
 import { createProcessLogger } from './logger.ts';
 import { HOST, REPO_ROOT, listen, startServer } from './server.ts';
 import { FAKE_CLAUDE, FAKE_CODEX, createMemoryLogger, makeTempDir } from '../tests/test-server.ts';
@@ -102,6 +103,7 @@ describe('listen', () => {
       workDir: REPO_ROOT,
       webDistDir: null,
       healthTimeoutMs: 1000,
+      projectFolder: new ProjectFolder(),
     });
     await expect(listen(app, 70_000)).rejects.toThrow(/^Cannot listen on 127\.0\.0\.1:70000: /);
   });

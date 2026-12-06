@@ -18,6 +18,7 @@
     "./diagrams": "./src/diagrams/diagrams.ts",
     "./errors": "./src/db/errors.ts",
     "./import-plan": "./src/backup/import-plan.ts",
+    "./mermaid-blocks": "./src/diagrams/mermaid-blocks.ts",
     "./positions": "./src/diagrams/positions.ts",
     "./records": "./src/db/records.ts",
     "./search": "./src/diagrams/search.ts",

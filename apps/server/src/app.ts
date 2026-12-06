@@ -2,6 +2,7 @@ import { API_ROUTES } from '@nautink/contracts/routes';
 import express from 'express';
 
 import { createChatHandler } from './chat/chat-route.ts';
+import { createFolderRouter } from './folder/folder-routes.ts';
 import { guardHost } from './http/host-guard.ts';
 import { NOT_FOUND, sendError } from './http/http-errors.ts';
 import { parseJsonBody } from './http/json-body.ts';
@@ -9,6 +10,7 @@ import { serveWebApp } from './http/web-app.ts';
 import { createInfoRouter } from './info/info-routes.ts';
 import { RepoSelection } from './repo/repo-selection.ts';
 
+import type { ProjectFolder } from './folder/project-folder.ts';
 import type { Logger } from './logger.ts';
 import type { Express, Request, Response } from 'express';
 
@@ -24,6 +26,8 @@ export interface AppOptions {
   /** The built web app to serve, or `null` to serve the API only. */
   webDistDir: string | null;
   healthTimeoutMs: number;
+  /** The project folder of ADR-004 and its watch. The caller owns it and closes it. */
+  projectFolder: ProjectFolder;
 }
 
 /** The Express app: the API of PRD §7.4, plus the built web app in production. */
@@ -34,6 +38,7 @@ export function createApp(options: AppOptions): Express {
   app.use(guardHost);
   app.use(parseJsonBody);
   app.use(createInfoRouter({ ...options, repoSelection }));
+  app.use(createFolderRouter({ projectFolder: options.projectFolder, homeDir: options.homeDir }));
   app.post(API_ROUTES.chat, createChatHandler({ ...options, repoSelection }));
   app.use('/api', (req: Request, res: Response) => {
     sendError(res, NOT_FOUND, `Not found: ${req.method} ${req.originalUrl}`);

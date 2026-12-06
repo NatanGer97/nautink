@@ -7,7 +7,7 @@ import type { ImportResult } from '@nautink/storage/backup';
 import type { Backup } from '@nautink/storage/backup-format';
 import type { NautinkDb } from '@nautink/storage/db';
 import type { DeletedDiagram } from '@nautink/storage/diagram-delete';
-import type { ChatMessage, Diagram, DiagramView } from '@nautink/storage/records';
+import type { ChatMessage, Diagram, DiagramFileLink, DiagramView } from '@nautink/storage/records';
 import type { StoreApi, UseBoundStore } from 'zustand';
 
 /** Where opening the database stands. */
@@ -52,7 +52,7 @@ export interface LibraryActions {
 
 /** What a new diagram is made from: its code, and optionally its title and view. */
 export type NewDiagramFields = Pick<Diagram, 'code'> &
-  Partial<Pick<Diagram, 'title' | 'titleAuto' | 'view'>>;
+  Partial<Pick<Diagram, 'title' | 'titleAuto' | 'view' | 'file'>>;
 
 /** A diagram to create, and the first step of its history ("New pie chart from example"). */
 export interface NewDiagramDraft {
@@ -100,6 +100,8 @@ export interface FieldActions {
   setSessionId: (id: string, sessionId: string | null, agent?: AgentId) => void;
   setDraft: (id: string, draft: string) => void;
   setView: (id: string, view: DiagramView) => void;
+  /** Links the diagram to its project file, or unlinks it with `undefined` (ADR-004). */
+  setFileLink: (id: string, file: DiagramFileLink | undefined) => void;
   /** Writes every queued change now. */
   flushSaves: () => Promise<void>;
   /**

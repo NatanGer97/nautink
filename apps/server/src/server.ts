@@ -6,6 +6,7 @@ import path from 'node:path';
 import { HEALTH_TIMEOUT_MS } from './agents/health.ts';
 import { createApp } from './app.ts';
 import { loadConfig } from './config.ts';
+import { ProjectFolder } from './folder/project-folder.ts';
 import { findWebDist } from './http/web-app.ts';
 
 import type { ServerConfig } from './config.ts';
@@ -75,7 +76,11 @@ function resolveWebDist(config: ServerConfig, webDistDir: string | undefined): s
   return webDistDir;
 }
 
-function createAppFromConfig(config: ServerConfig, options: StartOptions): Express {
+function createAppFromConfig(
+  config: ServerConfig,
+  options: StartOptions,
+  projectFolder: ProjectFolder,
+): Express {
   return createApp({
     claudeBin: config.claudeBin,
     codexBin: config.codexBin,
@@ -85,13 +90,21 @@ function createAppFromConfig(config: ServerConfig, options: StartOptions): Expre
     workDir: prepareNeutralWorkDir(),
     webDistDir: resolveWebDist(config, options.webDistDir),
     healthTimeoutMs: HEALTH_TIMEOUT_MS,
+    projectFolder,
   });
 }
 
 /** Reads the config from the environment and starts the server. Throws on invalid config or a taken port. */
 export async function startServer(options: StartOptions): Promise<Server> {
   const config: ServerConfig = loadConfig(options.env, options.homeDir);
-  const server: Server = await listen(createAppFromConfig(config, options), config.port);
+  const projectFolder: ProjectFolder = new ProjectFolder();
+  const server: Server = await listen(
+    createAppFromConfig(config, options, projectFolder),
+    config.port,
+  );
+  server.on('close', () => {
+    projectFolder.close();
+  });
   const { port } = server.address() as AddressInfo;
   options.logger.info(`Nautink server on http://${HOST}:${String(port)}`);
   if (config.repoDir !== null) {

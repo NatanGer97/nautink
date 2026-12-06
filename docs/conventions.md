@@ -112,7 +112,7 @@ still fire.
 | `elk-*` (Mermaid's ELK layout) | 472 kB | 449.0 kB |
 | `editor-canvas` (React Flow and the shared canvas) | 61 kB | 57.9 kB |
 | `flow-editor` / `class-editor` / `er-editor` / `state-editor` / `sequence-editor` | 16 / 20 / 13.7 / 18.5 / 26 kB | 15.2 / 19.1 / 13.0 / 17.5 / 24.4 kB |
-| `compute-review` / `settings-fields` / `mini` (Motion, the live fade) | 3.3 / 4 / 3.4 kB | 3.1 / 3.8 / 3.2 kB |
+| `compute-review` / `settings-fields` / `mini` (Motion, the live fade) | 3.3 / 4.2 / 3.4 kB | 3.1 / 4.0 / 3.2 kB |
 | Any other lazy chunk (Mermaid's diagram types, KaTeX, Cytoscape, …) | 150 kB | largest 136.3 kB |
 
 Each budget sits about 5% above its size when set. When the check fails, first make the new code

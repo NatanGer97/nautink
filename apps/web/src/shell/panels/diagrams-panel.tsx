@@ -7,6 +7,7 @@ import { useMemo, useRef, useState } from 'react';
 import { EmptyState } from './empty-state.tsx';
 import { PanelHeader } from './panel-header.tsx';
 import { ImportMenu } from '../../import/import-menu.tsx';
+import { ProjectFilesHost } from '../../project/project-lazy.tsx';
 import { useUiStore } from '../../state/ui-store.ts';
 import {
   ALL_FILTER,
@@ -143,6 +144,7 @@ export function DiagramsPanel(): ReactElement {
   return (
     <>
       <DiagramsPanelHeader isReady={status === 'ready'} />
+      <ProjectFilesHost />
       <div className="flex shrink-0 flex-col gap-2.5 px-3 pt-3 pb-2">
         <DiagramSearchBox
           query={query}

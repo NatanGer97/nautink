@@ -14,12 +14,17 @@ export function hostnameOf(hostHeader: string | undefined): string {
   return host.split(':')[0] ?? '';
 }
 
+/** True for a Host header (or URL host) that names this machine. */
+export function isLocalHost(hostHeader: string | undefined): boolean {
+  return ALLOWED_HOSTNAMES.has(hostnameOf(hostHeader));
+}
+
 /**
  * Blocks DNS rebinding: a hostile site whose domain resolves to 127.0.0.1 would send its own domain
  * in the Host header. Only requests addressed to a local host name reach the API.
  */
 export function guardHost(req: Request, res: Response, next: NextFunction): void {
-  if (ALLOWED_HOSTNAMES.has(hostnameOf(req.headers.host))) {
+  if (isLocalHost(req.headers.host)) {
     next();
     return;
   }

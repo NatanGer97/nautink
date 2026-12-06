@@ -1,0 +1,55 @@
+import { followFolderEvents } from './project-client.ts';
+import { useProjectStore } from './project-store.ts';
+import { ProjectSync } from './project-sync.ts';
+import { showError } from '../lib/notices.ts';
+import { useWorkspaceStore } from '../workspace/use-workspace.ts';
+
+import type { FolderEvent } from '@nautink/contracts/project-files';
+
+// Loaded only once a project folder is chosen, so browser-only use does not pay for it (PRD §9).
+
+/** The one sync between open diagrams and their project files. */
+export const projectSync: ProjectSync = new ProjectSync({
+  workspace: useWorkspaceStore,
+  onError: (message: string): void => {
+    showError(`Could not sync a project file. ${message}`);
+  },
+});
+
+/** Applies one folder event: a changed file is read in, a new folder is mirrored. */
+export function handleFolderEvent(event: FolderEvent, sync: ProjectSync = projectSync): void {
+  if (event.type === 'folder') {
+    useProjectStore.getState().folderChanged(event.folder);
+    return;
+  }
+  void sync.fileChanged(event.path);
+  void useProjectStore.getState().refreshFiles();
+}
+
+async function followEvents(signal: AbortSignal): Promise<void> {
+  try {
+    await followFolderEvents(signal, (event: FolderEvent) => {
+      handleFolderEvent(event);
+    });
+  } catch (err) {
+    const message: string = err instanceof Error ? err.message : String(err);
+    showError(`Stopped watching the project folder. ${message}`);
+  }
+}
+
+/** Keeps diagrams and files in step until `signal` aborts, then writes what is pending. */
+export function runProjectSync(signal: AbortSignal): void {
+  if (signal.aborted) {
+    return;
+  }
+  projectSync.start();
+  signal.addEventListener(
+    'abort',
+    () => {
+      void projectSync.flush();
+      projectSync.stop();
+    },
+    { once: true },
+  );
+  void followEvents(signal);
+}
