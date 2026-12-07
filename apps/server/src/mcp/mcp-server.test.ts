@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createMcpServer, runMcpServer, waitSecondsFrom } from './mcp-server.ts';
 import { toolResult } from './tools.ts';
 import { makeTempDir, startTestServer } from '../../tests/test-server.ts';
-import { PlanHub } from '../plan-hub.ts';
+import { PlanHub } from '../plan/plan-hub.ts';
 import { writePrivateFile, writeServerFile, serverFilePath } from '../server-file.ts';
 
 import type { McpDeps } from './mcp-server.ts';
