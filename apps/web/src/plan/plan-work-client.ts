@@ -6,6 +6,7 @@ import {
   recordDecisionResponseSchema,
   setPhaseRequestSchema,
 } from '@nautink/contracts/plan-agent';
+import { sendMessageResponseSchema } from '@nautink/contracts/plan-channel';
 
 import { JSON_HEADERS, readJson } from '../lib/api-json.ts';
 
@@ -17,6 +18,7 @@ import type {
   RecordDecisionResponse,
   SetPhaseRequest,
 } from '@nautink/contracts/plan-agent';
+import type { SendMessageResponse } from '@nautink/contracts/plan-channel';
 import type { z } from 'zod';
 
 // The app's side of working phase by phase (PRD-plan-canvas §7.2–7.4): questions to answer, the agent
@@ -82,4 +84,13 @@ export async function sendRecordDecision(
 ): Promise<RecordDecisionResponse> {
   const url: string = planRoute(slug, 'decisions');
   return postJson(url, { optionId }, recordDecisionResponseSchema, fetchImpl);
+}
+
+/** Sends the user's message to the Claude Code sessions listening in the plan's repo. */
+export async function sendAgentMessage(
+  slug: string,
+  text: string,
+  fetchImpl: FetchLike = fetch,
+): Promise<SendMessageResponse> {
+  return postJson(planRoute(slug, 'messages'), { text }, sendMessageResponseSchema, fetchImpl);
 }

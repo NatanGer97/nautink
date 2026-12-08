@@ -31,6 +31,11 @@ export function decodeSseFrame<Event>(frame: string, schema: z.ZodType<Event>): 
   return schema.parse({ ...(payload as object), type });
 }
 
+/** False for an empty frame or one of only comment lines (`: keep-alive`), which carry no event. */
+function hasFields(frame: string): boolean {
+  return frame.split('\n').some((line: string) => line.trim() !== '' && !line.startsWith(':'));
+}
+
 /** Splits a byte stream into SSE frames: push text as it arrives, get every finished event back. */
 export interface SseStreamDecoder<Event> {
   push: (chunk: string) => Event[];
@@ -43,9 +48,7 @@ export function createSseStreamDecoder<Event>(schema: z.ZodType<Event>): SseStre
       buffer += chunk;
       const frames: string[] = buffer.split(FRAME_SEPARATOR);
       buffer = frames.splice(-1, 1).join('');
-      return frames
-        .filter((frame) => frame.trim() !== '')
-        .map((frame) => decodeSseFrame(frame, schema));
+      return frames.filter(hasFields).map((frame) => decodeSseFrame(frame, schema));
     },
   };
 }

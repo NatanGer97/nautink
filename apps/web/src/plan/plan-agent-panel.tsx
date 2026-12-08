@@ -171,6 +171,38 @@ function Decisions({ slug, plan }: { slug: string; plan: Plan }): ReactElement |
   );
 }
 
+function MessageForm({ slug }: { slug: string }): ReactElement {
+  const [text, setText] = useState<string>('');
+  const isSending: boolean = usePlanWorkStore((store) => store.isSending);
+  const sendMessage: (slug: string, text: string) => Promise<boolean> = usePlanWorkStore(
+    (store) => store.sendMessage,
+  );
+  const submit = async (event: SyntheticEvent<HTMLFormElement>): Promise<void> => {
+    event.preventDefault();
+    if (await sendMessage(slug, text)) {
+      setText('');
+    }
+  };
+  return (
+    <Section title="Message Claude">
+      <form onSubmit={(event) => void submit(event)} className="flex gap-1">
+        <Input
+          aria-label="Message to Claude Code"
+          placeholder="Ask Claude about this plan"
+          value={text}
+          onChange={(event) => {
+            setText(event.target.value);
+          }}
+          className="h-7 text-xs"
+        />
+        <Button type="submit" size="xs" disabled={isSending || text.trim() === ''}>
+          Send
+        </Button>
+      </form>
+    </Section>
+  );
+}
+
 function Activity({ lines }: { lines: readonly PlanActivity[] }): ReactElement {
   return (
     <Section title="Activity">
@@ -209,6 +241,7 @@ export function AgentPanel({ slug, plan, proposal }: AgentPanelProps): ReactElem
       {proposal === undefined ? null : <ProposalSummary proposal={proposal} />}
       <Questions questions={forPlan(questions, slug)} />
       <Decisions slug={slug} plan={plan} />
+      <MessageForm slug={slug} />
       <Activity lines={forPlan(activity, slug)} />
     </aside>
   );

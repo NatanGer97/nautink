@@ -18,6 +18,7 @@ import { ProjectPathError } from './folder-paths.ts';
 import { GitHubCliError } from './github-cli.ts';
 import { BAD_REQUEST, NOT_FOUND, sendError } from './http-errors.ts';
 import { browserOnly, planAccess, requireTrustedRepo } from './plan-access.ts';
+import { inboxHandler, sendMessageHandler } from './plan-channel-routes.ts';
 import { decisionsHandler } from './plan-decision-routes.ts';
 import { PlanNotFoundError, listPlans, readPlanFolder } from './plan-files.ts';
 import {
@@ -209,6 +210,7 @@ function addUserRoutes(router: Router, options: PlanRoutesOptions): void {
 function addPlanRoutes(router: Router, options: PlanRoutesOptions): void {
   const one: string = `${API_ROUTES.plans}/:slug`;
   router.use([API_ROUTES.plans, API_ROUTES.diagramCheck], requireTrustedRepo(options));
+  router.get(API_ROUTES.agentInbox, handled(inboxHandler(options)));
   router.post(API_ROUTES.diagramCheck, handled(checkHandler()));
   router.get(API_ROUTES.plans, handled(listHandler(options)));
   router.post(API_ROUTES.plans, handled(createHandler(options)));
@@ -231,6 +233,7 @@ function addWorkRoutes(router: Router, one: string, options: PlanRoutesOptions):
   router.get(`${one}/questions/:id`, handled(getQuestionHandler(options)));
   router.post(`${one}/questions/:id/answer`, browserOnly, handled(answerHandler(options)));
   router.post(`${one}/decisions`, browserOnly, handled(decisionsHandler(options)));
+  router.post(`${one}/messages`, browserOnly, handled(sendMessageHandler(options)));
   addHandoffRoutes(router, one, options);
 }
 
