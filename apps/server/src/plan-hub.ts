@@ -11,6 +11,7 @@ import type {
   AskQuestionRequest,
   PlanActivity,
 } from '@nautink/contracts/plan-agent';
+import type { AgentMessage } from '@nautink/contracts/plan-channel';
 import type { PlanEvent, TrustRequest, TrustState } from '@nautink/contracts/plan-events';
 import type { HandoffAsk, HandoffResult } from '@nautink/contracts/plan-handoff';
 import type {
@@ -214,6 +215,37 @@ export class ActivityLog {
   }
 }
 
+type InboxListener = (message: AgentMessage) => void;
+
+/** The agent sessions (`nautink mcp`) listening for the user's messages, by repo. */
+export class AgentInbox {
+  private readonly listeners: Map<string, Set<InboxListener>> = new Map<
+    string,
+    Set<InboxListener>
+  >();
+
+  listen(repo: string, listener: InboxListener): () => void {
+    const set: Set<InboxListener> = this.listeners.get(repo) ?? new Set<InboxListener>();
+    set.add(listener);
+    this.listeners.set(repo, set);
+    return (): void => {
+      set.delete(listener);
+      if (set.size === 0) {
+        this.listeners.delete(repo);
+      }
+    };
+  }
+
+  /** Gives the message to every session listening in `repo`; returns how many got it. */
+  send(repo: string, message: AgentMessage): number {
+    const set: Set<InboxListener> = this.listeners.get(repo) ?? new Set<InboxListener>();
+    set.forEach((listener: InboxListener) => {
+      listener(message);
+    });
+    return set.size;
+  }
+}
+
 /** Everything the plan routes share. */
 export class PlanHub {
   readonly token: string;
@@ -223,6 +255,7 @@ export class PlanHub {
   readonly questions: QuestionStore = new QuestionStore(this.events);
   readonly activity: ActivityLog = new ActivityLog(this.events);
   readonly handoffs: HandoffAskStore = new HandoffAskStore(this.events);
+  readonly inbox: AgentInbox = new AgentInbox();
 
   constructor(homeDir: string, token: string = newToken()) {
     this.token = token;
