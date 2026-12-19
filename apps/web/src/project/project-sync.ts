@@ -32,6 +32,8 @@ export interface ProjectSyncDeps {
   files?: ProjectFileApi;
   delayMs?: number;
   onError?: (message: string) => void;
+  /** A diagram took a new version of its file from disk, with no edits of its own to lose. */
+  onReloaded?: (path: string) => void;
 }
 
 const DEFAULT_FILES: ProjectFileApi = {
@@ -61,6 +63,7 @@ export class ProjectSync {
   private readonly files: ProjectFileApi;
   private readonly delayMs: number;
   private readonly onError: (message: string) => void;
+  private readonly onReloaded: (path: string) => void;
   private readonly timers: Map<string, Timer> = new Map<string, Timer>();
   private readonly busy: Set<string> = new Set<string>();
   private unsubscribe: (() => void) | null = null;
@@ -71,6 +74,7 @@ export class ProjectSync {
     this.files = deps.files ?? DEFAULT_FILES;
     this.delayMs = deps.delayMs ?? FILE_WRITE_DELAY_MS;
     this.onError = deps.onError ?? ((): void => undefined);
+    this.onReloaded = deps.onReloaded ?? ((): void => undefined);
   }
 
   /** Starts watching the workspace for diagram changes to write. */
@@ -256,6 +260,9 @@ export class ProjectSync {
       return;
     }
     this.takeFileCode(diagram, { ...link, hash: content.hash }, code);
+    if (code !== diagram.code) {
+      this.onReloaded(link.path);
+    }
   }
 
   private takeFileCode(diagram: Diagram, link: DiagramFileLink, code: string): void {
