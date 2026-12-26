@@ -1,6 +1,14 @@
 import { expect, test } from '@playwright/test';
 
-import { centerOf, dragBy, editCode, readCode, skipFirstRun, switchView } from './helpers.ts';
+import {
+  centerOf,
+  collapseSidebar,
+  dragBy,
+  editCode,
+  readCode,
+  skipFirstRun,
+  switchView,
+} from './helpers.ts';
 
 import type { Locator, Page } from '@playwright/test';
 
@@ -149,6 +157,7 @@ test.describe('ER editor', () => {
 
   test('mirrors the selection with the render in Split', async ({ page }) => {
     await openInEdit(page);
+    await collapseSidebar(page);
     await switchView(page, 'Split');
     const render = page.getByRole('region', { name: 'Mermaid render' });
     await expect(render.locator('svg').first()).toBeVisible();

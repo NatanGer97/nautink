@@ -131,7 +131,7 @@ describe('selection chip', () => {
   it('shows in the floating prompt bar while the chat is closed', async () => {
     const { id } = await renderApp();
     act(() => {
-      useUiStore.getState().setActivePanel(null);
+      useUiStore.getState().setRightPanel(null);
     });
     select(id, 1);
     const bar = screen.getByLabelText('Ask Claude to change this diagram').parentElement;

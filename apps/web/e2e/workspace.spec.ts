@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { skipFirstRun } from './helpers.ts';
+import { chooseFromNew, sidebar, skipFirstRun } from './helpers.ts';
 
 test.beforeEach(async ({ context }) => {
   await skipFirstRun(context);
@@ -16,6 +16,8 @@ test.describe('workspace', () => {
     const banner = page.getByRole('banner');
     await expect(page.getByRole('contentinfo')).toContainText('1 line');
     await banner.getByRole('button', { name: /^Flowchart · / }).click();
+    await page.getByRole('menuitem', { name: 'Rename' }).click();
+    await expect(banner.getByRole('textbox', { name: 'Diagram title' })).toBeFocused();
     await page.keyboard.type('Checkout flow');
     await page.keyboard.press('Enter');
     await expect(banner.getByRole('button', { name: 'Checkout flow' })).toBeVisible();
@@ -42,22 +44,21 @@ test('renames the diagram in place from the command palette', async ({ page }) =
 test.describe('diagrams panel', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: 'Diagrams', exact: true }).click();
     await expect(page.getByRole('option')).toHaveCount(1);
   });
 
   test('creates, renames, searches, deletes with undo, and keeps it all after a reload', async ({
     page,
   }) => {
-    const panel = page.getByRole('complementary', { name: 'Diagrams' });
+    const panel = sidebar(page);
     const options = panel.getByRole('option');
-    await panel.getByRole('button', { name: 'New diagram' }).click();
+    await chooseFromNew(page, 'Blank diagram');
     await expect(options).toHaveCount(2);
     await options.first().dblclick();
     await panel.getByRole('textbox', { name: 'Diagram title' }).fill('Checkout flow');
     await page.keyboard.press('Enter');
     await expect(panel.getByRole('option', { name: /^Checkout flow, Flowchart/ })).toBeVisible();
-    await panel.getByRole('button', { name: 'New diagram' }).click();
+    await chooseFromNew(page, 'Blank diagram');
     await expect(options).toHaveCount(3);
     await panel
       .getByRole('button', { name: /^Actions for Flowchart/, includeHidden: true })
@@ -80,7 +81,6 @@ test.describe('diagrams panel', () => {
       page.getByRole('banner').getByRole('button', { name: 'Checkout flow' }),
     ).toBeVisible();
     await page.reload();
-    // The open panel is a remembered preference, so the diagrams panel is back by itself.
     await expect(options).toHaveCount(3);
     await expect(panel.getByRole('option', { name: /^Checkout flow/ })).toHaveAttribute(
       'aria-selected',
@@ -89,8 +89,8 @@ test.describe('diagrams panel', () => {
   });
 
   test('moves through the list with the keyboard', async ({ page }) => {
-    const panel = page.getByRole('complementary', { name: 'Diagrams' });
-    await panel.getByRole('button', { name: 'New diagram' }).click();
+    const panel = sidebar(page);
+    await chooseFromNew(page, 'Blank diagram');
     await expect(panel.getByRole('option')).toHaveCount(2);
     await panel.getByRole('searchbox').focus();
     await page.keyboard.press('ArrowDown');

@@ -11,7 +11,7 @@ import type { Diagram } from '@nautink/storage/records';
 import type { ReactElement } from 'react';
 
 /**
- * The floating prompt bar shown while the chat panel is closed (M3, M7). It edits the same draft
+ * The floating prompt bar shown while the agent panel is closed (M3, M7). It edits the same draft
  * as the chat composer and sends through the same path.
  */
 export function PromptBar(): ReactElement {

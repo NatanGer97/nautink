@@ -23,9 +23,9 @@ export interface WorkspaceData {
   saveState: SaveState;
   /** Undo/redo stacks by diagram id, kept for the session only. */
   histories: Readonly<Record<string, EditStack>>;
-  /** The diagram whose title is being edited in the diagrams panel. */
+  /** The diagram whose title is being edited in the sidebar. */
   renamingId: string | null;
-  /** True until the diagrams panel has focused its search box for ⌘K "Search diagrams". */
+  /** True until the sidebar has focused its search box for ⌘K "Search diagrams". */
   isSearchFocusRequested: boolean;
   /** True until the top bar title has turned into its rename field for ⌘K "Rename diagram". */
   isTitleRenameRequested: boolean;
@@ -34,7 +34,7 @@ export interface WorkspaceData {
 /** A code change through the history; `diagramId` defaults to the open diagram. */
 export type EditRequest = EditMeta & { diagramId?: string };
 
-/** Diagram library actions: the diagrams panel and ⌘K use these. */
+/** Diagram library actions: the sidebar and ⌘K use these. */
 export interface LibraryActions {
   /** Opens the database and the remembered diagram, creating a first diagram when there is none. */
   load: () => Promise<void>;
@@ -111,7 +111,7 @@ export interface FieldActions {
   requireDb: () => NautinkDb;
 }
 
-/** Requests from ⌘K to the diagrams panel, and teardown. */
+/** Requests from ⌘K to the sidebar, and teardown. */
 export interface RequestActions {
   startRename: (id: string) => void;
   endRename: () => void;

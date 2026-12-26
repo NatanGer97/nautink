@@ -16,7 +16,7 @@ const LazySettingsFields: ComponentType<{ connection: ConnectionCheck }> = lazy(
 }));
 
 export interface SettingsPopoverProps {
-  /** The rail's Settings button, which the popover opens from. */
+  /** The sidebar's Settings button, which the popover opens from. */
   children: ReactNode;
 }
 

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { editCode, skipFirstRun, readCode } from './helpers.ts';
+import { editCode, readCode, sidebar, skipFirstRun } from './helpers.ts';
 
 test.beforeEach(async ({ context }) => {
   await skipFirstRun(context);
@@ -24,8 +24,7 @@ const TWO_BLOCKS = [
 test('imports a Markdown file with two mermaid blocks as two diagrams', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('group', { name: 'Diagram preview' })).toBeVisible();
-  await page.getByRole('button', { name: 'Diagrams', exact: true }).click();
-  const panel = page.getByRole('complementary', { name: 'Diagrams' });
+  const panel = sidebar(page);
   const chooser = page.waitForEvent('filechooser');
   await page.keyboard.press('ControlOrMeta+k');
   await page

@@ -16,13 +16,13 @@ function isComposerChipsShown(diagram: Diagram): boolean {
   return !hasReply && diagram.draft.trim() === '';
 }
 
-/** The chat side panel (M1): model, new chat, the open diagram's conversation and the composer. */
+/** The agent panel (M1): model, new chat, the open diagram's conversation and the composer. */
 export function ChatPanel(): ReactElement {
   const diagram: Diagram | undefined = useActiveDiagram();
   return (
     <>
       <PanelHeader
-        title="Chat"
+        title="Agent"
         actions={
           <>
             <ModelChip />

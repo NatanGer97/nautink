@@ -9,22 +9,12 @@ afterEach(() => {
 });
 
 describe('useUiStore', () => {
-  it('opens one panel at a time and toggles the open one closed', () => {
-    const { togglePanel } = useUiStore.getState();
-    togglePanel('history');
-    expect(useUiStore.getState().activePanel).toBe('history');
-    togglePanel('diagrams');
-    expect(useUiStore.getState().activePanel).toBe('diagrams');
-    togglePanel('diagrams');
-    expect(useUiStore.getState().activePanel).toBeNull();
-  });
-
-  it('opens the chat panel and asks for composer focus', () => {
-    useUiStore.getState().setActivePanel(null);
+  it('opens the agent panel and asks for composer focus', () => {
+    useUiStore.getState().setRightPanel(null);
     useUiStore.getState().setPaletteOpen(true);
     useUiStore.getState().focusComposer();
     const state = useUiStore.getState();
-    expect(state.activePanel).toBe('chat');
+    expect(state.rightPanel).toBe('agent');
     expect(state.isPaletteOpen).toBe(false);
     expect(state.composerFocusRequest).toBe(1);
   });
@@ -121,8 +111,8 @@ describe('layout saved before the sidebar and the right panel', () => {
   });
 
   it('should prefer the saved right panel when a save has both', () => {
-    const saved = { ...railSave(null), isSidebarOpen: false, rightPanel: 'details' };
-    expect(parseSavedUiPrefs(saved)).toMatchObject({ isSidebarOpen: false, rightPanel: 'details' });
+    const saved = { ...railSave(null), isSidebarOpen: false, rightPanel: 'history' };
+    expect(parseSavedUiPrefs(saved)).toMatchObject({ isSidebarOpen: false, rightPanel: 'history' });
   });
 });
 
@@ -137,7 +127,7 @@ describe('sidebar and right panel', () => {
   });
 
   it('should close the open right panel and reopen it on the agent when toggled', () => {
-    useUiStore.getState().setRightPanel('details');
+    useUiStore.getState().setRightPanel('history');
     useUiStore.getState().toggleRightPanel();
     expect(useUiStore.getState().rightPanel).toBeNull();
     useUiStore.getState().toggleRightPanel();

@@ -1,26 +1,19 @@
 import { searchDiagrams } from '@nautink/storage/search';
 import { Button } from '@nautink/ui/components/button';
-import { IconButton } from '@nautink/ui/icon-button';
-import { LayoutGrid, Plus } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 
-import { EmptyState } from './empty-state.tsx';
-import { PanelHeader } from './panel-header.tsx';
-import { ImportMenu } from '../../import/import-menu.tsx';
-import { ProjectFilesHost } from '../../project/project-lazy.tsx';
-import { useUiStore } from '../../state/ui-store.ts';
-import {
-  ALL_FILTER,
-  applyTypeFilter,
-  typeFilters,
-} from '../../workspace/panel/diagram-list-model.ts';
-import { DiagramList } from '../../workspace/panel/diagram-list.tsx';
-import { DiagramSearchBox } from '../../workspace/panel/diagram-search-box.tsx';
-import { TypeFilterChips } from '../../workspace/panel/type-filter-chips.tsx';
-import { useWorkspaceStore } from '../../workspace/use-workspace.ts';
-import { OUTLINE_BUTTON_CLASS } from '../button-styles.ts';
+import { OUTLINE_BUTTON_CLASS } from './button-styles.ts';
+import { EmptyState } from './panels/empty-state.tsx';
+import { useIsFirstRun } from '../first-run/use-first-run.ts';
+import { ImportMenu } from '../import/import-menu.tsx';
+import { ProjectFilesHost } from '../project/project-lazy.tsx';
+import { ALL_FILTER, applyTypeFilter, typeFilters } from '../workspace/panel/diagram-list-model.ts';
+import { DiagramList } from '../workspace/panel/diagram-list.tsx';
+import { DiagramSearchBox } from '../workspace/panel/diagram-search-box.tsx';
+import { TypeFilterChips } from '../workspace/panel/type-filter-chips.tsx';
+import { useWorkspaceStore } from '../workspace/use-workspace.ts';
 
-import type { LoadStatus } from '../../workspace/store/workspace-state.ts';
+import type { LoadStatus } from '../workspace/store/workspace-state.ts';
 import type { Diagram } from '@nautink/storage/records';
 import type { SearchHit } from '@nautink/storage/search';
 import type { ReactElement, RefObject } from 'react';
@@ -96,41 +89,23 @@ function useFilteredHits(
   return { hits, filters, active };
 }
 
-/** "Diagrams" with the New diagram button and the template gallery. */
-function DiagramsPanelHeader({ isReady }: { isReady: boolean }): ReactElement {
+interface LibraryFooterProps {
+  total: number;
+  isReady: boolean;
+}
+
+function LibraryFooter({ total, isReady }: LibraryFooterProps): ReactElement {
   return (
-    <PanelHeader
-      title="Diagrams"
-      actions={
-        <>
-          <IconButton
-            label="New from a template"
-            icon={<LayoutGrid />}
-            className="size-7"
-            onClick={() => {
-              useUiStore.getState().setTemplatesOpen(true);
-            }}
-          />
-          <Button
-            variant="outline"
-            size="xs"
-            className={OUTLINE_BUTTON_CLASS}
-            disabled={!isReady}
-            onClick={() => void useWorkspaceStore.getState().createDiagram()}
-          >
-            <Plus aria-hidden="true" />
-            New diagram
-          </Button>
-        </>
-      }
-    />
+    <div className="flex shrink-0 items-center justify-between border-t border-border-subtle px-3 py-2.5 text-xs text-faint">
+      {countLabel(total)}
+      <ImportMenu isDisabled={!isReady} />
+    </div>
   );
 }
 
-/** The diagrams library (M3): new, search, type chips and the list, pinned first. */
-export function DiagramsPanel(): ReactElement {
+/** Search, type chips and the list, pinned first. */
+function DiagramLibrary(): ReactElement {
   const status: LoadStatus = useWorkspaceStore((state) => state.status);
-  const total: number = useWorkspaceStore((state) => state.diagrams.length);
   const [query, setQuery] = useState<string>('');
   const [filter, setFilter] = useState<string>(ALL_FILTER);
   const [cursorId, setCursorId] = useState<string | null>(null);
@@ -143,9 +118,7 @@ export function DiagramsPanel(): ReactElement {
   };
   return (
     <>
-      <DiagramsPanelHeader isReady={status === 'ready'} />
-      <ProjectFilesHost />
-      <div className="flex shrink-0 flex-col gap-2.5 px-3 pt-3 pb-2">
+      <div className="flex shrink-0 flex-col gap-2.5 px-2.5 pt-2 pb-2">
         <DiagramSearchBox
           query={query}
           inputRef={searchRef}
@@ -181,10 +154,25 @@ export function DiagramsPanel(): ReactElement {
           }}
         />
       )}
-      <div className="flex shrink-0 items-center justify-between border-t border-border-subtle px-3 py-2.5 text-xs text-faint">
-        {countLabel(total)}
-        <ImportMenu isDisabled={status !== 'ready'} />
-      </div>
+    </>
+  );
+}
+
+/** The sidebar's diagrams (M3): project files, then the library. The first-run screen has none yet. */
+export function SidebarDiagrams(): ReactElement {
+  const isReady: boolean = useWorkspaceStore((state) => state.status === 'ready');
+  const total: number = useWorkspaceStore((state) => state.diagrams.length);
+  const isFirstRun: boolean = useIsFirstRun();
+  return (
+    <>
+      <h2 className="shrink-0 px-4 pt-2 text-xs font-medium text-muted-foreground">Diagrams</h2>
+      <ProjectFilesHost />
+      {isFirstRun ? (
+        <EmptyState title="No diagrams yet">Your diagrams are listed here.</EmptyState>
+      ) : (
+        <DiagramLibrary />
+      )}
+      <LibraryFooter total={isFirstRun ? 0 : total} isReady={isReady} />
     </>
   );
 }

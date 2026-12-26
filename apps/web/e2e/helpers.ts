@@ -137,3 +137,26 @@ export async function dragBy(
   await page.mouse.move(start.x + delta.x, start.y + delta.y, { steps });
   await page.mouse.up();
 }
+
+/** The left sidebar: New, the diagram list and Settings. */
+export function sidebar(page: Page): Locator {
+  return page.getByRole('navigation', { name: 'Main' });
+}
+
+/** Picks an entry of the sidebar's New menu. */
+export async function chooseFromNew(page: Page, item: string): Promise<void> {
+  await sidebar(page).getByRole('button', { name: 'New', exact: true }).click();
+  await page.getByRole('menuitem', { name: item }).click();
+}
+
+/** Leaves more width for the canvas, for specs that need room beside the panels. */
+export async function collapseSidebar(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Collapse sidebar' }).click();
+}
+
+/** Opens the version history from the title menu in the top bar. */
+export async function openHistory(page: Page): Promise<void> {
+  await page.getByRole('banner').locator('[aria-haspopup="menu"]').first().click();
+  await page.getByRole('menuitem', { name: 'All versions' }).click();
+  await expect(page.getByRole('complementary', { name: 'History' })).toBeVisible();
+}

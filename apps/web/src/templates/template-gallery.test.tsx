@@ -2,6 +2,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { chooseFromNew } from '../../tests/new-menu.ts';
 import { App } from '../app.tsx';
 import { useUiStore } from '../state/ui-store.ts';
 import {
@@ -33,7 +34,7 @@ async function openGallery(): Promise<{
   const user = userEvent.setup();
   render(<App />);
   await screen.findByRole('group', { name: 'Diagram preview' });
-  await user.click(screen.getByRole('button', { name: 'Templates' }));
+  await chooseFromNew(user, 'From a template…');
   return { user, gallery: await screen.findByRole('dialog', { name: 'New diagram' }) };
 }
 
@@ -76,16 +77,15 @@ describe('new diagram gallery', () => {
   it('sends the user to chat to describe the diagram instead', async () => {
     const { user, gallery } = await openGallery();
     await user.click(within(gallery).getByRole('button', { name: /^Or describe it/ }));
-    expect(useUiStore.getState().activePanel).toBe('chat');
+    expect(useUiStore.getState().rightPanel).toBe('agent');
     expect(useUiStore.getState().isTemplatesOpen).toBe(false);
   });
 
-  it('opens from the palette and from the diagrams panel', async () => {
-    useUiStore.setState({ activePanel: 'diagrams' });
+  it('opens from the palette and from New in the sidebar', async () => {
     const user = userEvent.setup();
     render(<App />);
     await screen.findByRole('group', { name: 'Diagram preview' });
-    await user.click(screen.getByRole('button', { name: 'New from a template' }));
+    await chooseFromNew(user, 'From a template…');
     expect(useUiStore.getState().isTemplatesOpen).toBe(true);
     await user.keyboard('{Escape}');
     await user.keyboard('{Control>}k{/Control}');

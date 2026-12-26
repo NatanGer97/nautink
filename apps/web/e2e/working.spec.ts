@@ -55,7 +55,7 @@ test('shows that Claude is working on the canvas and in the chat, and Stop ends 
   );
   // The old one-line notice over the toolbar is gone: the pill says it.
   await expect(page.getByText('The canvas is read-only until the reply ends.')).toHaveCount(0);
-  const chat = page.getByRole('complementary', { name: 'Chat' });
+  const chat = page.getByRole('complementary', { name: 'Agent' });
   await expect(chat.getByText('Thinking…')).toBeVisible();
   await pill.getByRole('button', { name: 'Stop' }).click();
   await expect(pill).toHaveCount(0);

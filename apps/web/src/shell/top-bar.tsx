@@ -3,7 +3,7 @@ import { Kbd } from '@nautink/ui/components/kbd';
 import { Separator } from '@nautink/ui/components/separator';
 import { IconButton } from '@nautink/ui/icon-button';
 import { cn } from '@nautink/ui/lib/utils';
-import { Code, Search } from 'lucide-react';
+import { Code, PanelRight, Search } from 'lucide-react';
 
 import { OUTLINE_BUTTON_CLASS } from './button-styles.ts';
 import { CanvasModeToggle } from './canvas-mode-toggle.tsx';
@@ -49,15 +49,29 @@ function PaletteButton(): ReactElement {
   );
 }
 
-/** The 48 px top bar: identity, canvas mode, code drawer, history, palette and export (PRD §5). */
+function RightPanelToggle(): ReactElement {
+  const isOpen: boolean = useUiStore((state) => state.rightPanel !== null);
+  const toggleRightPanel: () => void = useUiStore((state) => state.toggleRightPanel);
+  return (
+    <IconButton
+      label="Agent panel"
+      icon={<PanelRight />}
+      isActive={isOpen}
+      aria-pressed={isOpen}
+      onClick={toggleRightPanel}
+    />
+  );
+}
+
+/** The 48 px top bar: title, canvas mode, code, undo, palette, right panel, export. Under `md` the canvas mode gets its own row. */
 export function TopBar(): ReactElement {
   const isCodeDrawerOpen: boolean = useUiStore((state) => state.isCodeDrawerOpen);
   const toggleCodeDrawer: () => void = useUiStore((state) => state.toggleCodeDrawer);
   return (
-    <header className="flex h-12 shrink-0 items-center gap-2 border-b bg-panel px-3">
+    <header className="flex min-h-12 shrink-0 flex-wrap items-center gap-x-2 border-b bg-panel px-3 md:h-12 md:flex-nowrap">
       <div className="flex min-w-0 flex-1 items-center gap-2">
         <LogoMark />
-        <span className="text-base font-semibold">Nautink</span>
+        <span className="text-base font-semibold max-md:sr-only">Nautink</span>
         <span aria-hidden="true" className="text-faint max-md:hidden">
           /
         </span>
@@ -65,7 +79,7 @@ export function TopBar(): ReactElement {
         <SaveStatus className="shrink-0 text-xs text-muted-foreground max-md:hidden" />
         <RepoBadge />
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 max-md:order-last max-md:w-full max-md:justify-center max-md:pb-2">
         <CanvasModeToggle />
         <Button
           variant="outline"
@@ -81,10 +95,14 @@ export function TopBar(): ReactElement {
           Code
         </Button>
       </div>
-      <div className="flex flex-1 items-center justify-end gap-1">
+      <div className="flex h-12 items-center justify-end gap-1 md:flex-1">
         <UndoRedoControls />
-        <Separator orientation="vertical" className="mx-1.5 data-[orientation=vertical]:h-5" />
+        <Separator
+          orientation="vertical"
+          className="mx-1.5 data-[orientation=vertical]:h-5 max-md:hidden"
+        />
         <PaletteButton />
+        <RightPanelToggle />
         <ExportMenu />
       </div>
     </header>

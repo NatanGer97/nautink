@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { editCode, readCode, skipFirstRun, switchView } from './helpers.ts';
+import { chooseFromNew, editCode, readCode, sidebar, skipFirstRun, switchView } from './helpers.ts';
 
 import type { Locator, Page, Route } from '@playwright/test';
 
@@ -41,7 +41,7 @@ async function cannedChat(page: Page, bodies: string[]): Promise<string[]> {
 }
 
 function chatPanel(page: Page): Locator {
-  return page.getByRole('complementary', { name: 'Chat' });
+  return page.getByRole('complementary', { name: 'Agent' });
 }
 
 function proposalBar(page: Page): Locator {
@@ -306,9 +306,8 @@ test.describe('review Claude’s change', () => {
     await cannedChat(page, [replyBody(fenced(after))]);
     await send(page, 'Change it');
     await expect(proposalBar(page)).toBeVisible(SLOW);
-    await page.getByRole('button', { name: 'Diagrams', exact: true }).click();
-    const panel = page.getByRole('complementary', { name: 'Diagrams' });
-    await panel.getByRole('button', { name: 'New diagram' }).click();
+    const panel = sidebar(page);
+    await chooseFromNew(page, 'Blank diagram');
     await expect(panel.getByRole('option')).toHaveCount(2);
     await expect(proposalBar(page)).toBeHidden();
     await expect.poll(async () => readCode(page)).toBe('flowchart TD');

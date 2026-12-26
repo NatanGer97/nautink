@@ -28,7 +28,7 @@ import type { ReactElement } from 'react';
 /** Built once: each command reads the store when it runs, so it never goes stale. */
 const SHELL_COMMANDS: readonly AppCommand[] = buildShellCommands(useUiStore.getState);
 
-/** Tooltips wait a beat so moving across the rail does not flash every label. */
+/** Tooltips wait a beat so moving across the sidebar does not flash every label. */
 const TOOLTIP_DELAY_MS: number = 300;
 
 /** The whole app: the shell, its overlays, and the app-wide theme and shortcuts. */

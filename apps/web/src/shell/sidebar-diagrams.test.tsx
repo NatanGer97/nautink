@@ -6,8 +6,8 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { DiagramsPanel } from '../../shell/panels/diagrams-panel.tsx';
-import { selectActiveDiagram, useWorkspaceStore } from '../use-workspace.ts';
+import { SidebarDiagrams } from './sidebar-diagrams.tsx';
+import { selectActiveDiagram, useWorkspaceStore } from '../workspace/use-workspace.ts';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -43,7 +43,7 @@ async function renderPanel(): Promise<ReturnType<typeof userEvent.setup>> {
   const user = userEvent.setup();
   render(
     <TooltipProvider>
-      <DiagramsPanel />
+      <SidebarDiagrams />
       <Toaster />
     </TooltipProvider>,
   );
@@ -56,7 +56,7 @@ const optionNames = (): string[] =>
 const activeTitle = (): string | undefined =>
   selectActiveDiagram(useWorkspaceStore.getState())?.title;
 
-describe('DiagramsPanel', () => {
+describe('SidebarDiagrams', () => {
   it('lists diagrams pinned first, then the most recent, with type and time', async () => {
     await renderPanel();
     expect(optionNames()).toEqual([
@@ -187,21 +187,12 @@ describe('DiagramsPanel', () => {
     expect(await screen.findByRole('menuitem', { name: 'Unpin' })).toBeTruthy();
   });
 
-  it('creates a diagram from the header', async () => {
-    const user = await renderPanel();
-    await user.click(screen.getByRole('button', { name: 'New diagram' }));
-    await waitFor(() => {
-      expect(optionNames()).toHaveLength(4);
-    });
-    expect(screen.getByText('4 diagrams')).toBeTruthy();
-  });
-
   it('shows loading, then a load error with a retry', async () => {
     useWorkspaceStore.setState({ status: 'loading' });
     const user = userEvent.setup();
     render(
       <TooltipProvider>
-        <DiagramsPanel />
+        <SidebarDiagrams />
       </TooltipProvider>,
     );
     expect(screen.getByText('Opening your diagrams…')).toBeTruthy();

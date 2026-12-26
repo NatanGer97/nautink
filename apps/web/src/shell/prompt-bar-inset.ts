@@ -6,9 +6,9 @@ import { useUiStore } from '../state/ui-store.ts';
  */
 export const PROMPT_BAR_INSET_PX: number = 76;
 
-/** True while the canvas shows the floating prompt bar (the chat panel is closed, M3/M7). */
+/** True while the canvas shows the floating prompt bar (the agent panel is closed, M3/M7). */
 export function useIsPromptBarShown(): boolean {
-  return useUiStore((state) => state.activePanel !== 'chat');
+  return useUiStore((state) => state.rightPanel !== 'agent');
 }
 
 /** The bottom inset a fit should keep free: the prompt bar's room, or 0 while chat is open. */

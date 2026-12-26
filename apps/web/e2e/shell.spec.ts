@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { skipFirstRun } from './helpers.ts';
+import { openHistory, sidebar, skipFirstRun } from './helpers.ts';
 
 test.beforeEach(async ({ context }) => {
   await skipFirstRun(context);
@@ -12,18 +12,40 @@ test.describe('app shell smoke', () => {
     await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
   });
 
-  test('loads with the chat panel and the canvas', async ({ page }) => {
+  test('loads with the agent panel and the canvas', async ({ page }) => {
     await expect(page.getByRole('banner')).toContainText('Nautink');
-    await expect(page.getByRole('complementary', { name: 'Chat' })).toBeVisible();
+    await expect(page.getByRole('complementary', { name: 'Agent' })).toBeVisible();
     await expect(page.getByRole('main', { name: 'Canvas' })).toBeVisible();
   });
 
-  test('switches rail panels', async ({ page }) => {
-    await page.getByRole('button', { name: 'History', exact: true }).click();
+  test('opens the history from the title and goes back to the agent', async ({ page }) => {
+    await openHistory(page);
     await expect(page.getByRole('complementary', { name: 'History' })).toBeVisible();
-    await expect(page.getByRole('complementary', { name: 'Chat' })).toHaveCount(0);
-    await page.getByRole('button', { name: 'Diagrams', exact: true }).click();
-    await expect(page.getByRole('complementary', { name: 'Diagrams' })).toBeVisible();
+    await expect(page.getByRole('complementary', { name: 'Agent' })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Back to agent' }).click();
+    await expect(page.getByRole('complementary', { name: 'Agent' })).toBeVisible();
+  });
+
+  test('keeps the sidebar collapsed after a reload', async ({ page }) => {
+    await page.getByRole('button', { name: 'Collapse sidebar' }).click();
+    await expect(sidebar(page).getByRole('listbox')).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Expand sidebar' })).toBeVisible();
+    await expect(sidebar(page).getByRole('listbox')).toHaveCount(0);
+  });
+
+  test('fits its content in the sidebar, even with a long title', async ({ page }) => {
+    await sidebar(page).getByRole('option').dblclick();
+    await sidebar(page)
+      .getByRole('textbox', { name: 'Diagram title' })
+      .fill('A long title '.repeat(8));
+    await page.keyboard.press('Enter');
+    const overflow = await sidebar(page).evaluate((nav) => {
+      const right = nav.getBoundingClientRect().right;
+      const isOutside = (item: Element): boolean => item.getBoundingClientRect().right > right;
+      return [...nav.querySelectorAll('button, input, [role=option], h2')].filter(isOutside).length;
+    });
+    expect(overflow).toBe(0);
   });
 
   test('opens the command palette with ⌘K and runs a command', async ({ page }) => {

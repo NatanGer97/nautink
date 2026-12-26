@@ -46,11 +46,11 @@ Each task also updates the existing tests and e2e locators it breaks. It never s
   - context - one unknown value in saved UI prefs resets them all, theme and agent included
   - Files: `apps/web/src/state/ui-prefs.ts`, `apps/web/src/state/ui-store.ts`, their tests
   - Red: saved prefs from today load with theme, agent and model kept; old `chat` and `history` give `rightPanel: 'agent'`; old `diagrams` gives an open sidebar and `rightPanel: 'agent'`; old `null` stays `null`. Fails because the new fields do not exist
-  - Green: add `isSidebarOpen` (default `true`) and `rightPanel: 'agent' | 'details' | 'history' | null` with actions; map old saves on load. `activePanel` stays until T3
+  - Green: add `isSidebarOpen` (default `true`) and `rightPanel: 'agent' | 'history' | null` with actions; map old saves on load. `activePanel` stays until T3. T5 adds `'details'`, when the panel exists
   - Verify: `pnpm --filter @nautink/web test`
   - Acceptance: an existing user keeps their theme, agent and model
 
-- [ ] **T2 — Left sidebar**
+- [x] **T2 — Left sidebar**
   - context - replaces the rail's Diagrams, Templates and Settings buttons and the Diagrams panel
   - Files: `apps/web/src/shell/sidebar.tsx` and `new-menu.tsx` (new, with tests), `shell/panels/diagrams-panel.tsx`, `shell/rail.tsx`, `shell/app-shell.tsx`, `workspace/panel/diagram-row.tsx`, `workspace/commands/diagram-commands.ts`, `e2e/{shell,workspace,templates,import,a11y}.spec.ts`
   - Red: navigation "Main" shows New, the diagram list, search, type filters, project files and Settings with visible labels; New offers Blank, From a template and Import; collapsing leaves named icon buttons and survives a reload; ⌘K "Search diagrams" opens the sidebar and focuses search; a diagram with a waiting proposal has a dot and says so to screen readers
@@ -58,7 +58,7 @@ Each task also updates the existing tests and e2e locators it breaks. It never s
   - Verify: `pnpm --filter @nautink/web test`, then the listed specs
   - Acceptance: every Diagrams panel action still works; nothing is clipped at 224 px; focus mode hides the sidebar
 
-- [ ] **T3 — Right panel, and the rail goes away**
+- [x] **T3 — Right panel, and the rail goes away**
   - context - chat moves from left to right
   - Files: `apps/web/src/shell/right-panel.tsx` (new, with test), `shell/workspace.tsx`, `shell/top-bar.tsx`, `shell/panels/*`, `shell/prompt-bar-inset.ts`, `commands/shell-commands.ts`, `chat/chat-deps.ts`, `chat/new-chat-button.tsx`, `first-run/first-run-screen.tsx`, `e2e/{shell,chat,working,a11y}.spec.ts`; delete `shell/rail.tsx`, `shell/side-panel.tsx`
   - Red: the Agent panel is right of the canvas; a top bar button hides and shows it; ⌘/ opens it and focuses the message box; ⌘K "Show history" shows History with Back; closing History returns to the current version
@@ -66,19 +66,20 @@ Each task also updates the existing tests and e2e locators it breaks. It never s
   - Verify: `pnpm --filter @nautink/web test`, then the listed specs
   - Acceptance: `activePanel` is only left in the T1 migration; opening the panel still leaves the first-run screen
 
-- [ ] **T4 — Title menu with History**
+- [x] **T4 — Title menu with History**
   - context - History has no button after T3
   - Files: `apps/web/src/workspace/title/title-menu.tsx` (new, with test), `workspace/title/diagram-title.tsx`, `e2e/{history,edit,edit-state,export}.spec.ts`
-  - Red: the title opens a menu with Rename, the last 3 versions, All versions, Save version, Duplicate and Delete; picking a version shows it read-only; All versions opens History; Rename still edits in place
+  - Red: the title opens a menu with Rename, the last 3 versions, All versions, Save version, Duplicate and Delete; picking a version shows it read-only; All versions opens History; Rename still edits in place, on small screens too
   - Green: `DropdownMenu` over the existing diagram and version actions
   - Verify: `pnpm --filter @nautink/web test`, then the listed specs
+  - Moved here from T9: under 768 px the views get their own row, because T3's panel button was off screen on phones (`e2e/shell-narrow.spec.ts`)
   - Acceptance: History is reachable by mouse, keyboard and ⌘K
 
 - [ ] **T5 — Details tab replaces the floating inspector**
   - context - all inspectors share `InspectorCard`, so one change moves them all
   - Files: `apps/web/src/shell/panels/details-panel.tsx` (new, with test), `edit/canvas/inspector-card.tsx`, `edit/canvas/details-host.ts` (new), `e2e/{edit,edit-class,edit-er,edit-sequence,edit-state}.spec.ts`
   - Red: selecting a shape in Edit shows its fields in Details, not over the canvas, for all five editors; typing in a field keeps focus; with no selection, Details shows type, lines, versions and render time
-  - Green: `InspectorCard` renders through a portal into the Details host. A selection switches an open panel to Details. It never opens a closed panel and never moves focus
+  - Green: add `'details'` to `rightPanel`, and the Agent and Details tabs. `InspectorCard` renders through a portal into the Details host. A selection switches an open panel to Details. It never opens a closed panel and never moves focus
   - Verify: `pnpm --filter @nautink/web test`, then the listed specs
   - Acceptance: no inspector covers the diagram; undo and read-only mode work as before
 
@@ -108,7 +109,7 @@ Each task also updates the existing tests and e2e locators it breaks. It never s
 
 - [ ] **T9 — Phone and tablet**
   - context - the header overflows at 390 px today
-  - Files: `apps/web/src/shell/{app-shell,workspace,top-bar,sidebar,right-panel}.tsx`, `lib/use-media-query.ts`, `edit/canvas/editor-toolbar.tsx`, `preview/zoom-controls.tsx`, `review/review-bar.tsx`, `shell/use-fit-insets.ts`, `review/review-bar-room.ts`, `e2e/shell-narrow.spec.ts` (new)
+  - Files: `apps/web/src/shell/{app-shell,workspace,top-bar,sidebar,right-panel}.tsx`, `lib/use-media-query.ts`, `edit/canvas/editor-toolbar.tsx`, `preview/zoom-controls.tsx`, `review/review-bar.tsx`, `shell/use-fit-insets.ts`, `review/review-bar-room.ts`, `e2e/shell-narrow.spec.ts`
   - Red: at 390, 768 and 1024 px, light and dark: no sideways scroll; the title shows; the views sit on their own row at 390; sidebar and right panel are sheets, Esc closes them and focus returns to their button; floating bars do not overlap each other or a fitted diagram, in Split too
   - Green: two breakpoints (768 and 1180 px); reserve room for the floating bars in the fit insets
   - Verify: `pnpm --filter @nautink/web test`, then `shell-narrow.spec.ts` and `a11y.spec.ts`

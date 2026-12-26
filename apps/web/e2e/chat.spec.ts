@@ -49,7 +49,7 @@ async function send(page: Page, text: string): Promise<void> {
   await expect(page.getByRole('button', { name: 'Send' })).not.toHaveAttribute('aria-disabled');
   await composer.press('ControlOrMeta+Enter');
   await expect(composer).toHaveValue('');
-  const chat = page.getByRole('complementary', { name: 'Chat' });
+  const chat = page.getByRole('complementary', { name: 'Agent' });
   await expect(chat.getByRole('region', { name: 'Messages' }).getByText(text)).toBeVisible();
 }
 
@@ -78,7 +78,7 @@ test.describe('chat', () => {
   }) => {
     const messages = await cannedChat(page, [replyBody(fenced(VALID))]);
     await send(page, 'Draw a checkout');
-    const chat = page.getByRole('complementary', { name: 'Chat' });
+    const chat = page.getByRole('complementary', { name: 'Agent' });
     await expect(chat.getByText('Diagram updated')).toBeVisible();
     await expect(chat.getByText('Read the current diagram')).toBeVisible();
     await expect.poll(async () => readCode(page)).toBe(VALID);

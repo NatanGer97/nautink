@@ -73,7 +73,7 @@ test('picks Codex in Settings, chats with it, and remembers the choice', async (
   const bar = page.getByRole('region', { name: "Codex's proposal" });
   await expect(bar).toContainText('Codex proposes');
   await expect(
-    page.getByRole('complementary', { name: 'Chat' }).getByText('Codex · 0.9s'),
+    page.getByRole('complementary', { name: 'Agent' }).getByText('Codex · 0.9s'),
   ).toBeVisible();
   expect(requests[0]).toMatchObject({ agent: 'codex', model: 'gpt-6-astra', sessionId: null });
 

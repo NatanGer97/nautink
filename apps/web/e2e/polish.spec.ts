@@ -1,6 +1,13 @@
 import { expect, test } from '@playwright/test';
 
-import { canvasNode, editCode, readCode, skipFirstRun, switchView } from './helpers.ts';
+import {
+  canvasNode,
+  collapseSidebar,
+  editCode,
+  readCode,
+  skipFirstRun,
+  switchView,
+} from './helpers.ts';
 
 import type { ChatRequest } from '@nautink/contracts/chat';
 import type { Locator, Page, Route } from '@playwright/test';
@@ -44,7 +51,7 @@ async function cannedChat(page: Page, bodies: string[]): Promise<ChatRequest[]> 
 }
 
 function chatPanel(page: Page): Locator {
-  return page.getByRole('complementary', { name: 'Chat' });
+  return page.getByRole('complementary', { name: 'Agent' });
 }
 
 function proposalBar(page: Page): Locator {
@@ -205,6 +212,7 @@ test('gives several selected nodes one shape from the bulk inspector', async ({ 
 test('keeps the inspector off the zoom bar in a narrow Split', async ({ page }) => {
   await page.setViewportSize({ width: 1100, height: 560 });
   await openInEdit(page, FLOW, 'Split');
+  await collapseSidebar(page);
   await canvasNode(page, 'A').click();
   await page.keyboard.down('Shift');
   await canvasNode(page, 'B').click();

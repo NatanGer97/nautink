@@ -38,7 +38,7 @@ describe('fit insets', () => {
     await useWorkspaceStore.getState().load();
     const id = useWorkspaceStore.getState().activeId ?? '';
     act(() => {
-      useUiStore.getState().setActivePanel(null);
+      useUiStore.getState().setRightPanel(null);
     });
     const { result } = renderHook(() => useFitInsets());
     expect(result.current).toEqual({ top: 0, bottom: PROMPT_BAR_INSET_PX });

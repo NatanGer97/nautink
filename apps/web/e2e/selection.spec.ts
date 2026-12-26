@@ -58,7 +58,7 @@ async function selectAandB(page: Page): Promise<void> {
 }
 
 function composerChip(page: Page): Locator {
-  return page.getByRole('complementary', { name: 'Chat' }).getByTestId('selection-chip');
+  return page.getByRole('complementary', { name: 'Agent' }).getByTestId('selection-chip');
 }
 
 async function sendFromComposer(page: Page, text: string): Promise<void> {

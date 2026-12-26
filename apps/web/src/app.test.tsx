@@ -5,8 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app.tsx';
 import { NARROW_QUERY } from './lib/use-media-query.ts';
 import { useUiStore } from './state/ui-store.ts';
-import { useWorkspaceStore } from './workspace/use-workspace.ts';
 import { setMediaQuery } from '../tests/media.ts';
+import { chooseFromNew } from '../tests/new-menu.ts';
 
 beforeEach(() => {
   vi.stubGlobal(
@@ -26,25 +26,17 @@ function renderApp(): ReturnType<typeof userEvent.setup> {
 }
 
 describe('App shell', () => {
-  it('renders the frame with chat open by default', () => {
+  it('renders the frame with the agent open by default', () => {
     renderApp();
     expect(screen.getByRole('banner')).toBeTruthy();
     expect(screen.getByRole('navigation', { name: 'Main' })).toBeTruthy();
-    expect(screen.getByRole('complementary', { name: 'Chat' })).toBeTruthy();
+    expect(screen.getByRole('complementary', { name: 'Agent' })).toBeTruthy();
     expect(screen.getByRole('main', { name: 'Canvas' })).toBeTruthy();
     expect(screen.getByRole('contentinfo').textContent).toContain('Empty');
   });
 
-  it('switches rail panels, one at a time, and collapses them', async () => {
+  it('shows the canvas prompt bar once the right panel is closed', async () => {
     const user = renderApp();
-    await user.click(screen.getByRole('button', { name: 'History' }));
-    expect(screen.getByRole('complementary', { name: 'History' })).toBeTruthy();
-    expect(screen.queryByRole('complementary', { name: 'Chat' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'History' }).getAttribute('aria-pressed')).toBe(
-      'true',
-    );
-    await user.click(screen.getByRole('button', { name: 'Diagrams' }));
-    expect(screen.getByRole('complementary', { name: 'Diagrams' })).toBeTruthy();
     await user.click(screen.getByRole('button', { name: 'Close panel' }));
     expect(screen.queryByRole('complementary')).toBeNull();
     expect(screen.getByLabelText('Ask Claude to change this diagram')).toBeTruthy();
@@ -80,8 +72,8 @@ describe('App shell', () => {
     });
   });
 
-  it('focuses the chat composer with ⌘/, opening the chat panel first', async () => {
-    useUiStore.getState().setActivePanel(null);
+  it('focuses the chat composer with ⌘/, opening the agent panel first', async () => {
+    useUiStore.getState().setRightPanel(null);
     const user = renderApp();
     await user.keyboard('{Meta>}/{/Meta}');
     expect(document.activeElement).toBe(screen.getByLabelText('Message Claude'));
@@ -187,20 +179,11 @@ describe('App shell', () => {
 
   it('opens the template gallery and hands off to chat', async () => {
     const user = renderApp();
-    await user.click(screen.getByRole('button', { name: 'Templates' }));
+    await chooseFromNew(user, 'From a template…');
     const dialog = await screen.findByRole('dialog', { name: 'New diagram' });
     await user.click(within(dialog).getByRole('button', { name: /^Or describe it/ }));
     expect(useUiStore.getState().isTemplatesOpen).toBe(false);
-    expect(useUiStore.getState().activePanel).toBe('chat');
-  });
-
-  it('starts new diagrams from the diagrams panel', async () => {
-    useUiStore.getState().setActivePanel('diagrams');
-    const user = renderApp();
-    await screen.findByRole('option');
-    await user.click(screen.getByRole('button', { name: 'New diagram' }));
-    expect(await screen.findAllByRole('option')).toHaveLength(2);
-    expect(useWorkspaceStore.getState().diagrams).toHaveLength(2);
+    expect(useUiStore.getState().rightPanel).toBe('agent');
   });
 });
 
@@ -210,11 +193,11 @@ describe('App shell on a narrow window', () => {
     useUiStore.getState().setCodeDrawerOpen(true);
     const user = renderApp();
     expect(screen.queryByRole('dialog')).toBeNull();
-    await user.click(screen.getByRole('button', { name: 'History' }));
-    const sheet = await screen.findByRole('dialog', { name: 'History' });
+    await user.click(screen.getByRole('button', { name: 'Agent panel' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Agent' });
     await user.click(within(sheet).getByRole('button', { name: 'Close panel' }));
     await waitFor(() => {
-      expect(screen.queryByRole('dialog', { name: 'History' })).toBeNull();
+      expect(screen.queryByRole('dialog', { name: 'Agent' })).toBeNull();
     });
     await user.click(screen.getByRole('button', { name: 'Code' }));
     expect(await screen.findByRole('dialog', { name: 'Code' })).toBeTruthy();

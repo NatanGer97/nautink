@@ -37,7 +37,7 @@ function activeCode(): string {
 }
 
 async function renderHistory(): Promise<ReturnType<typeof userEvent.setup>> {
-  useUiStore.setState({ activePanel: 'history' });
+  useUiStore.setState({ rightPanel: 'history' });
   const user = userEvent.setup();
   render(<App />);
   await screen.findByRole('group', { name: 'Diagram preview' });

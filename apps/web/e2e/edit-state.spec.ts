@@ -1,6 +1,14 @@
 import { expect, test } from '@playwright/test';
 
-import { centerOf, dragBy, editCode, readCode, skipFirstRun, switchView } from './helpers.ts';
+import {
+  centerOf,
+  dragBy,
+  editCode,
+  openHistory,
+  readCode,
+  skipFirstRun,
+  switchView,
+} from './helpers.ts';
 
 import type { Locator, Page } from '@playwright/test';
 
@@ -155,7 +163,7 @@ test.describe('state editor', () => {
 
   test('is read-only while an older version is on view', async ({ page }) => {
     await openInEdit(page);
-    await page.getByRole('button', { name: 'History', exact: true }).click();
+    await openHistory(page);
     await page.keyboard.press('ControlOrMeta+s');
     await page.getByRole('dialog', { name: 'Save version' }).getByLabel('Version name').fill('One');
     await page.keyboard.press('Enter');

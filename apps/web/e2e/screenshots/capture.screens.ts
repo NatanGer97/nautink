@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { writeFile } from 'node:fs/promises';
 
-import { canvasNode, setReviewChanges, skipFirstRun, switchView } from '../helpers.ts';
+import { canvasNode, openHistory, setReviewChanges, skipFirstRun, switchView } from '../helpers.ts';
 
 import type { BrowserContext, Locator, Page, Route } from '@playwright/test';
 
@@ -74,13 +74,11 @@ async function mockApi(page: Page, replies: string[]): Promise<void> {
 }
 
 function chatPanel(page: Page): Locator {
-  return page.getByRole('complementary', { name: 'Chat' });
+  return page.getByRole('complementary', { name: 'Agent' });
 }
 
 async function openChat(page: Page): Promise<void> {
-  const button: Locator = page.getByRole('navigation', { name: 'Main' }).getByRole('button', {
-    name: 'Chat',
-  });
+  const button: Locator = page.getByRole('button', { name: 'Agent panel' });
   if ((await button.getAttribute('aria-pressed')) !== 'true') {
     await button.click();
   }
@@ -146,10 +144,7 @@ async function editScene(page: Page): Promise<void> {
 
 /** Scene 3: Split, the visual editor beside the real render. */
 async function splitScene(page: Page): Promise<void> {
-  await page
-    .getByRole('navigation', { name: 'Main' })
-    .getByRole('button', { name: 'Chat' })
-    .click();
+  await page.getByRole('button', { name: 'Agent panel' }).click();
   await switchView(page, 'Split');
   await expect(canvasNode(page, 'charge')).toBeVisible(SLOW);
   await canvasNode(page, 'charge').click();
@@ -174,11 +169,7 @@ async function historyScene(page: Page): Promise<void> {
     .getByRole('region', { name: "Claude's proposal" })
     .getByRole('button', { name: /^Accept/ })
     .click();
-  await page
-    .getByRole('navigation', { name: 'Main' })
-    .getByRole('button', { name: 'History' })
-    .click();
-  await expect(page.getByRole('complementary', { name: 'History' })).toBeVisible();
+  await openHistory(page);
   await page.getByRole('button', { name: 'Fit to view' }).click();
   await capture(page, 'history');
 }

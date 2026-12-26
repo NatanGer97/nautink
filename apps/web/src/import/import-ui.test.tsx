@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { App } from '../app.tsx';
 import { pickFiles } from '../lib/pick-files.ts';
-import { useUiStore } from '../state/ui-store.ts';
 import { selectActiveDiagram, useWorkspaceStore } from '../workspace/use-workspace.ts';
 
 vi.mock('../lib/pick-files.ts', () => ({ pickFiles: vi.fn() }));
@@ -76,8 +75,7 @@ describe('import', () => {
     expect(screen.queryByText('Drop to import')).toBeNull();
   });
 
-  it('opens files from the diagrams panel footer', async () => {
-    useUiStore.setState({ activePanel: 'diagrams' });
+  it('opens files from the sidebar footer', async () => {
     picked.mockResolvedValue([file('checkout.mmd', 'flowchart TD\n  a --> b\n')]);
     const user = await renderApp();
     screen.getByRole('button', { name: 'Import or back up' }).focus();

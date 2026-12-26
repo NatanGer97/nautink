@@ -5,7 +5,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { DEFAULT_UI_PREFS, parseSavedUiPrefs, pickUiPrefs } from './ui-prefs.ts';
 import { safeLocalStorage } from '../lib/safe-storage.ts';
 
-import type { PanelId, RightPanelId, UiPrefs } from './ui-prefs.ts';
+import type { RightPanelId, UiPrefs } from './ui-prefs.ts';
 import type { AgentId } from '@nautink/contracts/agents';
 import type { ThemePreference } from '@nautink/ui/theme';
 import type { Mutate, StoreApi, UseBoundStore } from 'zustand';
@@ -15,6 +15,8 @@ export const UI_STORAGE_KEY: string = 'nautink.ui';
 
 /** Overlays are session state: they never reopen on reload. */
 export interface UiOverlays {
+  /** The full sidebar over the canvas, on a narrow window. */
+  isSidebarSheetOpen: boolean;
   isPaletteOpen: boolean;
   isSettingsOpen: boolean;
   isTemplatesOpen: boolean;
@@ -23,10 +25,9 @@ export interface UiOverlays {
 }
 
 export interface UiActions {
-  togglePanel: (panel: PanelId) => void;
-  setActivePanel: (panel: PanelId | null) => void;
   toggleSidebar: () => void;
   setSidebarOpen: (isOpen: boolean) => void;
+  setSidebarSheetOpen: (isOpen: boolean) => void;
   setRightPanel: (panel: RightPanelId | null) => void;
   /** Closes the right panel, or opens it on the agent. */
   toggleRightPanel: () => void;
@@ -50,20 +51,18 @@ export type UiState = UiPrefs & UiOverlays & UiActions;
 type SetUiState = StoreApi<UiState>['setState'];
 
 const INITIAL_OVERLAYS: UiOverlays = {
+  isSidebarSheetOpen: false,
   isPaletteOpen: false,
   isSettingsOpen: false,
   isTemplatesOpen: false,
   composerFocusRequest: 0,
 };
 
-type LayoutActions = Pick<
-  UiActions,
-  'togglePanel' | 'setActivePanel' | 'toggleCodeDrawer' | 'setCodeDrawerOpen' | 'setLibraryOpen'
->;
+type LayoutActions = Pick<UiActions, 'toggleCodeDrawer' | 'setCodeDrawerOpen' | 'setLibraryOpen'>;
 
 type FrameActions = Pick<
   UiActions,
-  'toggleSidebar' | 'setSidebarOpen' | 'setRightPanel' | 'toggleRightPanel'
+  'toggleSidebar' | 'setSidebarOpen' | 'setSidebarSheetOpen' | 'setRightPanel' | 'toggleRightPanel'
 >;
 
 /** The two sides of the canvas: the sidebar on the left, the panel on the right. */
@@ -74,6 +73,9 @@ function frameActions(set: SetUiState): FrameActions {
     },
     setSidebarOpen: (isOpen: boolean): void => {
       set({ isSidebarOpen: isOpen });
+    },
+    setSidebarSheetOpen: (isOpen: boolean): void => {
+      set({ isSidebarSheetOpen: isOpen });
     },
     setRightPanel: (panel: RightPanelId | null): void => {
       set({ rightPanel: panel });
@@ -86,12 +88,6 @@ function frameActions(set: SetUiState): FrameActions {
 
 function layoutActions(set: SetUiState): LayoutActions {
   return {
-    togglePanel: (panel: PanelId): void => {
-      set((state) => ({ activePanel: state.activePanel === panel ? null : panel }));
-    },
-    setActivePanel: (panel: PanelId | null): void => {
-      set({ activePanel: panel });
-    },
     toggleCodeDrawer: (): void => {
       set((state) => ({ isCodeDrawerOpen: !state.isCodeDrawerOpen }));
     },
@@ -141,11 +137,10 @@ function overlayActions(
   };
 }
 
-/** ⌘/: open the chat panel and ask its composer to take focus. */
+/** ⌘/: open the agent panel and ask its composer to take focus. */
 function focusComposerAction(set: SetUiState): UiActions['focusComposer'] {
   return (): void => {
     set((state) => ({
-      activePanel: 'chat',
       rightPanel: 'agent',
       isPaletteOpen: false,
       composerFocusRequest: state.composerFocusRequest + 1,
@@ -159,7 +154,7 @@ function setAgentAction(set: SetUiState): UiActions['setAgent'] {
   };
 }
 
-/** The shell's UI state: which panel is open, overlays, and the remembered preferences. */
+/** The shell's UI state: which panels are open, overlays, and the remembered preferences. */
 export const useUiStore: UseBoundStore<Mutate<StoreApi<UiState>, [['zustand/persist', UiPrefs]]>> =
   create<UiState>()(
     persist<UiState, [], [], UiPrefs>(

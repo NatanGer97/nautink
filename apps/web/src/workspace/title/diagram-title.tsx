@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 
 import { InlineRenameInput } from './inline-rename-input.tsx';
 import { SAVE_STATE_LABELS } from './save-state-label.ts';
+import { TitleMenu } from './title-menu.tsx';
 import { displayTitle } from '../text.ts';
 import { useActiveDiagram, useSaveState, useWorkspaceStore } from '../use-workspace.ts';
 
@@ -22,8 +23,7 @@ function useTitleRenameRequest(isLoaded: boolean, setEditing: (isEditing: boolea
 }
 
 /**
- * The open diagram's title in the top bar; click it (or run ⌘K "Rename diagram") to rename it in
- * place. Also names the browser tab.
+ * The open diagram's title in the top bar and its menu. Rename (there or in ⌘K) edits it in place. Also names the browser tab.
  */
 export function DiagramTitle(): ReactElement {
   const diagram: Diagram | undefined = useActiveDiagram();
@@ -44,7 +44,7 @@ export function DiagramTitle(): ReactElement {
       <InlineRenameInput
         initialValue={diagram.title}
         label="Diagram title"
-        className="w-56 max-md:hidden"
+        className="w-56 max-md:w-28"
         onCommit={(next) => {
           renameDiagram(diagram.id, next);
           setEditing(false);
@@ -56,16 +56,13 @@ export function DiagramTitle(): ReactElement {
     );
   }
   return (
-    <button
-      type="button"
-      title="Rename"
-      className="h-7 min-w-0 truncate rounded-control px-1.5 font-medium hover:bg-muted max-md:hidden"
-      onClick={() => {
+    <TitleMenu
+      diagramId={diagram.id}
+      title={title}
+      onRename={() => {
         setEditing(true);
       }}
-    >
-      {title}
-    </button>
+    />
   );
 }
 

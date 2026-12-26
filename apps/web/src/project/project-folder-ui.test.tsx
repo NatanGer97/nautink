@@ -8,7 +8,7 @@ import { conflictText, FileConflictDialog } from './file-conflict-dialog.tsx';
 import { ProjectFolderSetting } from './project-folder-setting.tsx';
 import { handleFolderEvent, reloadedText } from './project-runtime.ts';
 import { useProjectStore } from './project-store.ts';
-import { DiagramsPanel } from '../shell/panels/diagrams-panel.tsx';
+import { SidebarDiagrams } from '../shell/sidebar-diagrams.tsx';
 import { selectActiveDiagram, useWorkspaceStore } from '../workspace/use-workspace.ts';
 
 import type { ProjectSync } from './project-sync.ts';
@@ -66,7 +66,7 @@ describe('project folder UI', () => {
     render(
       <TooltipProvider>
         <ProjectFolderSetting />
-        <DiagramsPanel />
+        <SidebarDiagrams />
       </TooltipProvider>,
     );
     expect(screen.queryByRole('region', { name: 'Project folder' })).toBeNull();
@@ -90,7 +90,7 @@ describe('project folder UI', () => {
     useProjectStore.setState({ folder: '/p', files: [] });
     render(
       <TooltipProvider>
-        <DiagramsPanel />
+        <SidebarDiagrams />
       </TooltipProvider>,
     );
     expect(screen.getByText('No .md or .mmd files in this folder yet.')).toBeTruthy();

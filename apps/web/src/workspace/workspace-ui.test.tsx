@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { selectActiveDiagram, useWorkspaceStore } from './use-workspace.ts';
+import { chooseFromTitle } from '../../tests/title-menu.ts';
 import { App } from '../app.tsx';
 
 beforeEach(() => {
@@ -39,13 +40,13 @@ describe('workspace in the shell', () => {
   it('renames the diagram from the top bar title', async () => {
     const user = await renderLoadedApp();
     const banner = screen.getByRole('banner');
-    await user.click(within(banner).getByRole('button', { name: /^Flowchart · / }));
+    await chooseFromTitle(user, { title: /^Flowchart · /, item: 'Rename' });
     await user.keyboard('Checkout flow{Enter}');
     expect(within(banner).getByRole('button', { name: 'Checkout flow' })).toBeTruthy();
-    await user.click(within(banner).getByRole('button', { name: 'Checkout flow' }));
+    await chooseFromTitle(user, { title: 'Checkout flow', item: 'Rename' });
     await user.keyboard('Other{Escape}');
     expect(within(banner).getByRole('button', { name: 'Checkout flow' })).toBeTruthy();
-    await user.click(within(banner).getByRole('button', { name: 'Checkout flow' }));
+    await chooseFromTitle(user, { title: 'Checkout flow', item: 'Rename' });
     await user.clear(within(banner).getByLabelText('Diagram title'));
     await user.tab();
     expect(within(banner).getByRole('button', { name: 'Checkout flow' })).toBeTruthy();

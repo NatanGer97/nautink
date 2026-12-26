@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
-import { editCode, skipFirstRun } from './helpers.ts';
+import { editCode, openHistory, skipFirstRun } from './helpers.ts';
 
 test.beforeEach(async ({ context }) => {
   await skipFirstRun(context);
@@ -40,7 +40,7 @@ test.describe('export', () => {
 
   test('exports the version on view, not the current code', async ({ page }) => {
     await editCode(page, 'flowchart TD\n  Old[Version one]');
-    await page.getByRole('button', { name: 'History', exact: true }).click();
+    await openHistory(page);
     await page.keyboard.press('ControlOrMeta+s');
     await page.getByRole('dialog', { name: 'Save version' }).getByLabel('Version name').fill('One');
     await page.keyboard.press('Enter');

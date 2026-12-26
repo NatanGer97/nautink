@@ -31,7 +31,7 @@ export function requestNewChat(): void {
     startNewChat(diagram.id);
     return;
   }
-  useUiStore.getState().setActivePanel('chat');
+  useUiStore.getState().setRightPanel('agent');
   useChatStore.getState().setNewChatConfirmOpen(true);
 }
 

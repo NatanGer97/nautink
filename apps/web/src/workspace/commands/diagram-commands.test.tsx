@@ -3,7 +3,6 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { buildDiagramCommands, uniqueTitles } from './diagram-commands.ts';
-import { setMediaQuery } from '../../../tests/media.ts';
 import { App } from '../../app.tsx';
 import { useUiStore } from '../../state/ui-store.ts';
 import { selectActiveDiagram, useWorkspaceStore } from '../use-workspace.ts';
@@ -73,20 +72,14 @@ describe('diagram commands in the palette', () => {
     const banner = screen.getByRole('banner');
     const input = await within(banner).findByRole('textbox', { name: 'Diagram title' });
     expect(document.activeElement).toBe(input);
-    expect(useUiStore.getState().activePanel).toBe('chat');
+    expect(useUiStore.getState().rightPanel).toBe('agent');
     await user.keyboard('Checkout flow{Enter}');
     expect(active()?.title).toBe('Checkout flow');
     expect(useWorkspaceStore.getState().isTitleRenameRequested).toBe(false);
   });
 
-  it('renames in the diagrams panel when the top bar hides the title, and searches there', async () => {
-    setMediaQuery('(max-width: 767.98px)', true);
+  it('focuses the search box in the sidebar', async () => {
     const user = await renderApp();
-    await runCommand(user, 'rename diagram');
-    expect(useUiStore.getState().activePanel).toBe('diagrams');
-    const input = await screen.findByRole('textbox', { name: 'Diagram title' });
-    expect(document.activeElement).toBe(input);
-    await user.keyboard('{Escape}');
     await runCommand(user, 'search diagrams');
     await waitFor(() => {
       expect(document.activeElement).toBe(screen.getByRole('searchbox'));
