@@ -135,6 +135,17 @@ for (const width of [390, 768, 1024]) {
   });
 }
 
+test('should zoom and fit from the zoom bar in Edit', async ({ page }) => {
+  await openAt(page, 1024);
+  await showView(page, 'Edit');
+  const zoomBar = page.getByRole('toolbar', { name: 'Zoom' });
+  const before = await zoomBar.innerText();
+  await zoomBar.getByRole('button', { name: 'Zoom in' }).click({ timeout: 5000 });
+  await expect.poll(async () => zoomBar.innerText()).not.toBe(before);
+  await zoomBar.getByRole('button', { name: 'Fit to view' }).click();
+  await expect.poll(async () => zoomBar.innerText()).toBe(before);
+});
+
 test('should never open a saved panel by itself on a small window', async ({ page }) => {
   await page.addInitScript(() => {
     new MutationObserver(() => {
@@ -164,6 +175,21 @@ test('should keep a proposal bar clear on a phone, in View and Edit', async ({ p
     expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(390);
   }
 });
+
+for (const width of [390, 1024]) {
+  test(`should keep the read-only note clear of the toolbar at ${String(width)} px`, async ({
+    page,
+  }) => {
+    await openAt(page, width);
+    await showView(page, 'Edit');
+    await editCode(page, `${FLOW}\n  F -->`);
+    const note = page.getByRole('main', { name: 'Canvas' }).locator('p[data-floating-bar="top"]');
+    await expect(note).toBeVisible();
+    await page.getByRole('button', { name: 'Fit to view' }).click();
+    await page.waitForTimeout(SETTLE_MS);
+    expect(await collisions(page)).toEqual([]);
+  });
+}
 
 test.describe('on a phone', () => {
   test('should open the sidebar as a sheet, and close it with Escape or a choice', async ({

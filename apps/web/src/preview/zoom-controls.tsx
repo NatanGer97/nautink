@@ -51,7 +51,7 @@ export function ZoomControls({
       aria-label="Zoom"
       data-floating-bar="bottom"
       className={cn(
-        'absolute right-4 bottom-4 flex items-center gap-0.5 rounded-card border bg-panel p-1 shadow-float',
+        'absolute right-4 bottom-4 z-10 flex items-center gap-0.5 rounded-card border bg-panel p-1 shadow-float',
         // Above the prompt bar, except in the half of a stacked Split that does not reach it.
         isPromptBarShown &&
           '@max-[52rem]:bottom-[72px] max-md:bottom-[88px]! max-md:in-data-above-prompt:bottom-4!',
