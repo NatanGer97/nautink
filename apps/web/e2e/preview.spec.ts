@@ -14,14 +14,15 @@ test.describe('preview', () => {
     await expect(page.getByRole('group', { name: 'Diagram preview' })).toBeVisible();
   });
 
-  test('renders the diagram as SVG and reports it in the status bar', async ({ page }) => {
+  test('renders the diagram as SVG and reports it in Details', async ({ page }) => {
     await editCode(page, GOOD);
     const preview = page.getByRole('group', { name: 'Diagram preview' });
     await expect(preview.locator('svg')).toBeVisible();
     await expect(preview.getByText('Start', { exact: true })).toBeVisible();
-    const footer = page.getByRole('contentinfo');
-    await expect(footer).toContainText('Valid');
-    await expect(footer).toContainText(/Rendered in \d+ ms/);
+    await expect(page.getByRole('banner').getByText('Invalid')).toHaveCount(0);
+    await page.getByRole('tab', { name: 'Details' }).click();
+    const facts = page.getByRole('complementary', { name: 'Details' });
+    await expect(facts).toContainText(/Render time\s*\d+ ms/);
   });
 
   test('shows a parse error and keeps the last good render', async ({ page }) => {
@@ -33,7 +34,7 @@ test.describe('preview', () => {
     await expect(notice).toContainText(/Parse error on line 3/);
     await expect(notice).toContainText('Showing the last good render.');
     await expect(preview.getByText('Start', { exact: true })).toBeVisible();
-    await expect(page.getByRole('contentinfo')).toContainText('Invalid');
+    await expect(page.getByRole('banner').getByText('Invalid')).toBeVisible();
   });
 
   test('zooms, fits and enters and leaves focus mode', async ({ page }) => {

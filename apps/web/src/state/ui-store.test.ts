@@ -128,9 +128,9 @@ describe('sidebar and right panel', () => {
 
   it('should close the open right panel and reopen it on the agent when toggled', () => {
     useUiStore.getState().setRightPanel('history');
-    useUiStore.getState().toggleRightPanel();
+    useUiStore.getState().toggleRightPanel('agent');
     expect(useUiStore.getState().rightPanel).toBeNull();
-    useUiStore.getState().toggleRightPanel();
+    useUiStore.getState().toggleRightPanel('agent');
     expect(useUiStore.getState().rightPanel).toBe('agent');
   });
 });

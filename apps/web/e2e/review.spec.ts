@@ -67,13 +67,17 @@ async function blurFocus(page: Page): Promise<void> {
   });
 }
 
-async function versionCount(page: Page): Promise<string> {
-  return (
-    (await page
-      .getByRole('contentinfo')
-      .getByText(/\d+ versions?/)
-      .textContent()) ?? ''
-  );
+interface VersionsModule {
+  useVersionsStore: { getState: () => { versions: readonly unknown[] | null } };
+}
+
+/** How many versions the open diagram has; null while they load. */
+async function versionCount(page: Page): Promise<number | null> {
+  return page.evaluate(async () => {
+    const modulePath: string = '/src/history/versions-store.ts';
+    const history: VersionsModule = (await import(modulePath)) as VersionsModule;
+    return history.useVersionsStore.getState().versions?.length ?? null;
+  });
 }
 
 interface ReviewCase {
@@ -197,7 +201,7 @@ test.describe('review Claude’s change', () => {
     await expect(proposalBar(page)).toBeVisible(SLOW);
     await expect(chatPanel(page).getByText('Waiting for your review')).toBeVisible();
     // Autosave writes ~400 ms after the last change; reload once the chat is on disk.
-    await expect(page.getByRole('contentinfo')).toContainText('Saved');
+    await expect(page.getByRole('banner').getByText('Saved')).toBeVisible();
     await page.waitForTimeout(600);
     await page.reload();
     await expect.poll(async () => readCode(page), SLOW).toBe(before);
@@ -232,14 +236,14 @@ test.describe('review Claude’s change', () => {
       await expect(proposalBar(page)).toBeHidden();
       await expect(chatPanel(page).getByText('Rejected · diagram unchanged')).toBeVisible();
       expect(await readCode(page)).toBe(item.before);
-      expect(await versionCount(page)).toBe('0 versions');
+      expect(await versionCount(page)).toBe(0);
       await chatPanel(page).getByRole('button', { name: 'Show again' }).click();
       await expect(proposalBar(page)).toBeVisible();
       await blurFocus(page);
       await page.keyboard.press('Enter');
       await expect.poll(async () => readCode(page)).toBe(item.after);
       await expect(chatPanel(page).getByText(`· ${String(item.changes)} ${noun}`)).toBeVisible();
-      await expect.poll(async () => versionCount(page)).toBe('2 versions');
+      await expect.poll(async () => versionCount(page)).toBe(2);
       await chatPanel(page).getByRole('button', { name: 'Undo', exact: true }).click();
       await expect.poll(async () => readCode(page)).toBe(item.before);
       await blurFocus(page);

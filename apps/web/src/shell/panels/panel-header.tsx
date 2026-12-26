@@ -1,6 +1,7 @@
 import { IconButton } from '@nautink/ui/icon-button';
-import { ArrowLeft, PanelRightClose } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 
+import { ClosePanelButton } from './close-panel-button.tsx';
 import { useUiStore } from '../../state/ui-store.ts';
 
 import type { ReactElement, ReactNode } from 'react';
@@ -35,7 +36,6 @@ export function PanelHeader({
   actions,
   hasBack = false,
 }: PanelHeaderProps): ReactElement {
-  const setRightPanel: (panel: null) => void = useUiStore((state) => state.setRightPanel);
   return (
     <div className="flex min-h-11 shrink-0 items-center justify-between gap-2 border-b border-border-subtle py-1.5 pr-2 pl-4 has-[[data-back]]:pl-2">
       {hasBack ? <BackButton /> : null}
@@ -47,13 +47,7 @@ export function PanelHeader({
       </div>
       <div className="flex items-center gap-1">
         {actions}
-        <IconButton
-          label="Close panel"
-          icon={<PanelRightClose />}
-          onClick={() => {
-            setRightPanel(null);
-          }}
-        />
+        <ClosePanelButton />
       </div>
     </div>
   );

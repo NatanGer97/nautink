@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { FlowEditor } from './flow-editor.tsx';
 import { useUiStore } from '../../state/ui-store.ts';
+import { DetailsHost } from '../canvas/details-host.tsx';
 import { agentEditingText } from '../read-only-reason.ts';
 import { requestSelection, useCanvasSelectionStore } from '../selection/canvas-selection.ts';
 import { SYNTAX_ERROR_REASON } from '../use-editor-core.ts';
@@ -44,6 +45,7 @@ function renderEditor(overrides: Partial<VisualEditorProps> = {}): {
   const view = render(
     <TooltipProvider>
       <FlowEditor {...props} />
+      <DetailsHost />
     </TooltipProvider>,
   );
   return {
@@ -52,6 +54,7 @@ function renderEditor(overrides: Partial<VisualEditorProps> = {}): {
       view.rerender(
         <TooltipProvider>
           <FlowEditor {...props} {...next} />
+          <DetailsHost />
         </TooltipProvider>,
       );
     },
@@ -162,6 +165,7 @@ describe('FlowEditor', () => {
     const first = render(
       <TooltipProvider>
         <FlowEditor {...BASE_PROPS} />
+        <DetailsHost />
       </TooltipProvider>,
     );
     await screen.findByTestId('flow-node-A');

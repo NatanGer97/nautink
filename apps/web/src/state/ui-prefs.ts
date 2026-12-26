@@ -7,9 +7,9 @@ import type { AgentId } from '@nautink/contracts/agents';
 import type { ThemePreference } from '@nautink/ui/theme';
 
 /** What the panel on the right of the canvas shows. */
-export type RightPanelId = 'agent' | 'history';
+export type RightPanelId = 'agent' | 'details' | 'history';
 
-export const RIGHT_PANEL_IDS: readonly RightPanelId[] = ['agent', 'history'];
+export const RIGHT_PANEL_IDS: readonly RightPanelId[] = ['agent', 'details', 'history'];
 
 /**
  * The UI choices remembered across reloads. Nothing about diagrams is stored here: Preview / Edit /

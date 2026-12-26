@@ -32,7 +32,7 @@ describe('App shell', () => {
     expect(screen.getByRole('navigation', { name: 'Main' })).toBeTruthy();
     expect(screen.getByRole('complementary', { name: 'Agent' })).toBeTruthy();
     expect(screen.getByRole('main', { name: 'Canvas' })).toBeTruthy();
-    expect(screen.getByRole('contentinfo').textContent).toContain('Empty');
+    expect(screen.queryByRole('contentinfo')).toBeNull();
   });
 
   it('shows the canvas prompt bar once the right panel is closed', async () => {
@@ -131,7 +131,7 @@ describe('App shell', () => {
     await user.click(within(settings).getByRole('combobox', { name: 'Default model' }));
     await user.click(await screen.findByRole('option', { name: 'Sonnet' }));
     expect(useUiStore.getState().defaultModel).toBe('sonnet');
-    expect(screen.getByRole('contentinfo').textContent).toContain('Sonnet');
+    expect(screen.getByRole('button', { name: 'Model: Sonnet' })).toBeTruthy();
     await user.click(within(settings).getByRole('combobox', { name: 'Default model' }));
     await user.click(await screen.findByRole('option', { name: 'Default' }));
     expect(useUiStore.getState().defaultModel).toBeNull();
@@ -160,7 +160,7 @@ describe('App shell', () => {
     await user.click(within(settings).getByRole('combobox', { name: 'Default model' }));
     await user.click(await screen.findByRole('option', { name: 'GPT-6-Astra' }));
     expect(useUiStore.getState().defaultModel).toBe('gpt-6-astra');
-    expect(screen.getByRole('contentinfo').textContent).toContain('GPT-6-Astra');
+    expect(screen.getByRole('button', { name: 'Model: GPT-6-Astra' })).toBeTruthy();
     await user.click(within(settings).getByRole('radio', { name: 'Claude' }));
     expect(useUiStore.getState()).toMatchObject({ agent: 'claude', defaultModel: null });
   });

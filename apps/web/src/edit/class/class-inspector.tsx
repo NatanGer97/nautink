@@ -207,7 +207,7 @@ function NodePanel({
   );
 }
 
-/** The floating inspector (M1) for what is selected: a class, a note, a relation, a namespace or many items. */
+/** The inspector (M1) for what is selected: a class, a note, a relation, a namespace or many items. */
 export function ClassInspector(props: ClassInspectorProps): ReactElement | null {
   const { model, selection, context, isReadOnly } = props;
   const base: PanelBase = { model, context, isReadOnly };

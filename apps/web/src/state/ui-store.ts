@@ -29,8 +29,8 @@ export interface UiActions {
   setSidebarOpen: (isOpen: boolean) => void;
   setSidebarSheetOpen: (isOpen: boolean) => void;
   setRightPanel: (panel: RightPanelId | null) => void;
-  /** Closes the right panel, or opens it on the agent. */
-  toggleRightPanel: () => void;
+  /** Closes the right panel, or opens it on `panel`. */
+  toggleRightPanel: (panel: RightPanelId) => void;
   toggleCodeDrawer: () => void;
   setCodeDrawerOpen: (isOpen: boolean) => void;
   setLibraryOpen: (isOpen: boolean) => void;
@@ -80,8 +80,8 @@ function frameActions(set: SetUiState): FrameActions {
     setRightPanel: (panel: RightPanelId | null): void => {
       set({ rightPanel: panel });
     },
-    toggleRightPanel: (): void => {
-      set((state) => ({ rightPanel: state.rightPanel === null ? 'agent' : null }));
+    toggleRightPanel: (panel: RightPanelId): void => {
+      set((state) => ({ rightPanel: state.rightPanel === null ? panel : null }));
     },
   };
 }

@@ -14,7 +14,6 @@ test.describe('workspace', () => {
 
   test('starts with a blank flowchart and keeps a rename after a reload', async ({ page }) => {
     const banner = page.getByRole('banner');
-    await expect(page.getByRole('contentinfo')).toContainText('1 line');
     await banner.getByRole('button', { name: /^Flowchart · / }).click();
     await page.getByRole('menuitem', { name: 'Rename' }).click();
     await expect(banner.getByRole('textbox', { name: 'Diagram title' })).toBeFocused();

@@ -1,5 +1,4 @@
 import { Sidebar } from './sidebar.tsx';
-import { StatusBar } from './status-bar.tsx';
 import { TopBar } from './top-bar.tsx';
 import { NarrowWorkspace, WideWorkspace } from './workspace.tsx';
 import { FirstRunScreen } from '../first-run/first-run-screen.tsx';
@@ -9,7 +8,7 @@ import { useIsFocusMode } from '../preview/focus-mode.ts';
 
 import type { ReactElement } from 'react';
 
-/** The app frame from PRD §5: top bar, sidebar, workspace (or the first-run screen), status bar. */
+/** The app frame from PRD §5: top bar, sidebar, workspace (or the first-run screen). */
 export function AppShell(): ReactElement {
   const isNarrow: boolean = useMediaQuery(NARROW_QUERY);
   const isFirstRun: boolean = useIsFirstRun();
@@ -22,7 +21,6 @@ export function AppShell(): ReactElement {
         {isFocusMode ? null : <Sidebar />}
         {isFirstRun ? <FirstRunScreen /> : workspace}
       </div>
-      <StatusBar />
     </div>
   );
 }

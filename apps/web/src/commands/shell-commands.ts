@@ -12,7 +12,14 @@ type GetUiState = () => UiState;
 
 export const PANEL_LABELS: Readonly<Record<RightPanelId, string>> = {
   agent: 'Agent',
+  details: 'Details',
   history: 'History',
+};
+
+const PANEL_KEYWORDS: Readonly<Record<RightPanelId, readonly string[]>> = {
+  agent: ['chat'],
+  details: ['inspector', 'shape'],
+  history: ['versions'],
 };
 
 function panelCommands(getState: GetUiState): AppCommand[] {
@@ -20,7 +27,7 @@ function panelCommands(getState: GetUiState): AppCommand[] {
     id: `panel.${panel}`,
     group: 'Panels',
     title: `Show ${PANEL_LABELS[panel].toLowerCase()}`,
-    keywords: panel === 'agent' ? ['chat'] : ['versions'],
+    keywords: PANEL_KEYWORDS[panel],
     run: (): void => {
       getState().setRightPanel(panel);
     },

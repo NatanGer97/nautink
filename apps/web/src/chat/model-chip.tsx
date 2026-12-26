@@ -15,7 +15,7 @@ import type { AgentId } from '@nautink/contracts/agents';
 import type { ModelOption } from '@nautink/contracts/models';
 import type { ReactElement } from 'react';
 
-/** The chat header's model chip (M1). It sets the remembered default model, as v1's picker did. */
+/** The message box's model picker (M1). It sets the remembered default model, as v1's picker did. */
 export function ModelChip(): ReactElement {
   const agent: AgentId = useUiStore((state) => state.agent);
   const model: string | null = useUiStore((state) => state.defaultModel);

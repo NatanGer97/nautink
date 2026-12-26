@@ -10,7 +10,7 @@ test.beforeEach(async ({ context }) => {
 test.describe('export', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('contentinfo')).toContainText('Valid');
+    await expect(page.getByRole('group', { name: 'Diagram preview' }).locator('svg')).toBeVisible();
   });
 
   test('downloads the SVG from the menu and with ⇧⌘E', async ({ page }) => {

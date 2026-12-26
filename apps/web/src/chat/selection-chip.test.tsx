@@ -108,6 +108,9 @@ describe('selection chip', () => {
       });
     });
     select(id, 1);
+    act(() => {
+      screen.getByRole('tab', { name: 'Agent' }).focus();
+    });
     const chips = screen.getByRole('group', { name: 'Quick actions' });
     await user.click(within(chips).getByRole('button', { name: 'Explain' }));
     await screen.findByText('Claude replied.', {}, { timeout: 10_000 });

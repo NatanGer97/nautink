@@ -2,12 +2,12 @@ import { useEffect, useRef } from 'react';
 
 import { useAgentName } from './agent-name.ts';
 import { useChatStore } from './chat-store.ts';
+import { ModelChip } from './model-chip.tsx';
 import { useReplyingAgentName } from './replying-agent.ts';
 import { SelectionChip } from './selection-chip.tsx';
 import { SendButton } from './send-button.tsx';
 import { isSendKey } from './send-key.ts';
 import { submitDraft } from './submit-draft.ts';
-import { SHORTCUTS, shortcutLabel } from '../lib/shortcuts.ts';
 import { useUiStore } from '../state/ui-store.ts';
 import { useWorkspaceStore } from '../workspace/use-workspace.ts';
 
@@ -38,7 +38,10 @@ function useComposerFocus(textareaRef: RefObject<HTMLTextAreaElement | null>): v
   }, [focusRequest, textareaRef]);
 }
 
-/** The message box (M1). Its text is the diagram's draft, so it survives switching diagrams. */
+/**
+ * The message box (M1). Its text is the diagram's draft, so it survives switching diagrams. Sending
+ * from the Details tab shows the conversation, where the reply appears.
+ */
 export function ChatComposer({ diagram, above }: ChatComposerProps): ReactElement {
   const textareaRef: RefObject<HTMLTextAreaElement | null> = useRef<HTMLTextAreaElement>(null);
   const busyId: string | null = useChatStore((state) => state.busyDiagramId);
@@ -47,8 +50,8 @@ export function ChatComposer({ diagram, above }: ChatComposerProps): ReactElemen
   useComposerFocus(textareaRef);
   const draft: string = diagram?.draft ?? '';
   const send = (): void => {
-    if (diagram !== undefined) {
-      submitDraft(diagram.id, draft);
+    if (diagram !== undefined && submitDraft(diagram.id, draft)) {
+      useUiStore.getState().setRightPanel('agent');
     }
   };
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>): void => {
@@ -80,9 +83,7 @@ export function ChatComposer({ diagram, above }: ChatComposerProps): ReactElemen
           onKeyDown={onKeyDown}
         />
         <div className="flex items-center justify-between">
-          <span className="text-2xs text-faint">
-            ↵ to send · ⇧↵ for a new line · {shortcutLabel(SHORTCUTS.focusComposer)} to focus
-          </span>
+          <ModelChip />
           <SendButton
             isStreaming={busyId !== null && busyId === diagram?.id}
             isDisabled={busyId !== null || draft.trim() === ''}

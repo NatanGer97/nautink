@@ -75,23 +75,25 @@ Each task also updates the existing tests and e2e locators it breaks. It never s
   - Moved here from T9: under 768 px the views get their own row, because T3's panel button was off screen on phones (`e2e/shell-narrow.spec.ts`)
   - Acceptance: History is reachable by mouse, keyboard and ⌘K
 
-- [ ] **T5 — Details tab replaces the floating inspector**
+- [x] **T5 — Details tab replaces the floating inspector**
   - context - all inspectors share `InspectorCard`, so one change moves them all
   - Files: `apps/web/src/shell/panels/details-panel.tsx` (new, with test), `edit/canvas/inspector-card.tsx`, `edit/canvas/details-host.ts` (new), `e2e/{edit,edit-class,edit-er,edit-sequence,edit-state}.spec.ts`
   - Red: selecting a shape in Edit shows its fields in Details, not over the canvas, for all five editors; typing in a field keeps focus; with no selection, Details shows type, lines, versions and render time
   - Green: add `'details'` to `rightPanel`, and the Agent and Details tabs. `InspectorCard` renders through a portal into the Details host. A selection switches an open panel to Details. It never opens a closed panel and never moves focus
   - Verify: `pnpm --filter @nautink/web test`, then the listed specs
+  - Decided while building: selecting a shape leaves an open History alone, because it may show an old version; the top bar button opens a closed panel on Details while a shape is selected
   - Acceptance: no inspector covers the diagram; undo and read-only mode work as before
 
-- [ ] **T6 — One message box**
+- [x] **T6 — One message box**
   - context - a selection today shows a second prompt on the canvas
   - Files: `apps/web/src/shell/right-panel.tsx`, `chat/chat-composer.tsx`, `chat/model-chip.tsx`, `edit/edit-canvas.tsx`, the five editors, `e2e/selection.spec.ts`; delete `edit/selection-prompt/`
   - Red: with the panel open there is exactly one message box, under both Agent and Details, with the selection chip and the model picker; with the panel closed only the canvas prompt bar shows; Details offers Group for a selection in flowcharts, class and state diagrams, as the prompt does today
   - Green: lift the composer below the tabs; move Group into Details; then remove the selection prompt and its hooks
   - Verify: `pnpm --filter @nautink/web test`, then `selection.spec.ts`
+  - Decided while building: sending from Details shows the Agent tab, where the reply appears; the inspectors already had Group, and a single class uses "New namespace…" in its Namespace field
   - Acceptance: never two message boxes; the draft is kept when switching tabs or closing the panel
 
-- [ ] **T7 — No status bar**
+- [x] **T7 — No status bar**
   - context - its facts move first, then it goes
   - Files: `apps/web/src/shell/app-shell.tsx`, `shell/top-bar.tsx`, `shell/validity-badge.tsx` (new, with test), `app.test.tsx`, `workspace/workspace-ui.test.tsx`, `history/history-panel.test.tsx`, `e2e/{workspace,preview,export,review}.spec.ts`; delete `shell/status-bar.tsx`
   - Red: no `contentinfo` landmark; invalid code shows "Invalid" next to the save state in the top bar; "Not saved" is still shown; an older version still says it is read-only

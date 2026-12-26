@@ -48,6 +48,7 @@ export function ViewedVersionBar({ version, currentCode }: ViewedVersionBarProps
         <span className="text-muted-foreground">Viewing</span> {clockTime(version.createdAt)} ·{' '}
         {versionText(version)}
       </p>
+      <span className="shrink-0 text-xs text-muted-foreground">Read-only</span>
       <Button
         variant="outline"
         size="sm"

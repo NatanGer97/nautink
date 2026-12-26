@@ -4,7 +4,7 @@ import { RecordNotFoundError } from '@nautink/storage/errors';
 import type { NautinkDb } from '@nautink/storage/db';
 import type { DiagramPatch } from '@nautink/storage/diagrams';
 
-/** What the top bar and the status bar say about saving. */
+/** What the top bar says about saving. */
 export type SaveState = 'saved' | 'saving' | 'error';
 
 export interface AutosaverOptions {

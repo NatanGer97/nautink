@@ -66,12 +66,16 @@ export function DiagramTitle(): ReactElement {
   );
 }
 
-/** "Saved", "Saving…" or "Not saved", for the top bar and the status bar. */
-export function SaveStatus({ className }: { className?: string }): ReactElement {
+/** "Saved", "Saving…" or "Not saved" in the top bar. A phone has room only for "Not saved". */
+export function SaveStatus(): ReactElement {
   const saveState: SaveState = useSaveState();
+  const isError: boolean = saveState === 'error';
   return (
     <span
-      className={cn(saveState === 'error' ? 'text-destructive' : undefined, className)}
+      className={cn(
+        'shrink-0 text-xs',
+        isError ? 'text-destructive' : 'text-muted-foreground max-md:hidden',
+      )}
       title="Diagrams are saved in this browser"
     >
       {SAVE_STATE_LABELS[saveState]}

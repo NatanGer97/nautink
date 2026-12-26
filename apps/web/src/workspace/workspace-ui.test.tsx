@@ -25,15 +25,12 @@ async function renderLoadedApp(): Promise<ReturnType<typeof userEvent.setup>> {
 }
 
 describe('workspace in the shell', () => {
-  it('shows the open diagram in the canvas, top bar and status bar', async () => {
+  it('shows the open diagram in the canvas and top bar', async () => {
     await renderLoadedApp();
     expect(selectActiveDiagram(useWorkspaceStore.getState())?.code).toBe('flowchart TD\n');
     const banner = screen.getByRole('banner');
     expect(within(banner).getByRole('button', { name: /^Flowchart · / })).toBeTruthy();
     expect(within(banner).getByText('Saved')).toBeTruthy();
-    const footer = screen.getByRole('contentinfo');
-    expect(footer.textContent).toContain('Flowchart');
-    expect(footer.textContent).toContain('1 line');
     expect(document.title).toMatch(/^Flowchart · .* · Nautink$/);
   });
 
@@ -54,17 +51,16 @@ describe('workspace in the shell', () => {
 
   it('shows the save state as changes are written', async () => {
     await renderLoadedApp();
-    const footer = screen.getByRole('contentinfo');
+    const banner = screen.getByRole('banner');
     useWorkspaceStore.getState().applyEdit('flowchart LR\n  a --> b\n', {
       label: 'Pasted code',
       source: 'code',
     });
-    expect(await within(footer).findByText('Saving…')).toBeTruthy();
-    expect(footer.textContent).toContain('2 lines');
+    expect(await within(banner).findByText('Saving…')).toBeTruthy();
     await waitFor(() => {
-      expect(within(footer).getByText('Saved')).toBeTruthy();
+      expect(within(banner).getByText('Saved')).toBeTruthy();
     });
     useWorkspaceStore.setState({ saveState: 'error' });
-    expect(await within(footer).findByText('Not saved')).toBeTruthy();
+    expect(await within(banner).findByText('Not saved')).toBeTruthy();
   });
 });

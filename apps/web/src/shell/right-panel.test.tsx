@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -63,5 +63,44 @@ describe('RightPanel', () => {
     await user.click(toggle());
     expect(await screen.findByRole('main', { name: 'Canvas' })).toBeTruthy();
     expect(screen.getByRole('complementary', { name: 'Agent' })).toBeTruthy();
+  });
+
+  it('should keep one message box, with the model, under both tabs', async () => {
+    const user = await renderApp();
+    const box = screen.getByLabelText('Message Claude');
+    box.focus();
+    await user.keyboard('Add a step');
+    for (const name of ['Details', 'Agent']) {
+      act(() => {
+        screen.getByRole('tab', { name }).focus();
+      });
+      const panel = screen.getByRole('complementary', { name });
+      expect(within(panel).getByLabelText('Message Claude')).toBe(box);
+      expect(within(panel).getByRole('button', { name: 'Model: Default' })).toBeTruthy();
+      expect(screen.queryByLabelText('Ask Claude to change this diagram')).toBeNull();
+    }
+    expect(box).toHaveProperty('value', 'Add a step');
+  });
+
+  it('should move the draft to the canvas prompt bar when it closes', async () => {
+    const user = await renderApp();
+    screen.getByLabelText('Message Claude').focus();
+    await user.keyboard('Add a step');
+    await user.click(screen.getByRole('button', { name: 'Close panel' }));
+    expect(screen.queryByLabelText('Message Claude')).toBeNull();
+    const promptBar = screen.getByLabelText('Ask Claude to change this diagram');
+    expect(promptBar).toHaveProperty('value', 'Add a step');
+  });
+
+  it('should show the conversation when a message is sent from Details', async () => {
+    const user = await renderApp();
+    act(() => {
+      screen.getByRole('tab', { name: 'Details' }).focus();
+    });
+    const box = screen.getByLabelText('Message Claude');
+    box.focus();
+    await user.keyboard('Add a step{Enter}');
+    expect(screen.getByRole('complementary', { name: 'Agent' })).toBeTruthy();
+    expect(document.activeElement).toBe(box);
   });
 });

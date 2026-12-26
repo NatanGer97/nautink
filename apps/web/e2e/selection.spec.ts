@@ -58,7 +58,7 @@ async function selectAandB(page: Page): Promise<void> {
 }
 
 function composerChip(page: Page): Locator {
-  return page.getByRole('complementary', { name: 'Agent' }).getByTestId('selection-chip');
+  return page.getByRole('complementary').getByTestId('selection-chip');
 }
 
 async function sendFromComposer(page: Page, text: string): Promise<void> {
@@ -69,11 +69,10 @@ async function sendFromComposer(page: Page, text: string): Promise<void> {
   await expect(page.getByText('Nothing to change.').last()).toBeVisible();
 }
 
-function overlaps(
-  a: { x: number; y: number; width: number; height: number },
-  b: { x: number; y: number; width: number; height: number },
-): boolean {
-  return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+function messageBoxes(page: Page): Locator {
+  return page
+    .getByLabel('Message Claude')
+    .or(page.getByRole('textbox', { name: 'Ask Claude to change this diagram' }));
 }
 
 test.beforeEach(async ({ context }) => {
@@ -98,53 +97,43 @@ test.describe('selection-aware prompts', () => {
     expect(requests.at(-1)?.selection).toBeNull();
   });
 
-  test('the floating prompt sits by the selection, clear of the chrome and shapes', async ({
+  test('should keep one message box under both tabs, and the draft when the panel closes', async ({
     page,
   }) => {
-    const requests = await recordChat(page);
     await openInEdit(page);
+    await page.getByLabel('Message Claude').fill('Add a timeout');
     await selectAandB(page);
-    const prompt = page.getByTestId('selection-prompt');
-    await expect(prompt.getByPlaceholder('Ask Claude about these 2…')).toBeVisible();
-    const box = await prompt.boundingBox();
-    const covered = [
-      canvasNode(page, 'A'),
-      canvasNode(page, 'B'),
-      canvasNode(page, 'C'),
-      page.getByRole('region', { name: 'Inspector' }),
-      page.getByRole('toolbar', { name: 'Editor tools' }),
-    ];
-    for (const element of covered) {
-      const other = await element.boundingBox();
-      expect(box && other && overlaps(box, other)).toBe(false);
-    }
-    await prompt.getByRole('textbox').fill('Add a timeout between these');
-    await prompt.getByRole('textbox').press('Enter');
-    await expect.poll(() => requests.length).toBe(1);
-    expect(requests[0]?.message).toBe('Add a timeout between these');
-    expect(requests[0]?.selection?.ids).toEqual(['A', 'B']);
+    await expect(page.getByRole('complementary', { name: 'Details' })).toBeVisible();
+    await expect(messageBoxes(page)).toHaveCount(1);
+    await page.getByRole('tab', { name: 'Agent' }).click();
+    await expect(page.getByRole('complementary', { name: 'Agent' })).toBeVisible();
+    await expect(messageBoxes(page)).toHaveCount(1);
+    await expect(messageBoxes(page)).toHaveValue('Add a timeout');
+    await page.getByRole('button', { name: 'Close panel' }).click();
+    await expect(messageBoxes(page)).toHaveCount(1);
+    await expect(messageBoxes(page)).toHaveValue('Add a timeout');
   });
 
-  test('Group wraps the selection, and Esc hides the prompt', async ({ page }) => {
+  test('should group the selection from Details', async ({ page }) => {
     await openInEdit(page);
     await selectAandB(page);
-    const prompt = page.getByTestId('selection-prompt');
-    await prompt.getByRole('button', { name: 'Group selection' }).click();
+    const inspector = page.getByRole('region', { name: 'Inspector' });
+    await inspector.getByRole('button', { name: 'Group', exact: true }).click();
     await expect.poll(async () => readCode(page)).toContain('subgraph');
     await expect(composerChip(page)).toHaveText('1 group selected');
-    await prompt.getByRole('textbox').click();
-    await page.keyboard.press('Escape');
-    await expect(prompt).toHaveCount(0);
   });
 
-  test('works in the editor half of Split, with the chip in the prompt bar', async ({ page }) => {
+  test('should show the chip in the prompt bar while the panel is closed in Split', async ({
+    page,
+  }) => {
     await openInEdit(page, 'Split');
     await page.getByRole('button', { name: 'Close panel' }).click();
     await canvasNode(page, 'C').click();
-    const editHalf = page.getByRole('region', { name: 'Visual editor' });
-    await expect(editHalf.getByTestId('selection-prompt')).toBeVisible();
-    await expect(editHalf.getByPlaceholder('Ask Claude about this node…')).toBeVisible();
+    await expect(page.getByRole('complementary')).toHaveCount(0);
     const bar = page.getByLabel('Ask Claude to change this diagram').locator('..');
     await expect(bar.getByTestId('selection-chip')).toHaveText('1 node selected');
+    await page.getByRole('button', { name: 'Agent panel' }).click();
+    const details = page.getByRole('complementary', { name: 'Details' });
+    await expect(details.getByRole('region', { name: 'Inspector' })).toBeVisible();
   });
 });

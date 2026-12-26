@@ -244,6 +244,7 @@
   a[href],
   [role='button'],
   [role='tab'],
+  [role='tabpanel'],
   [role='radio'],
   [role='switch'],
   [role='slider'],
@@ -253,6 +254,11 @@
   outline: 2px solid var(--ring);
   outline-offset: 1px;
   --tw-ring-shadow: 0 0 #0000;
+}
+
+/* A tab panel fills its container, so its ring is drawn inside the edge. */
+[role='tabpanel']:focus-visible {
+  outline-offset: -2px;
 }
 
 /* §6.4: respect the user's motion preference. */

@@ -10,9 +10,14 @@ export function isTypingTarget(target: EventTarget | null): boolean {
   return target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName);
 }
 
-/** The canvas owns the keyboard when nothing else has focus, or focus is inside it. */
+const DETAILS_HOST_SELECTOR: string = '[data-details-host]';
+
+/** The canvas owns the keyboard when nothing else has focus, or focus is in it or its inspector. */
 export function isCanvasFocus(root: HTMLElement | null, active: Element | null): boolean {
-  return active === null || active === document.body || root?.contains(active) === true;
+  if (active === null || active === document.body) {
+    return true;
+  }
+  return root?.contains(active) === true || active.closest(DETAILS_HOST_SELECTOR) !== null;
 }
 
 /**

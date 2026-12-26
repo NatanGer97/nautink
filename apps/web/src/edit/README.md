@@ -113,7 +113,7 @@ What it does for you (port of v1's `sync.js` + `positions.js`):
 |---|---|
 | `EditorCanvas` | React Flow as every editor uses it: token colors, Delete/Backspace, Shift/⌘ multi-select, read-only, the zoom bar, fit requests (keeping the floating bars' room free: `useFitInsets` in `shell/use-fit-insets.ts` gives the proposal bar's room at the top while Claude's proposal shows, and the prompt bar's at the bottom), the read-only banner. Pass `flow` (nodes, edges, nodeTypes, events), `isDark`, `isReadOnly`, `readOnlyReason`, `fitRequest`, `rootRef`, and the chrome as children |
 | `EditorToolbar`, `ToolbarIconButton`, `ToolbarTextButton`, `ToolbarSelect`, `ToolbarSeparator`, `ToolbarHelp` | The floating tools card (M1), top-left. Put "Library", "Add …", "Auto layout" and your tips here |
-| `InspectorCard`, `InspectorSection`, `InspectorActions`, `InspectorButton` | The floating inspector (M1), top-right, 248 px. Show it only while something is selected. With 2+ items selected every editor shows a bulk inspector, titled with `manyTitle` (`many-title.ts`: "2 nodes", "3 items"): flowchart one Shape for all nodes (`updateNodes`) + Group / Duplicate / Delete; class Group in namespace / Duplicate / Delete; ER Delete; state Wrap in composite / Delete; sequence rows Wrap / Delete, participants (Shift/⌘-click headers) Put in a box (`boxParticipants`) / Delete |
+| `InspectorCard`, `InspectorSection`, `InspectorActions`, `InspectorButton` | The inspector (M1). It is drawn in the right panel's Details tab, through a portal into `DetailsHost`, and nowhere while that tab is not shown. Show it only while something is selected. With 2+ items selected every editor shows a bulk inspector, titled with `manyTitle` (`many-title.ts`: "2 nodes", "3 items"): flowchart one Shape for all nodes (`updateNodes`) + Group / Duplicate / Delete; class Group in namespace / Duplicate / Delete; ER Delete; state Wrap in composite / Delete; sequence rows Wrap / Delete, participants (Shift/⌘-click headers) Put in a box (`boxParticipants`) / Delete |
 | `CommitField`, `ChoiceField`, `SelectField` | v1's `Field` (commits on blur/Enter, Esc reverts), `Seg` (segmented) and a select with groups |
 | `CanvasHint` | A quiet hint on an empty canvas |
 | `useWindowKeys(rootRef, handle)` | Canvas shortcuts while nothing else has focus (fields always keep their keys) |
@@ -147,38 +147,6 @@ An editor **must**:
   the ids of a clicked shape.
 
 `flow/use-flow-editor.ts` (`useSelectionSync`) is the reference.
-
-### The floating selection prompt (`selection-prompt/`)
-
-"Ask Claude about these N…" under the selection, with Group (PRD §4.1, M1). The host renders it
-(`SelectionPrompt` in `edit-canvas.tsx`, so Split's editor half has it too); an editor only calls
-one hook in its canvas component:
-
-```ts
-useSelectionPrompt({
-  rootRef, // the editor's root element
-  isReadOnly: core.isReadOnly,
-  group: canGroup ? () => groupNodes(context, selection.nodes) : null, // null hides Group
-  selectedElements, // optional: (root) => Element[]; React Flow canvases leave it out
-  shapeElements, // optional: (root) => Element[], every shape; React Flow canvases leave it out
-});
-```
-
-- **Bounds:** every frame while it shows, the prompt unions the screen rectangles of the selected
-  elements: React Flow's `.react-flow__node.selected` and `.react-flow__edge.selected` by default,
-  or `selectedElements(root)` (the sequence editor looks its items up by test id). So drags, pans,
-  zooms and resizes need no reporting.
-- **Placement** (`prompt-placement.ts`, pure): centred under the selection, else above it, to its
-  right, to its left, then along those rows. It never covers an element marked
-  `data-canvas-chrome` (toolbar, inspector, library, zoom bar, prompt bar; mark new floating chrome
-  with that attribute) and keeps off the other shapes (`shapeElements`, React Flow's nodes by
-  default) unless nothing else fits. Shapes around the selection (a group frame) do not count. No
-  room: it hides.
-- **Hidden** while Claude replies (any diagram), while the editor is read-only, for another
-  diagram's selection, and after Esc in its field until the selection changes.
-- **Group:** flowchart subgraph (`groupNodes`), class namespace (`groupInNamespace`, when a class is
-  selected), state composite (`wrap`, when a state is selected). ER (no "new group" action, as v1)
-  and sequence pass `null`.
 
 ### Read-only and Claude
 
@@ -221,6 +189,5 @@ and `sequence-headers.tsx` (`Header`), the only editor-folder touches.
 | `positions/` | `PositionBook`, its hook and the IndexedDB adapter |
 | `use-editor-core.ts` | Sync + positions + read-only + fit, for every editor |
 | `selection/`, `split-mirror.ts` | The selection store and Split's mirroring |
-| `selection-prompt/` | The floating "Ask Claude about these N…" prompt, its placement and the editor hook |
 | `canvas/`, `library/`, `icons/` | Shared chrome |
 | `flow/` | The flowchart editor |

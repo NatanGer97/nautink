@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { openHistory, skipFirstRun } from './helpers.ts';
+import { editCode, openHistory, skipFirstRun } from './helpers.ts';
 
 import type { Page } from '@playwright/test';
 
@@ -12,6 +12,30 @@ async function openAt(page: Page, width: number): Promise<void> {
   await page.setViewportSize({ width, height: 844 });
   await page.goto('/');
   await expect(page.getByRole('group', { name: 'Diagram preview' })).toBeVisible();
+}
+
+interface SaveStateModule {
+  useWorkspaceStore: {
+    getState: () => { saveState: string };
+    setState: (state: { saveState: string }) => void;
+  };
+}
+
+/** Shows a failed save, once the save of the last edit is done and cannot overwrite it. */
+async function failSave(page: Page): Promise<void> {
+  await expect
+    .poll(async () =>
+      page.evaluate(async () => {
+        const modulePath: string = '/src/workspace/use-workspace.ts';
+        const workspace: SaveStateModule = (await import(modulePath)) as SaveStateModule;
+        const isSaved: boolean = workspace.useWorkspaceStore.getState().saveState === 'saved';
+        if (isSaved) {
+          workspace.useWorkspaceStore.setState({ saveState: 'error' });
+        }
+        return isSaved;
+      }),
+    )
+    .toBe(true);
 }
 
 /** Names of the top bar's controls that stick out of the window. */
@@ -46,4 +70,19 @@ test('should reach the agent and the history on a phone', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(agent).toHaveCount(0);
   await openHistory(page);
+});
+
+test('should keep Not saved and Invalid on a phone, clear of the other controls', async ({
+  page,
+}) => {
+  await openAt(page, 390);
+  await editCode(page, 'flowchart TD\n  A -->');
+  await expect(page.getByRole('banner').getByRole('img', { name: 'Invalid' })).toBeVisible();
+  await failSave(page);
+  const banner = page.getByRole('banner');
+  await expect(banner.getByText('Not saved')).toBeVisible();
+  expect(await controlsOutside(page)).toEqual([]);
+  const notSaved = await banner.getByText('Not saved').boundingBox();
+  const undo = await banner.getByRole('button', { name: /^Undo/ }).first().boundingBox();
+  expect((notSaved?.x ?? 0) + (notSaved?.width ?? 0)).toBeLessThanOrEqual(undo?.x ?? 0);
 });

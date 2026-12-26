@@ -8,6 +8,8 @@ import { Code, PanelRight, Search } from 'lucide-react';
 import { OUTLINE_BUTTON_CLASS } from './button-styles.ts';
 import { CanvasModeToggle } from './canvas-mode-toggle.tsx';
 import { LogoMark } from './logo-mark.tsx';
+import { ValidityBadge } from './validity-badge.tsx';
+import { useCanvasSelectionStore } from '../edit/selection/canvas-selection.ts';
 import { ExportMenu } from '../export/export-menu.tsx';
 import { SHORTCUTS, shortcutLabel } from '../lib/shortcuts.ts';
 import { RepoBadge } from '../settings/repo-badge.tsx';
@@ -51,14 +53,16 @@ function PaletteButton(): ReactElement {
 
 function RightPanelToggle(): ReactElement {
   const isOpen: boolean = useUiStore((state) => state.rightPanel !== null);
-  const toggleRightPanel: () => void = useUiStore((state) => state.toggleRightPanel);
+  const hasSelection: boolean = useCanvasSelectionStore((state) => state.items.length > 0);
   return (
     <IconButton
       label="Agent panel"
       icon={<PanelRight />}
       isActive={isOpen}
       aria-pressed={isOpen}
-      onClick={toggleRightPanel}
+      onClick={() => {
+        useUiStore.getState().toggleRightPanel(hasSelection ? 'details' : 'agent');
+      }}
     />
   );
 }
@@ -76,7 +80,8 @@ export function TopBar(): ReactElement {
           /
         </span>
         <DiagramTitle />
-        <SaveStatus className="shrink-0 text-xs text-muted-foreground max-md:hidden" />
+        <SaveStatus />
+        <ValidityBadge />
         <RepoBadge />
       </div>
       <div className="flex items-center gap-2 max-md:order-last max-md:w-full max-md:justify-center max-md:pb-2">

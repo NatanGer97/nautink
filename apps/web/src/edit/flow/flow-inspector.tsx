@@ -348,7 +348,7 @@ function ManyInspector({
   );
 }
 
-/** The floating inspector (M1) for what is selected: a node, a link, a group or several items. */
+/** The inspector (M1) for what is selected: a node, a link, a group or several items. */
 export function FlowInspector({
   graph,
   selection,
