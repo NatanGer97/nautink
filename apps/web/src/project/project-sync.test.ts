@@ -47,6 +47,7 @@ interface Setup {
   files: FakeFiles;
   sync: ProjectSync;
   onError: ReturnType<typeof vi.fn<(message: string) => void>>;
+  onReloaded: ReturnType<typeof vi.fn<(path: string) => void>>;
   diagram: () => Diagram;
 }
 
@@ -63,11 +64,13 @@ async function setup(path: string = 'docs/plan.md', text: string = PLAN): Promis
   );
   const id: string = created?.id ?? '';
   const onError = vi.fn<(message: string) => void>();
+  const onReloaded = vi.fn<(path: string) => void>();
   const sync: ProjectSync = new ProjectSync({
     workspace: workspace.store,
     files,
     delayMs: 1,
     onError,
+    onReloaded,
   });
   const diagram = (): Diagram => {
     const found: Diagram | undefined = workspace.store
@@ -78,7 +81,7 @@ async function setup(path: string = 'docs/plan.md', text: string = PLAN): Promis
     }
     return found;
   };
-  return { workspace, files, sync, onError, diagram };
+  return { workspace, files, sync, onError, onReloaded, diagram };
 }
 
 function edit(context: Setup, code: string): void {
@@ -110,6 +113,7 @@ describe('ProjectSync write-back', () => {
     const before: Diagram = context.diagram();
     await context.sync.fileChanged('docs/plan.md');
     expect(context.diagram()).toBe(before);
+    expect(context.onReloaded).not.toHaveBeenCalled();
     context.sync.stop();
   });
 
@@ -166,6 +170,7 @@ describe('ProjectSync read-in', () => {
     await context.sync.fileChanged('docs/plan.md');
     expect(context.diagram().code).toBe('flowchart LR\n  a --> z');
     expect(context.diagram().file?.code).toBe('flowchart LR\n  a --> z');
+    expect(context.onReloaded).toHaveBeenCalledExactlyOnceWith('docs/plan.md');
   });
 
   it('only updates the hash when the block itself did not change', async () => {
@@ -175,6 +180,7 @@ describe('ProjectSync read-in', () => {
     await context.sync.fileChanged('docs/plan.md');
     expect(context.diagram().file?.hash).toBe(hashOf(text));
     expect(context.diagram().code).toBe('flowchart LR\n  a --> b');
+    expect(context.onReloaded).not.toHaveBeenCalled();
   });
 
   it('asks when both sides changed, and keeps the diagram when told to', async () => {
@@ -183,6 +189,7 @@ describe('ProjectSync read-in', () => {
     context.files.texts.set('docs/plan.md', PLAN.replace('a --> b', 'a --> theirs'));
     await context.sync.fileChanged('docs/plan.md');
     expect(useConflictStore.getState().has(context.diagram().id)).toBe(true);
+    expect(context.onReloaded).not.toHaveBeenCalled();
     await context.sync.keepDiagram(context.diagram().id);
     expect(useConflictStore.getState().conflicts).toEqual([]);
     expect(context.files.texts.get('docs/plan.md')).toContain('a --> mine');

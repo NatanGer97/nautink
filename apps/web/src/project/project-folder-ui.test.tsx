@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useConflictStore } from './conflict-store.ts';
 import { conflictText, FileConflictDialog } from './file-conflict-dialog.tsx';
 import { ProjectFolderSetting } from './project-folder-setting.tsx';
-import { handleFolderEvent } from './project-runtime.ts';
+import { handleFolderEvent, reloadedText } from './project-runtime.ts';
 import { useProjectStore } from './project-store.ts';
 import { DiagramsPanel } from '../shell/panels/diagrams-panel.tsx';
 import { selectActiveDiagram, useWorkspaceStore } from '../workspace/use-workspace.ts';
@@ -130,6 +130,14 @@ describe('file conflict dialog', () => {
     await waitFor(() => {
       expect(screen.queryByRole('alertdialog')).toBeNull();
     });
+  });
+});
+
+describe('reloadedText', () => {
+  it('names the file that was reloaded from disk', () => {
+    expect(reloadedText('docs/flows/checkout.mmd')).toBe(
+      'checkout.mmd was updated on disk. Showing the new version.',
+    );
   });
 });
 
