@@ -84,7 +84,7 @@ export function TitleMenu({ diagramId, title, onRename }: TitleMenuProps): React
   const isRenamePendingRef: RefObject<boolean> = useRef<boolean>(false);
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="flex h-7 min-w-0 items-center gap-1 rounded-control px-1.5 font-medium hover:bg-muted max-md:max-w-24">
+      <DropdownMenuTrigger className="flex h-7 min-w-0 items-center gap-1 rounded-control px-1.5 font-medium hover:bg-muted max-md:h-11">
         <span className="truncate">{title}</span>
         <ChevronDown aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
       </DropdownMenuTrigger>

@@ -6,7 +6,7 @@ import { elapsedSeconds, useClaudeActivity } from './claude-activity.ts';
 import { useReplyingAgentName } from './replying-agent.ts';
 import { stopChat } from './send-chat.ts';
 import { useViewedVersion } from '../history/viewed-version.ts';
-import { CANVAS_PLACEMENTS } from '../review/review-bar-room.ts';
+import { CANVAS_PLACEMENTS } from '../review/canvas-bars.ts';
 import { PLACEMENT_CLASSES } from '../review/review-bar.tsx';
 import { OUTLINE_BUTTON_CLASS } from '../shell/button-styles.ts';
 import { useNow } from '../workspace/use-now.ts';
@@ -47,6 +47,7 @@ function WorkingPill({
   return (
     <section
       aria-label={`${name} is working`}
+      data-floating-bar="top"
       className={cn('flex items-center gap-2.5 whitespace-nowrap', PLACEMENT_CLASSES[placement])}
     >
       <LoaderCircle aria-hidden="true" className="size-4 shrink-0 animate-spin text-accent-ink" />

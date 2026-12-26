@@ -37,14 +37,14 @@ export function DiagramTitle(): ReactElement {
   }, [title]);
   useTitleRenameRequest(diagram !== undefined, setEditing);
   if (diagram === undefined) {
-    return <span className="truncate text-muted-foreground max-md:hidden">Loading…</span>;
+    return <span className="truncate text-muted-foreground">Loading…</span>;
   }
   if (isEditing) {
     return (
       <InlineRenameInput
         initialValue={diagram.title}
         label="Diagram title"
-        className="w-56 max-md:w-28"
+        className="w-56 min-w-0 shrink"
         onCommit={(next) => {
           renameDiagram(diagram.id, next);
           setEditing(false);

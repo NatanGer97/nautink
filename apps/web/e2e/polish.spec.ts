@@ -211,7 +211,7 @@ test('gives several selected nodes one shape from the bulk inspector', async ({ 
 });
 
 test('should keep the inspector off the canvas in a narrow Split', async ({ page }) => {
-  await page.setViewportSize({ width: 1100, height: 560 });
+  await page.setViewportSize({ width: 1200, height: 560 });
   await openInEdit(page, FLOW, 'Split');
   await collapseSidebar(page);
   await canvasNode(page, 'A').click();

@@ -110,13 +110,14 @@ Each task also updates the existing tests and e2e locators it breaks. It never s
   - Decided while building: the sidebar runs the full height, so the bar covers only the canvas and the right panel; ⌘K still finds "Switch to view" by "preview"; Export shows only its icon under 768 px
   - Acceptance: matches the mockup, except the rules above
 
-- [ ] **T9 — Phone and tablet**
+- [x] **T9 — Phone and tablet**
   - context - the header overflows at 390 px today
   - Files: `apps/web/src/shell/{app-shell,workspace,top-bar,sidebar,right-panel}.tsx`, `lib/use-media-query.ts`, `edit/canvas/editor-toolbar.tsx`, `preview/zoom-controls.tsx`, `review/review-bar.tsx`, `shell/use-fit-insets.ts`, `review/review-bar-room.ts`, `e2e/shell-narrow.spec.ts`
   - Red: at 390, 768 and 1024 px, light and dark: no sideways scroll; the title shows; the views sit on their own row at 390; sidebar and right panel are sheets, Esc closes them and focus returns to their button; floating bars do not overlap each other or a fitted diagram, in Split too
   - Green: two breakpoints (768 and 1180 px); reserve room for the floating bars in the fit insets
   - Verify: `pnpm --filter @nautink/web test`, then `shell-narrow.spec.ts` and `a11y.spec.ts`
   - Acceptance: main phone controls are at least 44 px; no overlay opens by itself
+  - Decided while building: fits measure the real floating bars (`lib/floating-bars.ts`) instead of using fixed numbers; on a phone a menu button opens the sidebar and search moves into it, and Split stacks its halves; beside an open sidebar on a tablet the views also get their own row; a closed sheet gives the focus back to its button; the "main phone controls" are the top bar and Send, while the editor toolbar and the zoom bar keep 28 px buttons; layout tests are in `e2e/shell-layout.spec.ts`
 
 - [ ] **T10 — Docs match the app**
   - context - PRD §5 still describes the old shell

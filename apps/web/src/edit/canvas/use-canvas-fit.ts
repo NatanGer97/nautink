@@ -1,8 +1,10 @@
-import { useNodesInitialized, useReactFlow, useStore } from '@xyflow/react';
+import { useNodesInitialized, useReactFlow, useStore, useStoreApi } from '@xyflow/react';
 import { useEffect, useEffectEvent, useState } from 'react';
 
+import { NO_INSETS } from '../../lib/fit-insets.ts';
+import { measureFitInsets } from '../../lib/floating-bars.ts';
 import { useWhenGrows } from '../../lib/use-when-grows.ts';
-import { useFitInsets } from '../../shell/use-fit-insets.ts';
+import { useIsTopBarShown } from '../../review/canvas-bars.ts';
 
 import type { FitInsets } from '../../lib/fit-insets.ts';
 import type { FitViewOptions, ReactFlowInstance } from '@xyflow/react';
@@ -27,7 +29,7 @@ export function pixels(value: number): Pixels {
   return text;
 }
 
-/** v1's fit, keeping the proposal bar's room free at the top and the prompt bar's at the bottom. */
+/** v1's fit, keeping the floating bars' room free at the top and the bottom. */
 export function fitOptions(insets: FitInsets, duration: number = FIT_DURATION_MS): FitViewOptions {
   const side: Pixels = pixels(FIT_PADDING_PX);
   return {
@@ -45,8 +47,10 @@ export function fitOptions(insets: FitInsets, duration: number = FIT_DURATION_MS
 /** Fits the canvas now, around the floating bars. */
 export function useFitNow(): (duration?: number) => void {
   const flow: ReactFlowInstance = useReactFlow();
-  const insets: FitInsets = useFitInsets();
+  const store: ReturnType<typeof useStoreApi> = useStoreApi();
   return (duration?: number): void => {
+    const surface: HTMLElement | null = store.getState().domNode;
+    const insets: FitInsets = surface === null ? NO_INSETS : measureFitInsets(surface);
     void flow.fitView(fitOptions(insets, duration));
   };
 }
@@ -87,9 +91,9 @@ function onNextFrame(run: () => void): () => void {
  * proposal bar), so the bar never covers the diagram. The canvas is read-only then.
  */
 export function useFitWhenTopBarAppears(): void {
-  const insets: FitInsets = useFitInsets();
+  const isTopBarShown: boolean = useIsTopBarShown();
   const fitNow: (duration?: number) => void = useFitNow();
-  useWhenGrows(insets.top, () => {
+  useWhenGrows(Number(isTopBarShown), () => {
     fitNow();
   });
 }

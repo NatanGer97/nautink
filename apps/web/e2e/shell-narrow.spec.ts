@@ -87,19 +87,26 @@ test('should keep Not saved and Invalid on a phone, clear of the other controls'
   expect((notSaved?.x ?? 0) + (notSaved?.width ?? 0)).toBeLessThanOrEqual(undo?.x ?? 0);
 });
 
-/** The top bar's three groups: how far each runs into the next, in px. */
+/** The top bar's three groups: how far each runs into the next one on its row, in px. */
 async function groupOverlaps(page: Page): Promise<number[]> {
   return page.getByRole('banner').evaluate((header) => {
-    const edges = [...header.children].map((group) => {
+    const edges = [...(header.firstElementChild?.children ?? [])].map((group) => {
       const rects = [...group.querySelectorAll('button, span')]
         .map((item) => item.getBoundingClientRect())
         .filter((rect) => rect.width > 1);
       return {
         left: Math.min(...rects.map((rect) => rect.left)),
         right: Math.max(...rects.map((rect) => rect.right)),
+        top: Math.min(...rects.map((rect) => rect.top)),
+        bottom: Math.max(...rects.map((rect) => rect.bottom)),
       };
     });
-    return edges.slice(1).map((edge, index) => (edges[index]?.right ?? 0) - edge.left);
+    return edges.flatMap((edge, index) =>
+      edges
+        .slice(index + 1)
+        .filter((next) => next.top < edge.bottom && edge.top < next.bottom)
+        .map((next) => edge.right - next.left),
+    );
   });
 }
 

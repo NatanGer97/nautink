@@ -73,7 +73,7 @@ export interface ReviewBarProps {
 }
 
 const FLOATING: string =
-  'absolute left-1/2 z-10 max-w-[calc(100%-32px)] -translate-x-1/2 rounded-float border border-input bg-panel py-1.5 pr-1.5 pl-3.5 shadow-menu';
+  'absolute left-1/2 z-10 w-max max-w-[calc(100%-32px)] -translate-x-1/2 rounded-float border border-input bg-panel py-1.5 pr-1.5 pl-3.5 shadow-menu';
 
 /** Shared with the "Claude is editing" pill, which sits where this bar will appear. */
 export const PLACEMENT_CLASSES: Readonly<Record<ReviewBarProps['placement'], string>> = {
@@ -91,7 +91,11 @@ export function ReviewBar({ proposal, placement }: ReviewBarProps): ReactElement
   return (
     <section
       aria-label={`${name}'s proposal`}
-      className={cn('flex items-center gap-3.5 whitespace-nowrap', PLACEMENT_CLASSES[placement])}
+      {...(placement === 'drawer' ? {} : { 'data-floating-bar': 'top' })}
+      className={cn(
+        'flex flex-wrap items-center gap-x-3.5 gap-y-1.5 whitespace-nowrap',
+        PLACEMENT_CLASSES[placement],
+      )}
     >
       <p className="shrink-0 font-medium">{proposalTitle(review, name)}</p>
       {review?.kind === 'structural' ? <Legend counts={review.counts} /> : null}

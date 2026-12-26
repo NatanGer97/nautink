@@ -9,13 +9,14 @@ import { useEffect } from 'react';
 
 import { CanvasArea } from './canvas-area.tsx';
 import { CodeDrawer } from './code-drawer.tsx';
-import { focusOverlayContainer } from './focus-overlay.ts';
+import { useOverlayFocus } from './overlay-focus.ts';
 import { RightPanel } from './right-panel.tsx';
 import { PANEL_LABELS } from '../commands/shell-commands.ts';
 import { CanvasView } from '../edit/canvas-view.tsx';
 import { useIsFocusMode } from '../preview/focus-mode.ts';
 import { useUiStore } from '../state/ui-store.ts';
 
+import type { OverlayFocus } from './overlay-focus.ts';
 import type { RightPanelId } from '../state/ui-prefs.ts';
 import type { ReactElement } from 'react';
 
@@ -65,7 +66,7 @@ export function WideWorkspace(): ReactElement {
 }
 
 /**
- * Narrow windows (under 1024 px): the right panel and the code drawer become sheets over the canvas.
+ * Narrow windows (under 1180 px): the right panel and the code drawer become sheets over the canvas.
  * Both start closed, because an overlay should never open by itself on load or on resize.
  */
 export function NarrowWorkspace(): ReactElement {
@@ -77,6 +78,8 @@ export function NarrowWorkspace(): ReactElement {
   const setCodeDrawerOpen: (isOpen: boolean) => void = useUiStore(
     (state) => state.setCodeDrawerOpen,
   );
+  const panelFocus: OverlayFocus = useOverlayFocus();
+  const codeFocus: OverlayFocus = useOverlayFocus();
   useEffect(() => {
     setRightPanel(null);
     setCodeDrawerOpen(false);
@@ -97,7 +100,7 @@ export function NarrowWorkspace(): ReactElement {
         <SheetContent
           side="right"
           showCloseButton={false}
-          onOpenAutoFocus={focusOverlayContainer}
+          {...panelFocus}
           className={cn('w-[360px] max-w-[85vw] bg-panel sm:max-w-[85vw]', SHEET_MOTION)}
         >
           <SheetTitle className="sr-only">
@@ -111,7 +114,7 @@ export function NarrowWorkspace(): ReactElement {
         <SheetContent
           side="bottom"
           showCloseButton={false}
-          onOpenAutoFocus={focusOverlayContainer}
+          {...codeFocus}
           className={`h-[60vh] ${SHEET_MOTION}`}
         >
           <SheetTitle className="sr-only">Code</SheetTitle>

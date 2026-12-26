@@ -8,7 +8,7 @@ import { chooseFromNew } from '../../tests/new-menu.ts';
 import { App } from '../app.tsx';
 import { defaultChatDeps } from '../chat/chat-deps.ts';
 import { pickFiles } from '../lib/pick-files.ts';
-import { NARROW_QUERY } from '../lib/use-media-query.ts';
+import { PHONE_QUERY } from '../lib/use-media-query.ts';
 import { nextProposalId, useReviewStore } from '../review/review-store.ts';
 import { useUiStore } from '../state/ui-store.ts';
 import { useWorkspaceStore } from '../workspace/use-workspace.ts';
@@ -141,14 +141,14 @@ describe('Sidebar on the first-run screen', () => {
   });
 });
 
-describe('Sidebar on a narrow window', () => {
-  it('should start collapsed and open as a sheet, leaving the saved choice alone', async () => {
-    setMediaQuery(NARROW_QUERY, true);
+describe('Sidebar on a phone', () => {
+  it('should start closed and open as a sheet, leaving the saved choice alone', async () => {
+    setMediaQuery(PHONE_QUERY, true);
     const user = userEvent.setup();
     render(<App />);
     await screen.findByRole('group', { name: 'Diagram preview' });
     expect(screen.queryByRole('dialog')).toBeNull();
-    await user.click(screen.getByRole('button', { name: 'Expand sidebar' }));
+    await user.click(screen.getByRole('button', { name: 'Open sidebar' }));
     const sheet = await screen.findByRole('dialog', { name: 'Sidebar' });
     expect(within(sheet).getByRole('listbox', { name: 'Diagrams' })).toBeTruthy();
     await user.keyboard('{Escape}');

@@ -127,7 +127,7 @@ export function EditCanvas({ isSplit }: EditCanvasProps): ReactElement {
     <div ref={rootRef} className="absolute inset-0">
       <EditBody diagram={diagram} viewed={viewed} />
       {viewed !== null && !isSplit ? (
-        <ViewedVersionBar version={viewed} currentCode={diagram.code} />
+        <ViewedVersionBar version={viewed} currentCode={diagram.code} isBelowToolbar />
       ) : null}
     </div>
   );

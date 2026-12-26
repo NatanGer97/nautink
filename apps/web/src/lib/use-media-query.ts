@@ -15,5 +15,8 @@ export function useMediaQuery(query: string): boolean {
   return useSyncExternalStore(subscribe, () => window.matchMedia(query).matches);
 }
 
-/** PRD §5: under 1024 px the panels and the code drawer become overlays. */
-export const NARROW_QUERY: string = '(max-width: 1023.98px)';
+/** Under 1180 px the right panel and the code drawer are sheets over the canvas. */
+export const NARROW_QUERY: string = '(max-width: 1179.98px)';
+
+/** Under 768 px (Tailwind's `md`) the sidebar is a sheet too. */
+export const PHONE_QUERY: string = '(max-width: 767.98px)';

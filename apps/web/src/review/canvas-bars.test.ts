@@ -1,12 +1,10 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { REVIEW_BAR_ROOM_PX } from './review-bar-room.ts';
+import { useIsTopBarShown } from './canvas-bars.ts';
 import { nextProposalId, resetReviewState, useReviewStore } from './review-store.ts';
 import { defaultChatDeps } from '../chat/chat-deps.ts';
 import { fitOptions } from '../edit/canvas/use-canvas-fit.ts';
-import { PROMPT_BAR_INSET_PX } from '../shell/prompt-bar-inset.ts';
-import { useFitInsets } from '../shell/use-fit-insets.ts';
 import { useUiStore } from '../state/ui-store.ts';
 import { useWorkspaceStore } from '../workspace/use-workspace.ts';
 
@@ -33,37 +31,28 @@ afterEach(() => {
   useUiStore.getState().setCodeDrawerOpen(false);
 });
 
-describe('fit insets', () => {
-  it("keep the proposal bar's room free at the top while it floats over the canvas", async () => {
+describe('useIsTopBarShown', () => {
+  it('should follow the proposal bar while it floats over the canvas', async () => {
     await useWorkspaceStore.getState().load();
     const id = useWorkspaceStore.getState().activeId ?? '';
-    act(() => {
-      useUiStore.getState().setRightPanel(null);
-    });
-    const { result } = renderHook(() => useFitInsets());
-    expect(result.current).toEqual({ top: 0, bottom: PROMPT_BAR_INSET_PX });
+    const { result } = renderHook(() => useIsTopBarShown());
+    expect(result.current).toBe(false);
     act(() => {
       useReviewStore.getState().openProposal(proposal(id));
     });
-    expect(result.current.top).toBe(REVIEW_BAR_ROOM_PX.canvas);
-    act(() => {
-      useWorkspaceStore.getState().setView(id, 'split');
-    });
-    expect(result.current.top).toBe(REVIEW_BAR_ROOM_PX.split);
-    act(() => {
-      useWorkspaceStore.getState().setView(id, 'edit');
-    });
-    expect(result.current.top).toBe(REVIEW_BAR_ROOM_PX.editor);
+    expect(result.current).toBe(true);
     act(() => {
       useReviewStore
         .getState()
         .openProposal(proposal(id, { kind: 'code', reason: 'x', changes: 1 }));
       useUiStore.getState().setCodeDrawerOpen(true);
     });
-    expect(result.current.top).toBe(0);
+    expect(result.current).toBe(false);
   });
+});
 
-  it('pad a visual editor fit by both insets', () => {
+describe('fitOptions', () => {
+  it('should pad a visual editor fit by both insets', () => {
     expect(fitOptions({ top: 70, bottom: 76 }).padding).toEqual({
       top: '94px',
       left: '24px',

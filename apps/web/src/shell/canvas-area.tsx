@@ -1,4 +1,4 @@
-import { useIsPromptBarShown } from './prompt-bar-inset.ts';
+import { useIsPromptBarShown } from './use-prompt-bar-shown.ts';
 import { useClaudeActivity } from '../chat/claude-activity.ts';
 import { PromptBar } from '../chat/prompt-bar.tsx';
 import { ClaudeWorkingPill } from '../chat/working-pill.tsx';

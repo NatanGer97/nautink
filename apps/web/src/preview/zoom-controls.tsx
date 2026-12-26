@@ -1,8 +1,10 @@
 import { IconButton } from '@nautink/ui/icon-button';
+import { cn } from '@nautink/ui/lib/utils';
 import { Maximize2, Minimize2, Minus, Plus, Scan } from 'lucide-react';
 
 import { useFocusModeStore } from './focus-mode.ts';
 import { ZOOM_STEP, zoomLabel } from './view-math.ts';
+import { useIsPromptBarShown } from '../shell/use-prompt-bar-shown.ts';
 
 import type { ReactElement } from 'react';
 
@@ -19,19 +21,41 @@ export interface ZoomControlsProps {
   fitShortcut?: string;
 }
 
+function FocusModeButton(): ReactElement {
+  const isFocusMode: boolean = useFocusModeStore((state) => state.isFocusMode);
+  const toggleFocusMode: () => void = useFocusModeStore((state) => state.toggleFocusMode);
+  return (
+    <IconButton
+      label={isFocusMode ? 'Exit focus mode' : 'Enter focus mode'}
+      {...(isFocusMode ? { shortcut: 'Esc' } : {})}
+      icon={isFocusMode ? <Minimize2 /> : <Maximize2 />}
+      tooltipSide="top"
+      className="size-7"
+      isActive={isFocusMode}
+      aria-pressed={isFocusMode}
+      onClick={toggleFocusMode}
+    />
+  );
+}
+
 /** The floating zoom bar in the canvas's bottom-right corner (M1). */
 export function ZoomControls({
   controller,
   zoom,
   fitShortcut = 'Double-click',
 }: ZoomControlsProps): ReactElement {
-  const isFocusMode: boolean = useFocusModeStore((state) => state.isFocusMode);
-  const toggleFocusMode: () => void = useFocusModeStore((state) => state.toggleFocusMode);
+  const isPromptBarShown: boolean = useIsPromptBarShown();
   return (
     <div
       role="toolbar"
       aria-label="Zoom"
-      className="absolute right-4 bottom-4 flex items-center gap-0.5 rounded-card border bg-panel p-1 shadow-float @max-[52rem]:bottom-[72px]"
+      data-floating-bar="bottom"
+      className={cn(
+        'absolute right-4 bottom-4 flex items-center gap-0.5 rounded-card border bg-panel p-1 shadow-float',
+        // Above the prompt bar, except in the half of a stacked Split that does not reach it.
+        isPromptBarShown &&
+          '@max-[52rem]:bottom-[72px] max-md:bottom-[88px]! max-md:in-data-above-prompt:bottom-4!',
+      )}
     >
       <IconButton
         label="Zoom out"
@@ -65,16 +89,7 @@ export function ZoomControls({
         className="size-7"
         onClick={controller.fit}
       />
-      <IconButton
-        label={isFocusMode ? 'Exit focus mode' : 'Enter focus mode'}
-        {...(isFocusMode ? { shortcut: 'Esc' } : {})}
-        icon={isFocusMode ? <Minimize2 /> : <Maximize2 />}
-        tooltipSide="top"
-        className="size-7"
-        isActive={isFocusMode}
-        aria-pressed={isFocusMode}
-        onClick={toggleFocusMode}
-      />
+      <FocusModeButton />
     </div>
   );
 }
