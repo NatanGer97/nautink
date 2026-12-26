@@ -16,5 +16,7 @@ The colors and sizes are also listed as tokens in `docs/PRD.md` §6, which wins 
 | M7 | `M7-code-only.html` | Code-only type (Gantt) and undo steps |
 | M8 | `M8-first-run.html` | First run and settings |
 
-The files load `./support.js` from the canvas runtime and Google Fonts, so they do not render on their own.
+The newer [shell mockup](shell/README.md) replaces the top bar, rail, side panel and status bar shown in M1–M8.
+
+The M1–M8 files load `./support.js` from the canvas runtime and Google Fonts, so they do not render on their own.
 Read them as markup.
