@@ -9,8 +9,8 @@ import { IDLE_RETRY_MS, REFUSED_RETRY_MS, RETRY_MS, listenOnce } from './channel
 import { ServerConnection } from './connection.ts';
 import { isChannelOn, runMcpServer } from './mcp-server.ts';
 import { APP_PAGE, makeTempDir, startTestServer } from '../../tests/test-server.ts';
-import { PlanHub } from '../plan-hub.ts';
-import { ProjectFolder } from '../project-folder.ts';
+import { ProjectFolder } from '../folder/project-folder.ts';
+import { PlanHub } from '../plan/plan-hub.ts';
 import { writeServerFile } from '../server-file.ts';
 
 import type { InboxDeps } from './channel.ts';
