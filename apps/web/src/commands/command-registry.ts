@@ -13,7 +13,7 @@ export interface AppCommand {
   isDisabled?: boolean;
   /**
    * Runs once the palette has closed and let go of focus, not while it closes. For commands that
-   * move focus into a field (rename, search), which the closing dialog would otherwise take back.
+   * move focus (rename, search, settings), which the closing dialog would otherwise take back.
    */
   isDeferred?: boolean;
   run: () => void;

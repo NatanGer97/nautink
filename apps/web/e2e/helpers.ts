@@ -156,7 +156,11 @@ export async function collapseSidebar(page: Page): Promise<void> {
 
 /** Opens the version history from the title menu in the top bar. */
 export async function openHistory(page: Page): Promise<void> {
-  await page.getByRole('banner').locator('[aria-haspopup="menu"]').first().click();
+  const banner: Locator = page.getByRole('banner');
+  await expect(banner).toBeVisible();
+  // Until the title loads, the first menu button is the disabled undo history.
+  await expect(banner.getByText('Loading…')).toHaveCount(0);
+  await banner.locator('[aria-haspopup="menu"]').first().click();
   await page.getByRole('menuitem', { name: 'All versions' }).click();
   await expect(page.getByRole('complementary', { name: 'History' })).toBeVisible();
 }

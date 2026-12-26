@@ -209,8 +209,11 @@ test.describe('on a phone', () => {
     await expect(sheet).toHaveCount(0);
   });
 
-  test('should reach search and settings from the sidebar', async ({ page }) => {
+  test('should reach search and settings from the sidebar', async ({ context, page }) => {
     await openAt(page, 390);
+    // A slow machine showed Settings closing itself while the palette was still closing.
+    const devtools = await context.newCDPSession(page);
+    await devtools.send('Emulation.setCPUThrottlingRate', { rate: 3 });
     await page.getByRole('button', { name: 'Open sidebar' }).click();
     const sheet = page.getByRole('dialog', { name: 'Sidebar' });
     await sheet.getByRole('button', { name: 'Settings' }).click();
@@ -222,7 +225,10 @@ test.describe('on a phone', () => {
     await expect(sheet).toHaveCount(0);
     await palette.getByRole('combobox').fill('settings');
     await page.keyboard.press('Enter');
-    await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible();
+    const settings = page.getByRole('dialog', { name: 'Settings' });
+    await settings.getByRole('combobox').first().focus();
+    await page.waitForTimeout(SETTLE_MS);
+    await expect(settings).toBeVisible();
   });
 
   test('should make the main controls at least 44 px', async ({ page }) => {

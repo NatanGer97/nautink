@@ -99,6 +99,7 @@ function settingsCommand(getState: GetUiState): AppCommand {
     group: 'App',
     title: 'Open settings',
     keywords: ['preferences', 'model'],
+    isDeferred: true,
     run: (): void => {
       getState().setSettingsOpen(true);
     },
