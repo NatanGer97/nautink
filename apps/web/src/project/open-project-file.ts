@@ -2,7 +2,7 @@ import { fileDiagramDrafts, findLinkedDiagram } from './file-diagrams.ts';
 import { readProjectFile } from './project-client.ts';
 
 import type { FileDiagramDraft } from './file-diagrams.ts';
-import type { WorkspaceState, WorkspaceStore } from '../workspace/workspace-state.ts';
+import type { WorkspaceState, WorkspaceStore } from '../workspace/store/workspace-state.ts';
 import type { ProjectFileContent } from '@nautink/contracts/project-files';
 import type { Diagram } from '@nautink/storage/records';
 

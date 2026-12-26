@@ -3,13 +3,13 @@ import { createServer } from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 
+import { HEALTH_TIMEOUT_MS } from './agents/health.ts';
 import { createApp } from './app.ts';
 import { loadConfig } from './config.ts';
-import { HEALTH_TIMEOUT_MS } from './health.ts';
-import { PlanHub } from './plan-hub.ts';
-import { ProjectFolder } from './project-folder.ts';
+import { ProjectFolder } from './folder/project-folder.ts';
+import { findWebDist } from './http/web-app.ts';
+import { PlanHub } from './plan/plan-hub.ts';
 import { removeServerFile, writeServerFile } from './server-file.ts';
-import { findWebDist } from './web-app.ts';
 
 import type { ServerConfig } from './config.ts';
 import type { Logger } from './logger.ts';
