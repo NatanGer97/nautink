@@ -1,5 +1,4 @@
 import { parseCliArgs, HELP_TEXT } from './args.ts';
-import { PLAN_SKILL } from './plan-skill.ts';
 
 import type { CliCommand } from './args.ts';
 import type { Logger } from '@nautink/server/logger';
@@ -19,8 +18,6 @@ export interface RunDeps {
   startServer: (options: StartOptions) => Promise<Server>;
   /** Resolves to a hint for the user when no browser could be opened, else `null`. */
   openBrowser: (url: string, platform: NodeJS.Platform) => Promise<string | null>;
-  /** Serves the plan tools on stdio (`nautink mcp`); the process stays up while the agent runs. */
-  runMcp: () => Promise<void>;
 }
 
 type RunCommand = Extract<CliCommand, { kind: 'run' }>;
@@ -51,10 +48,6 @@ async function runCommand(command: CliCommand, deps: RunDeps): Promise<number> {
     deps.logger.info(HELP_TEXT);
   } else if (command.kind === 'version') {
     deps.logger.info(deps.version);
-  } else if (command.kind === 'skill') {
-    deps.logger.info(PLAN_SKILL);
-  } else if (command.kind === 'mcp') {
-    await deps.runMcp();
   } else {
     return startAndOpen(command, deps);
   }
