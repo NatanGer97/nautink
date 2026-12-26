@@ -6,7 +6,7 @@ import path from 'node:path';
 import process from 'node:process';
 
 import { createApp } from '../src/app.ts';
-import { ProjectFolder } from '../src/project-folder.ts';
+import { ProjectFolder } from '../src/folder/project-folder.ts';
 import { listen } from '../src/server.ts';
 
 import type { AppOptions } from '../src/app.ts';
