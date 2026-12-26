@@ -86,6 +86,65 @@ describe('useUiStore', () => {
   });
 });
 
+describe('layout saved before the sidebar and the right panel', () => {
+  /** What the app saved while it had a rail with one side panel. */
+  const railSave = (activePanel: string | null): Record<string, unknown> => ({
+    activePanel,
+    isCodeDrawerOpen: false,
+    isLibraryOpen: false,
+    themePreference: 'dark',
+    agent: 'codex',
+    defaultModel: 'gpt-6-astra',
+    shouldReviewChanges: false,
+  });
+
+  it.each(['chat', 'history', 'diagrams'])(
+    'should open the sidebar and the agent panel when "%s" was open, keeping the rest',
+    (activePanel) => {
+      expect(parseSavedUiPrefs(railSave(activePanel))).toMatchObject({
+        isSidebarOpen: true,
+        rightPanel: 'agent',
+        themePreference: 'dark',
+        agent: 'codex',
+        defaultModel: 'gpt-6-astra',
+        shouldReviewChanges: false,
+      });
+    },
+  );
+
+  it('should keep the right panel closed when no panel was open', () => {
+    expect(parseSavedUiPrefs(railSave(null))).toMatchObject({
+      isSidebarOpen: true,
+      rightPanel: null,
+      themePreference: 'dark',
+    });
+  });
+
+  it('should prefer the saved right panel when a save has both', () => {
+    const saved = { ...railSave(null), isSidebarOpen: false, rightPanel: 'details' };
+    expect(parseSavedUiPrefs(saved)).toMatchObject({ isSidebarOpen: false, rightPanel: 'details' });
+  });
+});
+
+describe('sidebar and right panel', () => {
+  it('should remember the collapsed sidebar and the open panel', () => {
+    useUiStore.getState().toggleSidebar();
+    useUiStore.getState().setRightPanel('history');
+    const saved = JSON.parse(window.localStorage.getItem(UI_STORAGE_KEY) ?? '{}') as {
+      state: Record<string, unknown>;
+    };
+    expect(saved.state).toMatchObject({ isSidebarOpen: false, rightPanel: 'history' });
+  });
+
+  it('should close the open right panel and reopen it on the agent when toggled', () => {
+    useUiStore.getState().setRightPanel('details');
+    useUiStore.getState().toggleRightPanel();
+    expect(useUiStore.getState().rightPanel).toBeNull();
+    useUiStore.getState().toggleRightPanel();
+    expect(useUiStore.getState().rightPanel).toBe('agent');
+  });
+});
+
 describe('agent preference', () => {
   it('defaults to Claude and keeps older saves that lack it', async () => {
     expect(DEFAULT_UI_PREFS.agent).toBe('claude');

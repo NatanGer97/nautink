@@ -42,7 +42,7 @@ from phone to desktop, with no feature lost.
 Unit tests: `pnpm --filter @nautink/web test`. Browser tests: `pnpm --filter @nautink/web test:e2e`.
 Each task also updates the existing tests and e2e locators it breaks. It never skips one.
 
-- [ ] **T1 — Saved layout survives the change**
+- [x] **T1 — Saved layout survives the change**
   - context - one unknown value in saved UI prefs resets them all, theme and agent included
   - Files: `apps/web/src/state/ui-prefs.ts`, `apps/web/src/state/ui-store.ts`, their tests
   - Red: saved prefs from today load with theme, agent and model kept; old `chat` and `history` give `rightPanel: 'agent'`; old `diagrams` gives an open sidebar and `rightPanel: 'agent'`; old `null` stays `null`. Fails because the new fields do not exist
