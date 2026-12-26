@@ -1,7 +1,7 @@
 import { followFolderEvents } from './project-client.ts';
 import { useProjectStore } from './project-store.ts';
 import { ProjectSync } from './project-sync.ts';
-import { showError } from '../lib/notices.ts';
+import { showError, showNotice } from '../lib/notices.ts';
 import { resetPlanState, usePlanStore } from '../plan/plan-store.ts';
 import { useWorkspaceStore } from '../workspace/use-workspace.ts';
 
@@ -9,11 +9,20 @@ import type { FolderEvent } from '@nautink/contracts/project-files';
 
 // Loaded only once a project folder is chosen, so browser-only use does not pay for it (PRD §9).
 
+/** The notice shown when an open diagram took a newer version of its file from disk. */
+export function reloadedText(path: string): string {
+  const name: string = path.split('/').at(-1) ?? path;
+  return `${name} was updated on disk. Showing the new version.`;
+}
+
 /** The one sync between open diagrams and their project files. */
 export const projectSync: ProjectSync = new ProjectSync({
   workspace: useWorkspaceStore,
   onError: (message: string): void => {
     showError(`Could not sync a project file. ${message}`);
+  },
+  onReloaded: (path: string): void => {
+    showNotice(reloadedText(path));
   },
 });
 
