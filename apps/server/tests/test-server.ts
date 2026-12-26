@@ -6,6 +6,7 @@ import path from 'node:path';
 import process from 'node:process';
 
 import { createApp } from '../src/app.ts';
+import { ProjectFolder } from '../src/project-folder.ts';
 import { listen } from '../src/server.ts';
 
 import type { AppOptions } from '../src/app.ts';
@@ -46,6 +47,7 @@ export async function startTestServer(overrides: Partial<AppOptions> = {}): Prom
     workDir: process.cwd(),
     webDistDir: null,
     healthTimeoutMs: 5000,
+    projectFolder: new ProjectFolder(),
     ...overrides,
   });
   const server = await listen(app, 0);
@@ -63,13 +65,20 @@ export async function startTestServer(overrides: Partial<AppOptions> = {}): Prom
   };
 }
 
-export async function postJson(url: string, body: unknown): Promise<Response> {
+export async function postJson(
+  url: string,
+  body: unknown,
+  headers: Record<string, string> = {},
+): Promise<Response> {
   return fetch(url, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...headers },
     body: JSON.stringify(body),
   });
 }
+
+/** What a browser sends with every request from a page of this server. */
+export const APP_PAGE: Record<string, string> = { 'Sec-Fetch-Site': 'same-origin' };
 
 /** Reads a whole SSE response into its events. */
 export async function readEvents(response: Response): Promise<ChatEvent[]> {

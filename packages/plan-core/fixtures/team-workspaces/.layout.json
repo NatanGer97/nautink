@@ -1,0 +1,10 @@
+{
+  "format": "nautink-layout/1",
+  "frames": {
+    "brainstorm": { "x": 0, "y": 0, "w": 460, "h": 240 }
+  },
+  "items": {
+    "d1": { "x": 0, "y": 0, "w": 600, "h": 260 },
+    "n1": { "x": 16, "y": 44 }
+  }
+}

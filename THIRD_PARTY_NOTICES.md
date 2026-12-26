@@ -4,7 +4,7 @@ Nautink is MIT licensed (see `LICENSE`). It is built on the open-source packages
 package's full license text ships with the package itself (its `LICENSE` file on npm and in its
 repository).
 
-This file lists the 289 third-party packages that `apps/web` and
+This file lists the 315 third-party packages that `apps/web` and
 `apps/server` depend on at runtime, directly or through the workspace packages. Development
 tools (test runners, linters, build tools) are not listed: they are not shipped.
 
@@ -42,13 +42,14 @@ These ship inside the built web app and carry their own terms:
 
 | License | Packages |
 | --- | --- |
-| MIT | 225 |
-| ISC | 39 |
+| MIT | 246 |
+| ISC | 42 |
 | Apache-2.0 | 9 |
-| BSD-3-Clause | 7 |
+| BSD-3-Clause | 8 |
 | (MPL-2.0 OR Apache-2.0) | 2 |
 | CC-BY-4.0 | 2 |
 | 0BSD | 1 |
+| BSD-2-Clause | 1 |
 | CC0-1.0 | 1 |
 | EPL-2.0 | 1 |
 | OFL-1.1 | 1 |
@@ -66,27 +67,29 @@ is reviewed:
 
 | Package | Version | License | Used by | Repository |
 | --- | --- | --- | --- | --- |
-| @antfu/install-pkg | 2.1.0 | MIT | web | https://github.com/antfu-collective/install-pkg |
-| @braintree/sanitize-url | 7.1.2 | MIT | web | https://github.com/braintree/sanitize-url |
-| @chevrotain/cst-dts-gen | 13.2.0 | Apache-2.0 | web | https://github.com/Chevrotain/chevrotain |
-| @chevrotain/gast | 13.2.0 | Apache-2.0 | web | https://github.com/Chevrotain/chevrotain |
-| @chevrotain/regexp-to-ast | 13.2.0 | Apache-2.0 | web | https://github.com/Chevrotain/chevrotain |
-| @chevrotain/types | 13.2.0 | Apache-2.0 | web | https://github.com/Chevrotain/chevrotain |
-| @chevrotain/utils | 13.2.0 | Apache-2.0 | web | https://github.com/Chevrotain/chevrotain |
+| @antfu/install-pkg | 2.1.0 | MIT | server, web | https://github.com/antfu-collective/install-pkg |
+| @braintree/sanitize-url | 7.1.2 | MIT | server, web | https://github.com/braintree/sanitize-url |
+| @chevrotain/cst-dts-gen | 13.2.0 | Apache-2.0 | server, web | https://github.com/Chevrotain/chevrotain |
+| @chevrotain/gast | 13.2.0 | Apache-2.0 | server, web | https://github.com/Chevrotain/chevrotain |
+| @chevrotain/regexp-to-ast | 13.2.0 | Apache-2.0 | server, web | https://github.com/Chevrotain/chevrotain |
+| @chevrotain/types | 13.2.0 | Apache-2.0 | server, web | https://github.com/Chevrotain/chevrotain |
+| @chevrotain/utils | 13.2.0 | Apache-2.0 | server, web | https://github.com/Chevrotain/chevrotain |
 | @dagrejs/dagre | 3.1.1 | MIT | web | https://github.com/dagrejs/dagre |
 | @dagrejs/graphlib | 4.0.5 | MIT | web | https://github.com/dagrejs/graphlib |
 | @floating-ui/core | 1.8.0 | MIT | web | https://github.com/floating-ui/floating-ui |
 | @floating-ui/dom | 1.8.0 | MIT | web | https://github.com/floating-ui/floating-ui |
 | @floating-ui/react-dom | 2.1.9 | MIT | web | https://github.com/floating-ui/floating-ui |
 | @floating-ui/utils | 0.2.12 | MIT | web | https://github.com/floating-ui/floating-ui |
+| @hono/node-server | 2.1.11 | MIT | server | https://github.com/honojs/node-server |
 | @iconify-json/carbon | 1.2.28 | Apache-2.0 | web | https://icon-sets.iconify.design/carbon/ |
 | @iconify-json/fa6-brands | 1.2.6 | CC-BY-4.0 | web | https://icon-sets.iconify.design/fa6-brands/ |
 | @iconify-json/fa6-solid | 1.2.4 | CC-BY-4.0 | web | https://icon-sets.iconify.design/fa6-solid/ |
 | @iconify-json/logos | 1.2.15 | CC0-1.0 | web | https://icon-sets.iconify.design/logos/ |
 | @iconify-json/mdi | 1.2.3 | Apache-2.0 | web | https://icon-sets.iconify.design/mdi/ |
-| @iconify/types | 2.0.0 | MIT | web | https://github.com/iconify/iconify |
-| @iconify/utils | 3.1.7 | MIT | web | https://github.com/iconify/iconify |
-| @mermaid-js/parser | 2.0.1 | MIT | web | https://github.com/mermaid-js/mermaid |
+| @iconify/types | 2.0.0 | MIT | server, web | https://github.com/iconify/iconify |
+| @iconify/utils | 3.1.7 | MIT | server, web | https://github.com/iconify/iconify |
+| @mermaid-js/parser | 2.0.1 | MIT | server, web | https://github.com/mermaid-js/mermaid |
+| @modelcontextprotocol/sdk | 1.32.2 | MIT | server | https://github.com/modelcontextprotocol/typescript-sdk |
 | @radix-ui/number | 1.1.3 | MIT | web | https://github.com/radix-ui/primitives |
 | @radix-ui/primitive | 1.1.7 | MIT | web | https://github.com/radix-ui/primitives |
 | @radix-ui/react-accessible-icon | 1.1.16 | MIT | web | https://github.com/radix-ui/primitives |
@@ -147,118 +150,128 @@ is reviewed:
 | @radix-ui/react-use-size | 1.1.5 | MIT | web | https://github.com/radix-ui/primitives |
 | @radix-ui/react-visually-hidden | 1.2.12 | MIT | web | https://github.com/radix-ui/primitives |
 | @radix-ui/rect | 1.1.3 | MIT | web | https://github.com/radix-ui/primitives |
-| @types/d3 | 7.4.3 | MIT | web | https://github.com/DefinitelyTyped/DefinitelyTyped |
-| @types/d3-array | 3.2.2 | MIT | web | https://github.com/DefinitelyTyped/DefinitelyTyped |
-| @types/d3-axis | 3.0.6 | MIT | web | https://github.com/DefinitelyTyped/DefinitelyTyped |
-| @types/d3-brush | 3.0.6 | MIT | web | https://github.com/DefinitelyTyped/DefinitelyTyped |
-| @types/d3-chord | 3.0.6 | MIT | web | https://github.com/DefinitelyTyped/DefinitelyTyped |
-| @types/d3-color | 3.1.3 | MIT | web | https://github.com/DefinitelyTyped/DefinitelyTyped |
-| @types/d3-contour | 3.0.6 | MIT | web | https://github.com/DefinitelyTyped/DefinitelyTyped |
-| @types/d3-delaunay | 6.0.4 | MIT | web | https://github.com/DefinitelyTyped/DefinitelyTyped |
-| @types/d3-dispatch | 3.0.7 | MIT | web | https://github.com/DefinitelyTyped/DefinitelyTyped |
-| @types/d3-drag | 3.0.7 | MIT | web | https://github.com/DefinitelyTyped/DefinitelyTyped |
-| @types/d3-dsv | 3.0.7 | MIT | web | https://github.com/DefinitelyTyped/DefinitelyTyped |
-| @types/d3-ease | 3.0.2 | MIT | web | https://github.com/DefinitelyTyped/DefinitelyTyped |
-| @types/d3-fetch | 3.0.7 | MIT | web | https://github.com/DefinitelyTyped/DefinitelyTyped |
-| @types/d3-force | 3.0.10 | MIT | web | https://github.com/DefinitelyTyped/DefinitelyTyped |
-| @types/d3-format | 3.0.4 | MIT | web | https://github.com/DefinitelyTyped/DefinitelyTyped |
-| @types/d3-geo | 3.1.1 | MIT | web | https://github.com/DefinitelyTyped/DefinitelyTyped |
-| @types/d3-hierarchy | 3.1.7 | MIT | web | https://github.com/DefinitelyTyped/DefinitelyTyped |
-| @types/d3-interpolate | 3.0.4 | MIT | web | https://github.com/DefinitelyTyped/DefinitelyTyped |
-| @types/d3-path | 3.1.1 | MIT | web | https://github.com/DefinitelyTyped/DefinitelyTyped |
-| @types/d3-polygon | 3.0.2 | MIT | web | https://github.com/DefinitelyTyped/DefinitelyTyped |
-| @types/d3-quadtree | 3.0.6 | MIT | web | https://github.com/DefinitelyTyped/DefinitelyTyped |
-| @types/d3-random | 3.0.4 | MIT | web | https://github.com/DefinitelyTyped/DefinitelyTyped |
-| @types/d3-scale | 4.0.9 | MIT | web | https://github.com/DefinitelyTyped/DefinitelyTyped |
-| @types/d3-scale-chromatic | 3.1.0 | MIT | web | https://github.com/DefinitelyTyped/DefinitelyTyped |
-| @types/d3-selection | 3.0.12 | MIT | web | https://github.com/DefinitelyTyped/DefinitelyTyped |
-| @types/d3-shape | 3.2.0 | MIT | web | https://github.com/DefinitelyTyped/DefinitelyTyped |
-| @types/d3-time | 3.0.4 | MIT | web | https://github.com/DefinitelyTyped/DefinitelyTyped |
-| @types/d3-time-format | 4.0.3 | MIT | web | https://github.com/DefinitelyTyped/DefinitelyTyped |
-| @types/d3-timer | 3.0.2 | MIT | web | https://github.com/DefinitelyTyped/DefinitelyTyped |
-| @types/d3-transition | 3.0.9 | MIT | web | https://github.com/DefinitelyTyped/DefinitelyTyped |
-| @types/d3-zoom | 3.0.9 | MIT | web | https://github.com/DefinitelyTyped/DefinitelyTyped |
-| @types/geojson | 7946.0.16 | MIT | web | https://github.com/DefinitelyTyped/DefinitelyTyped |
-| @types/trusted-types | 2.0.7 | MIT | web | https://github.com/DefinitelyTyped/DefinitelyTyped |
-| @upsetjs/venn.js | 2.0.0 | MIT | web | https://github.com/upsetjs/venn.js |
+| @types/d3 | 7.4.3 | MIT | server, web | https://github.com/DefinitelyTyped/DefinitelyTyped |
+| @types/d3-array | 3.2.2 | MIT | server, web | https://github.com/DefinitelyTyped/DefinitelyTyped |
+| @types/d3-axis | 3.0.6 | MIT | server, web | https://github.com/DefinitelyTyped/DefinitelyTyped |
+| @types/d3-brush | 3.0.6 | MIT | server, web | https://github.com/DefinitelyTyped/DefinitelyTyped |
+| @types/d3-chord | 3.0.6 | MIT | server, web | https://github.com/DefinitelyTyped/DefinitelyTyped |
+| @types/d3-color | 3.1.3 | MIT | server, web | https://github.com/DefinitelyTyped/DefinitelyTyped |
+| @types/d3-contour | 3.0.6 | MIT | server, web | https://github.com/DefinitelyTyped/DefinitelyTyped |
+| @types/d3-delaunay | 6.0.4 | MIT | server, web | https://github.com/DefinitelyTyped/DefinitelyTyped |
+| @types/d3-dispatch | 3.0.7 | MIT | server, web | https://github.com/DefinitelyTyped/DefinitelyTyped |
+| @types/d3-drag | 3.0.7 | MIT | server, web | https://github.com/DefinitelyTyped/DefinitelyTyped |
+| @types/d3-dsv | 3.0.7 | MIT | server, web | https://github.com/DefinitelyTyped/DefinitelyTyped |
+| @types/d3-ease | 3.0.2 | MIT | server, web | https://github.com/DefinitelyTyped/DefinitelyTyped |
+| @types/d3-fetch | 3.0.7 | MIT | server, web | https://github.com/DefinitelyTyped/DefinitelyTyped |
+| @types/d3-force | 3.0.10 | MIT | server, web | https://github.com/DefinitelyTyped/DefinitelyTyped |
+| @types/d3-format | 3.0.4 | MIT | server, web | https://github.com/DefinitelyTyped/DefinitelyTyped |
+| @types/d3-geo | 3.1.1 | MIT | server, web | https://github.com/DefinitelyTyped/DefinitelyTyped |
+| @types/d3-hierarchy | 3.1.7 | MIT | server, web | https://github.com/DefinitelyTyped/DefinitelyTyped |
+| @types/d3-interpolate | 3.0.4 | MIT | server, web | https://github.com/DefinitelyTyped/DefinitelyTyped |
+| @types/d3-path | 3.1.1 | MIT | server, web | https://github.com/DefinitelyTyped/DefinitelyTyped |
+| @types/d3-polygon | 3.0.2 | MIT | server, web | https://github.com/DefinitelyTyped/DefinitelyTyped |
+| @types/d3-quadtree | 3.0.6 | MIT | server, web | https://github.com/DefinitelyTyped/DefinitelyTyped |
+| @types/d3-random | 3.0.4 | MIT | server, web | https://github.com/DefinitelyTyped/DefinitelyTyped |
+| @types/d3-scale | 4.0.9 | MIT | server, web | https://github.com/DefinitelyTyped/DefinitelyTyped |
+| @types/d3-scale-chromatic | 3.1.0 | MIT | server, web | https://github.com/DefinitelyTyped/DefinitelyTyped |
+| @types/d3-selection | 3.0.12 | MIT | server, web | https://github.com/DefinitelyTyped/DefinitelyTyped |
+| @types/d3-shape | 3.2.0 | MIT | server, web | https://github.com/DefinitelyTyped/DefinitelyTyped |
+| @types/d3-time | 3.0.4 | MIT | server, web | https://github.com/DefinitelyTyped/DefinitelyTyped |
+| @types/d3-time-format | 4.0.3 | MIT | server, web | https://github.com/DefinitelyTyped/DefinitelyTyped |
+| @types/d3-timer | 3.0.2 | MIT | server, web | https://github.com/DefinitelyTyped/DefinitelyTyped |
+| @types/d3-transition | 3.0.9 | MIT | server, web | https://github.com/DefinitelyTyped/DefinitelyTyped |
+| @types/d3-zoom | 3.0.9 | MIT | server, web | https://github.com/DefinitelyTyped/DefinitelyTyped |
+| @types/geojson | 7946.0.16 | MIT | server, web | https://github.com/DefinitelyTyped/DefinitelyTyped |
+| @types/trusted-types | 2.0.7 | MIT | server, web | https://github.com/DefinitelyTyped/DefinitelyTyped |
+| @upsetjs/venn.js | 2.0.0 | MIT | server, web | https://github.com/upsetjs/venn.js |
 | @xyflow/react | 12.12.0 | MIT | web | https://github.com/xyflow/xyflow |
 | @xyflow/system | 0.0.83 | MIT | web | https://github.com/xyflow/xyflow |
 | accepts | 2.0.0 | MIT | server | https://github.com/jshttp/accepts |
+| ajv | 8.20.0 | MIT | server | https://github.com/ajv-validator/ajv |
+| ajv-formats | 3.0.1 | MIT | server | https://github.com/ajv-validator/ajv-formats |
 | aria-hidden | 1.2.6 | MIT | web | https://github.com/theKashey/aria-hidden |
 | body-parser | 2.3.0 | MIT | server | https://github.com/expressjs/body-parser |
 | bytes | 3.1.2 | MIT | server | https://github.com/visionmedia/bytes.js |
 | call-bind-apply-helpers | 1.0.2 | MIT | server | https://github.com/ljharb/call-bind-apply-helpers |
 | call-bound | 1.0.4 | MIT | server | https://github.com/ljharb/call-bound |
-| chevrotain | 13.2.0 | Apache-2.0 | web | https://github.com/Chevrotain/chevrotain |
+| chevrotain | 13.2.0 | Apache-2.0 | server, web | https://github.com/Chevrotain/chevrotain |
 | class-variance-authority | 0.7.1 | Apache-2.0 | web | https://github.com/joe-bell/cva |
 | classcat | 5.0.5 | MIT | web | https://github.com/jorgebucaran/classcat |
 | clsx | 2.1.1 | MIT | web | https://github.com/lukeed/clsx |
 | cmdk | 1.1.1 | MIT | web | https://github.com/pacocoursey/cmdk |
-| commander | 7.2.0 | MIT | web | https://github.com/tj/commander.js |
-| commander | 8.3.0 | MIT | web | https://github.com/tj/commander.js |
+| commander | 7.2.0 | MIT | server, web | https://github.com/tj/commander.js |
+| commander | 8.3.0 | MIT | server, web | https://github.com/tj/commander.js |
 | content-disposition | 2.0.1 | MIT | server | https://github.com/jshttp/content-disposition |
+| content-type | 1.0.5 | MIT | server | https://github.com/jshttp/content-type |
 | content-type | 2.1.0 | MIT | server | https://github.com/jshttp/content-type |
 | cookie | 0.7.2 | MIT | server | https://github.com/jshttp/cookie |
 | cookie-signature | 1.2.2 | MIT | server | https://github.com/visionmedia/node-cookie-signature |
-| cose-base | 1.0.3 | MIT | web | https://github.com/iVis-at-Bilkent/cose-base |
-| cose-base | 2.2.0 | MIT | web | https://github.com/iVis-at-Bilkent/cose-base |
-| cytoscape | 3.34.3 | MIT | web | https://github.com/cytoscape/cytoscape.js |
-| cytoscape-cose-bilkent | 4.1.0 | MIT | web | https://github.com/cytoscape/cytoscape.js-cose-bilkent |
-| cytoscape-fcose | 2.2.0 | MIT | web | https://github.com/iVis-at-Bilkent/cytoscape.js-fcose |
-| d3 | 7.9.0 | ISC | web | https://github.com/d3/d3 |
-| d3-array | 2.12.1 | BSD-3-Clause | web | https://github.com/d3/d3-array |
-| d3-array | 3.2.4 | ISC | web | https://github.com/d3/d3-array |
-| d3-axis | 3.0.0 | ISC | web | https://github.com/d3/d3-axis |
-| d3-brush | 3.0.0 | ISC | web | https://github.com/d3/d3-brush |
-| d3-chord | 3.0.1 | ISC | web | https://github.com/d3/d3-chord |
-| d3-color | 3.1.0 | ISC | web | https://github.com/d3/d3-color |
-| d3-contour | 4.0.2 | ISC | web | https://github.com/d3/d3-contour |
-| d3-delaunay | 6.0.4 | ISC | web | https://github.com/d3/d3-delaunay |
-| d3-dispatch | 3.0.1 | ISC | web | https://github.com/d3/d3-dispatch |
-| d3-drag | 3.0.0 | ISC | web | https://github.com/d3/d3-drag |
-| d3-dsv | 3.0.1 | ISC | web | https://github.com/d3/d3-dsv |
-| d3-ease | 3.0.1 | BSD-3-Clause | web | https://github.com/d3/d3-ease |
-| d3-fetch | 3.0.1 | ISC | web | https://github.com/d3/d3-fetch |
-| d3-force | 3.0.0 | ISC | web | https://github.com/d3/d3-force |
-| d3-format | 3.1.2 | ISC | web | https://github.com/d3/d3-format |
-| d3-geo | 3.1.1 | ISC | web | https://github.com/d3/d3-geo |
-| d3-hierarchy | 3.1.2 | ISC | web | https://github.com/d3/d3-hierarchy |
-| d3-interpolate | 3.0.1 | ISC | web | https://github.com/d3/d3-interpolate |
-| d3-path | 1.0.9 | BSD-3-Clause | web | https://github.com/d3/d3-path |
-| d3-path | 3.1.0 | ISC | web | https://github.com/d3/d3-path |
-| d3-polygon | 3.0.1 | ISC | web | https://github.com/d3/d3-polygon |
-| d3-quadtree | 3.0.1 | ISC | web | https://github.com/d3/d3-quadtree |
-| d3-random | 3.0.1 | ISC | web | https://github.com/d3/d3-random |
-| d3-sankey | 0.12.3 | BSD-3-Clause | web | https://github.com/d3/d3-sankey |
-| d3-scale | 4.0.2 | ISC | web | https://github.com/d3/d3-scale |
-| d3-scale-chromatic | 3.1.0 | ISC | web | https://github.com/d3/d3-scale-chromatic |
-| d3-selection | 3.0.0 | ISC | web | https://github.com/d3/d3-selection |
-| d3-shape | 1.3.7 | BSD-3-Clause | web | https://github.com/d3/d3-shape |
-| d3-shape | 3.2.0 | ISC | web | https://github.com/d3/d3-shape |
-| d3-time | 3.1.0 | ISC | web | https://github.com/d3/d3-time |
-| d3-time-format | 4.1.0 | ISC | web | https://github.com/d3/d3-time-format |
-| d3-timer | 3.0.1 | ISC | web | https://github.com/d3/d3-timer |
-| d3-transition | 3.0.1 | ISC | web | https://github.com/d3/d3-transition |
-| d3-zoom | 3.0.0 | ISC | web | https://github.com/d3/d3-zoom |
-| dagre-d3-es | 7.0.14 | MIT | web | https://github.com/tbo47/dagre-es |
-| dayjs | 1.11.23 | MIT | web | https://github.com/iamkun/dayjs |
+| cors | 2.8.6 | MIT | server | https://github.com/expressjs/cors |
+| cose-base | 1.0.3 | MIT | server, web | https://github.com/iVis-at-Bilkent/cose-base |
+| cose-base | 2.2.0 | MIT | server, web | https://github.com/iVis-at-Bilkent/cose-base |
+| cross-spawn | 7.0.6 | MIT | server | https://github.com/moxystudio/node-cross-spawn |
+| cytoscape | 3.34.3 | MIT | server, web | https://github.com/cytoscape/cytoscape.js |
+| cytoscape-cose-bilkent | 4.1.0 | MIT | server, web | https://github.com/cytoscape/cytoscape.js-cose-bilkent |
+| cytoscape-fcose | 2.2.0 | MIT | server, web | https://github.com/iVis-at-Bilkent/cytoscape.js-fcose |
+| d3 | 7.9.0 | ISC | server, web | https://github.com/d3/d3 |
+| d3-array | 2.12.1 | BSD-3-Clause | server, web | https://github.com/d3/d3-array |
+| d3-array | 3.2.4 | ISC | server, web | https://github.com/d3/d3-array |
+| d3-axis | 3.0.0 | ISC | server, web | https://github.com/d3/d3-axis |
+| d3-brush | 3.0.0 | ISC | server, web | https://github.com/d3/d3-brush |
+| d3-chord | 3.0.1 | ISC | server, web | https://github.com/d3/d3-chord |
+| d3-color | 3.1.0 | ISC | server, web | https://github.com/d3/d3-color |
+| d3-contour | 4.0.2 | ISC | server, web | https://github.com/d3/d3-contour |
+| d3-delaunay | 6.0.4 | ISC | server, web | https://github.com/d3/d3-delaunay |
+| d3-dispatch | 3.0.1 | ISC | server, web | https://github.com/d3/d3-dispatch |
+| d3-drag | 3.0.0 | ISC | server, web | https://github.com/d3/d3-drag |
+| d3-dsv | 3.0.1 | ISC | server, web | https://github.com/d3/d3-dsv |
+| d3-ease | 3.0.1 | BSD-3-Clause | server, web | https://github.com/d3/d3-ease |
+| d3-fetch | 3.0.1 | ISC | server, web | https://github.com/d3/d3-fetch |
+| d3-force | 3.0.0 | ISC | server, web | https://github.com/d3/d3-force |
+| d3-format | 3.1.2 | ISC | server, web | https://github.com/d3/d3-format |
+| d3-geo | 3.1.1 | ISC | server, web | https://github.com/d3/d3-geo |
+| d3-hierarchy | 3.1.2 | ISC | server, web | https://github.com/d3/d3-hierarchy |
+| d3-interpolate | 3.0.1 | ISC | server, web | https://github.com/d3/d3-interpolate |
+| d3-path | 1.0.9 | BSD-3-Clause | server, web | https://github.com/d3/d3-path |
+| d3-path | 3.1.0 | ISC | server, web | https://github.com/d3/d3-path |
+| d3-polygon | 3.0.1 | ISC | server, web | https://github.com/d3/d3-polygon |
+| d3-quadtree | 3.0.1 | ISC | server, web | https://github.com/d3/d3-quadtree |
+| d3-random | 3.0.1 | ISC | server, web | https://github.com/d3/d3-random |
+| d3-sankey | 0.12.3 | BSD-3-Clause | server, web | https://github.com/d3/d3-sankey |
+| d3-scale | 4.0.2 | ISC | server, web | https://github.com/d3/d3-scale |
+| d3-scale-chromatic | 3.1.0 | ISC | server, web | https://github.com/d3/d3-scale-chromatic |
+| d3-selection | 3.0.0 | ISC | server, web | https://github.com/d3/d3-selection |
+| d3-shape | 1.3.7 | BSD-3-Clause | server, web | https://github.com/d3/d3-shape |
+| d3-shape | 3.2.0 | ISC | server, web | https://github.com/d3/d3-shape |
+| d3-time | 3.1.0 | ISC | server, web | https://github.com/d3/d3-time |
+| d3-time-format | 4.1.0 | ISC | server, web | https://github.com/d3/d3-time-format |
+| d3-timer | 3.0.1 | ISC | server, web | https://github.com/d3/d3-timer |
+| d3-transition | 3.0.1 | ISC | server, web | https://github.com/d3/d3-transition |
+| d3-zoom | 3.0.0 | ISC | server, web | https://github.com/d3/d3-zoom |
+| dagre-d3-es | 7.0.14 | MIT | server, web | https://github.com/tbo47/dagre-es |
+| dayjs | 1.11.23 | MIT | server, web | https://github.com/iamkun/dayjs |
 | debug | 4.4.3 | MIT | server | https://github.com/debug-js/debug |
-| delaunator | 5.1.0 | ISC | web | https://github.com/mapbox/delaunator |
+| delaunator | 5.1.0 | ISC | server, web | https://github.com/mapbox/delaunator |
 | depd | 2.0.0 | MIT | server | https://github.com/dougwilson/nodejs-depd |
 | detect-node-es | 1.1.0 | MIT | web | https://github.com/thekashey/detect-node |
 | dompurify | 3.4.15 | (MPL-2.0 OR Apache-2.0) | web | https://github.com/cure53/DOMPurify |
-| dompurify | 3.4.16 | (MPL-2.0 OR Apache-2.0) | web | https://github.com/cure53/DOMPurify |
+| dompurify | 3.4.16 | (MPL-2.0 OR Apache-2.0) | server, web | https://github.com/cure53/DOMPurify |
 | dunder-proto | 1.0.1 | MIT | server | https://github.com/es-shims/dunder-proto |
 | ee-first | 1.1.1 | MIT | server | https://github.com/jonathanong/ee-first |
-| elkjs | 0.9.3 | EPL-2.0 | web | https://github.com/kieler/elkjs |
+| elkjs | 0.9.3 | EPL-2.0 | server, web | https://github.com/kieler/elkjs |
 | encodeurl | 2.0.0 | MIT | server | https://github.com/pillarjs/encodeurl |
 | es-define-property | 1.0.1 | MIT | server | https://github.com/ljharb/es-define-property |
 | es-errors | 1.3.0 | MIT | server | https://github.com/ljharb/es-errors |
 | es-object-atoms | 1.1.2 | MIT | server | https://github.com/ljharb/es-object-atoms |
-| es-toolkit | 1.52.0 | MIT | web | https://github.com/toss/es-toolkit |
+| es-toolkit | 1.52.0 | MIT | server, web | https://github.com/toss/es-toolkit |
 | escape-html | 1.0.3 | MIT | server | https://github.com/component/escape-html |
 | etag | 1.8.1 | MIT | server | https://github.com/jshttp/etag |
+| eventsource | 3.0.7 | MIT | server | https://git@github.com/EventSource/eventsource |
+| eventsource-parser | 3.1.1 | MIT | server | https://github.com/rexxars/eventsource-parser |
 | express | 5.3.0 | MIT | server | https://github.com/expressjs/express |
+| express-rate-limit | 8.7.5 | MIT | server | https://github.com/express-rate-limit/express-rate-limit |
+| fast-deep-equal | 3.1.3 | MIT | server | https://github.com/epoberezkin/fast-deep-equal |
+| fast-uri | 3.1.9 | BSD-3-Clause | server | https://github.com/fastify/fast-uri |
 | finalhandler | 2.1.1 | MIT | server | https://github.com/pillarjs/finalhandler |
 | forwarded | 0.2.0 | MIT | server | https://github.com/jshttp/forwarded |
 | framer-motion | 14.1.0 | MIT | web | https://github.com/motiondivision/motion/ |
@@ -269,31 +282,37 @@ is reviewed:
 | get-nonce | 1.0.1 | MIT | web | https://github.com/theKashey/get-nonce |
 | get-proto | 1.0.1 | MIT | server | https://github.com/ljharb/get-proto |
 | gopd | 1.2.0 | MIT | server | https://github.com/ljharb/gopd |
-| hachure-fill | 0.5.2 | MIT | web | https://github.com/pshihn/hachure-fill |
+| hachure-fill | 0.5.2 | MIT | server, web | https://github.com/pshihn/hachure-fill |
 | has-symbols | 1.1.0 | MIT | server | https://github.com/inspect-js/has-symbols |
 | hasown | 2.0.4 | MIT | server | https://github.com/inspect-js/hasOwn |
+| hono | 4.13.23 | MIT | server | https://github.com/honojs/hono |
 | http-errors | 2.0.1 | MIT | server | https://github.com/jshttp/http-errors |
-| iconv-lite | 0.6.3 | MIT | web | https://github.com/ashtuchkin/iconv-lite |
+| iconv-lite | 0.6.3 | MIT | server, web | https://github.com/ashtuchkin/iconv-lite |
 | iconv-lite | 0.7.3 | MIT | server | https://github.com/pillarjs/iconv-lite |
 | idb | 8.0.4 | ISC | web | https://github.com/jakearchibald/idb |
-| import-meta-resolve | 4.2.0 | MIT | web | https://github.com/wooorm/import-meta-resolve |
+| import-meta-resolve | 4.2.0 | MIT | server, web | https://github.com/wooorm/import-meta-resolve |
 | inherits | 2.0.4 | ISC | server | https://github.com/isaacs/inherits |
-| internmap | 1.0.1 | ISC | web | https://github.com/mbostock/internmap |
-| internmap | 2.0.3 | ISC | web | https://github.com/mbostock/internmap |
+| internmap | 1.0.1 | ISC | server, web | https://github.com/mbostock/internmap |
+| internmap | 2.0.3 | ISC | server, web | https://github.com/mbostock/internmap |
+| ip-address | 10.7.7 | MIT | server | https://github.com/beaugunderson/ip-address |
 | ipaddr.js | 1.9.1 | MIT | server | https://github.com/whitequark/ipaddr.js |
 | is-promise | 4.0.0 | MIT | server | https://github.com/then/is-promise |
-| katex | 0.16.47 | MIT | web | https://github.com/KaTeX/KaTeX |
-| khroma | 2.1.0 | MIT | web | https://github.com/fabiospampinato/khroma |
-| layout-base | 1.0.2 | MIT | web | https://github.com/iVis-at-Bilkent/layout-base |
-| layout-base | 2.0.1 | MIT | web | https://github.com/iVis-at-Bilkent/layout-base |
-| lodash-es | 4.18.1 | MIT | web | https://github.com/lodash/lodash |
+| isexe | 2.0.0 | ISC | server | https://github.com/isaacs/isexe |
+| jose | 6.3.0 | MIT | server | https://github.com/panva/jose |
+| json-schema-traverse | 1.0.0 | MIT | server | https://github.com/epoberezkin/json-schema-traverse |
+| json-schema-typed | 8.0.2 | BSD-2-Clause | server | https://github.com/RemyRylan/json-schema-typed |
+| katex | 0.16.47 | MIT | server, web | https://github.com/KaTeX/KaTeX |
+| khroma | 2.1.0 | MIT | server, web | https://github.com/fabiospampinato/khroma |
+| layout-base | 1.0.2 | MIT | server, web | https://github.com/iVis-at-Bilkent/layout-base |
+| layout-base | 2.0.1 | MIT | server, web | https://github.com/iVis-at-Bilkent/layout-base |
+| lodash-es | 4.18.1 | MIT | server, web | https://github.com/lodash/lodash |
 | lucide-react | 1.54.0 | ISC | web | https://github.com/lucide-icons/lucide |
 | marked | 14.0.0 | MIT | web | https://github.com/markedjs/marked |
-| marked | 16.4.2 | MIT | web | https://github.com/markedjs/marked |
+| marked | 16.4.2 | MIT | server, web | https://github.com/markedjs/marked |
 | math-intrinsics | 1.1.0 | MIT | server | https://github.com/es-shims/math-intrinsics |
 | media-typer | 1.1.1 | MIT | server | https://github.com/jshttp/media-typer |
 | merge-descriptors | 2.0.0 | MIT | server | https://github.com/sindresorhus/merge-descriptors |
-| mermaid | 12.1.0 | MIT | web | https://github.com/mermaid-js/mermaid |
+| mermaid | 12.1.0 | MIT | server, web | https://github.com/mermaid-js/mermaid |
 | mime-db | 1.54.0 | MIT | server | https://github.com/jshttp/mime-db |
 | mime-types | 3.0.2 | MIT | server | https://github.com/jshttp/mime-types |
 | monaco-editor | 0.57.0 | MIT | web | https://github.com/microsoft/monaco-editor |
@@ -302,15 +321,18 @@ is reviewed:
 | motion-utils | 14.1.0 | MIT | web | https://github.com/motiondivision/motion |
 | ms | 2.1.3 | MIT | server | https://github.com/vercel/ms |
 | negotiator | 1.1.0 | MIT | server | https://github.com/jshttp/negotiator |
+| object-assign | 4.1.1 | MIT | server | https://github.com/sindresorhus/object-assign |
 | object-inspect | 1.13.4 | MIT | server | https://github.com/inspect-js/object-inspect |
 | on-finished | 2.4.1 | MIT | server | https://github.com/jshttp/on-finished |
 | once | 1.4.0 | ISC | server | https://github.com/isaacs/once |
-| package-manager-detector | 1.9.0 | MIT | web | https://github.com/antfu-collective/package-manager-detector |
+| package-manager-detector | 1.9.0 | MIT | server, web | https://github.com/antfu-collective/package-manager-detector |
 | parseurl | 1.3.3 | MIT | server | https://github.com/pillarjs/parseurl |
-| path-data-parser | 0.1.0 | MIT | web | https://github.com/pshihn/path-data-parser |
+| path-data-parser | 0.1.0 | MIT | server, web | https://github.com/pshihn/path-data-parser |
+| path-key | 3.1.1 | MIT | server | https://github.com/sindresorhus/path-key |
 | path-to-regexp | 8.4.2 | MIT | server | https://github.com/pillarjs/path-to-regexp |
-| points-on-curve | 0.2.0 | MIT | web | https://github.com/pshihn/bezier-points |
-| points-on-path | 0.2.1 | MIT | web | https://github.com/pshihn/points-on-path |
+| pkce-challenge | 5.0.2 | MIT | server | https://github.com/crouchcd/pkce-challenge |
+| points-on-curve | 0.2.0 | MIT | server, web | https://github.com/pshihn/bezier-points |
+| points-on-path | 0.2.1 | MIT | server, web | https://github.com/pshihn/points-on-path |
 | proxy-addr | 2.0.8 | MIT | server | https://github.com/jshttp/proxy-addr |
 | qs | 6.16.0 | BSD-3-Clause | server | https://github.com/ljharb/qs |
 | radix-ui | 1.7.0 | MIT | web | https://github.com/radix-ui/primitives |
@@ -322,26 +344,29 @@ is reviewed:
 | react-remove-scroll-bar | 2.3.8 | MIT | web | https://github.com/theKashey/react-remove-scroll-bar |
 | react-resizable-panels | 4.14.3 | MIT | web | https://github.com/bvaughn/react-resizable-panels |
 | react-style-singleton | 2.2.3 | MIT | web | https://github.com/theKashey/react-style-singleton |
-| robust-predicates | 3.0.3 | Unlicense | web | https://github.com/mourner/robust-predicates |
-| roughjs | 4.6.6 | MIT | web | https://github.com/pshihn/rough |
+| require-from-string | 2.0.2 | MIT | server | https://github.com/floatdrop/require-from-string |
+| robust-predicates | 3.0.3 | Unlicense | server, web | https://github.com/mourner/robust-predicates |
+| roughjs | 4.6.6 | MIT | server, web | https://github.com/pshihn/rough |
 | router | 2.2.0 | MIT | server | https://github.com/pillarjs/router |
-| rw | 1.3.3 | BSD-3-Clause | web | http://github.com/mbostock/rw |
+| rw | 1.3.3 | BSD-3-Clause | server, web | http://github.com/mbostock/rw |
 | safer-buffer | 2.1.2 | MIT | server, web | https://github.com/ChALkeR/safer-buffer |
 | scheduler | 0.28.0 | MIT | web | https://github.com/react/react |
 | send | 1.2.1 | MIT | server | https://github.com/pillarjs/send |
 | serve-static | 2.2.1 | MIT | server | https://github.com/expressjs/serve-static |
 | setprototypeof | 1.2.0 | ISC | server | https://github.com/wesleytodd/setprototypeof |
+| shebang-command | 2.0.0 | MIT | server | https://github.com/kevva/shebang-command |
+| shebang-regex | 3.0.0 | MIT | server | https://github.com/sindresorhus/shebang-regex |
 | side-channel | 1.1.1 | MIT | server | https://github.com/ljharb/side-channel |
 | side-channel-list | 1.0.1 | MIT | server | https://github.com/ljharb/side-channel-list |
 | side-channel-map | 1.0.1 | MIT | server | https://github.com/ljharb/side-channel-map |
 | side-channel-weakmap | 1.0.2 | MIT | server | https://github.com/ljharb/side-channel-weakmap |
 | sonner | 2.0.8 | MIT | web | https://github.com/emilkowalski/sonner |
 | statuses | 2.0.2 | MIT | server | https://github.com/jshttp/statuses |
-| stylis | 4.4.0 | MIT | web | https://github.com/thysultan/stylis.js |
+| stylis | 4.4.0 | MIT | server, web | https://github.com/thysultan/stylis.js |
 | tailwind-merge | 3.7.0 | MIT | web | https://github.com/dcastil/tailwind-merge |
-| tinyexec | 1.3.1 | MIT | web | https://github.com/tinylibs/tinyexec |
+| tinyexec | 1.3.1 | MIT | server, web | https://github.com/tinylibs/tinyexec |
 | toidentifier | 1.0.1 | MIT | server | https://github.com/component/toidentifier |
-| ts-dedent | 2.3.0 | MIT | web | https://github.com/tamino-martinius/node-ts-dedent |
+| ts-dedent | 2.3.0 | MIT | server, web | https://github.com/tamino-martinius/node-ts-dedent |
 | tslib | 2.8.1 | 0BSD | web | https://github.com/Microsoft/tslib |
 | tw-animate-css | 1.4.0 | MIT | web | https://github.com/Wombosvideo/tw-animate-css |
 | type-is | 2.1.0 | MIT | server | https://github.com/jshttp/type-is |
@@ -349,9 +374,11 @@ is reviewed:
 | use-callback-ref | 1.3.3 | MIT | web | https://github.com/theKashey/use-callback-ref/ |
 | use-sidecar | 1.1.3 | MIT | web | https://github.com/theKashey/use-sidecar |
 | use-sync-external-store | 1.7.0 | MIT | web | https://github.com/react/react |
-| uuid | 14.0.2 | MIT | web | https://github.com/uuidjs/uuid |
+| uuid | 14.0.2 | MIT | server, web | https://github.com/uuidjs/uuid |
 | vary | 1.1.2 | MIT | server | https://github.com/jshttp/vary |
+| which | 2.0.2 | ISC | server | https://github.com/isaacs/node-which |
 | wrappy | 1.0.2 | ISC | server | https://github.com/npm/wrappy |
 | zod | 4.6.5 | MIT | server, web | https://github.com/colinhacks/zod |
+| zod-to-json-schema | 3.25.2 | ISC | server | https://github.com/StefanTerdell/zod-to-json-schema |
 | zustand | 4.5.7 | MIT | web | https://github.com/pmndrs/zustand |
 | zustand | 5.0.15 | MIT | web | https://github.com/pmndrs/zustand |

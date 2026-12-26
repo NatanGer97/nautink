@@ -16,6 +16,7 @@ import { ConnectionRow } from './connection-row.tsx';
 import { DEFAULT_MODEL_VALUE, toModel, useModelOptions } from './models.ts';
 import { useAgentName } from '../chat/agent-name.ts';
 import { backUpAll, pickAndRestoreBackup } from '../import/import-files.ts';
+import { ProjectFolderField } from '../project/project-lazy.tsx';
 import { OUTLINE_BUTTON_CLASS } from '../shell/button-styles.ts';
 import { useUiStore } from '../state/ui-store.ts';
 import { useWorkspaceStore } from '../workspace/use-workspace.ts';
@@ -224,6 +225,7 @@ export function SettingsFields({ connection }: { connection: ConnectionCheck }):
         onRecheck={connection.recheck}
       />
       <CodebaseField />
+      <ProjectFolderField />
       <BackupField />
       <LicensesField />
     </>

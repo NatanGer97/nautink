@@ -105,14 +105,14 @@ still fire.
 
 | Budget | Gzip | Measured when set |
 |---|---|---|
-| Entry script (`index-*.js`) | 168 kB | 160.2 kB |
-| Initial JavaScript (entry + the chunks `index.html` preloads) | 249 kB | 236.7 kB |
+| Entry script (`index-*.js`) | 183 kB | 174.3 kB (raised when the plan agent host moved the workspace store from a preloaded chunk into the entry; the initial JavaScript did not grow) |
+| Initial JavaScript (entry + the chunks `index.html` preloads) | 262 kB | 249.7 kB (raised when the lazy New plan dialog made the bundler split Radix's focus scope and the Zod schemas out of the entry into preloaded chunks; the entry shrank, the split costs about 1.2 kB of gzip) |
 | `monaco-setup` (the code drawer) | 1045 kB | 994.7 kB |
 | `editor.worker` (Monaco's worker) | 97 kB | 92.4 kB |
 | `elk-*` (Mermaid's ELK layout) | 472 kB | 449.0 kB |
 | `editor-canvas` (React Flow and the shared canvas) | 61 kB | 57.9 kB |
 | `flow-editor` / `class-editor` / `er-editor` / `state-editor` / `sequence-editor` | 16 / 20 / 13.7 / 18.5 / 26 kB | 15.2 / 19.1 / 13.0 / 17.5 / 24.4 kB |
-| `compute-review` / `settings-fields` / `mini` (Motion, the live fade) | 3.3 / 4 / 3.4 kB | 3.1 / 3.8 / 3.2 kB |
+| `compute-review` / `settings-fields` / `mini` (Motion, the live fade) | 3.3 / 4.2 / 3.4 kB | 3.1 / 4.0 / 3.2 kB |
 | Any other lazy chunk (Mermaid's diagram types, KaTeX, Cytoscape, …) | 150 kB | largest 136.3 kB |
 
 Each budget sits about 5% above its size when set. When the check fails, first make the new code

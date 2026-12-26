@@ -6,6 +6,9 @@ import path from 'node:path';
 import { createApp } from './app.ts';
 import { loadConfig } from './config.ts';
 import { HEALTH_TIMEOUT_MS } from './health.ts';
+import { PlanHub } from './plan-hub.ts';
+import { ProjectFolder } from './project-folder.ts';
+import { removeServerFile, writeServerFile } from './server-file.ts';
 import { findWebDist } from './web-app.ts';
 
 import type { ServerConfig } from './config.ts';
@@ -75,7 +78,16 @@ function resolveWebDist(config: ServerConfig, webDistDir: string | undefined): s
   return webDistDir;
 }
 
-function createAppFromConfig(config: ServerConfig, options: StartOptions): Express {
+interface ServerParts {
+  projectFolder: ProjectFolder;
+  planHub: PlanHub;
+}
+
+function createAppFromConfig(
+  config: ServerConfig,
+  options: StartOptions,
+  parts: ServerParts,
+): Express {
   return createApp({
     claudeBin: config.claudeBin,
     codexBin: config.codexBin,
@@ -85,14 +97,24 @@ function createAppFromConfig(config: ServerConfig, options: StartOptions): Expre
     workDir: prepareNeutralWorkDir(),
     webDistDir: resolveWebDist(config, options.webDistDir),
     healthTimeoutMs: HEALTH_TIMEOUT_MS,
+    ...parts,
   });
 }
 
 /** Reads the config from the environment and starts the server. Throws on invalid config or a taken port. */
 export async function startServer(options: StartOptions): Promise<Server> {
   const config: ServerConfig = loadConfig(options.env, options.homeDir);
-  const server: Server = await listen(createAppFromConfig(config, options), config.port);
+  const parts: ServerParts = {
+    projectFolder: new ProjectFolder(),
+    planHub: new PlanHub(options.homeDir),
+  };
+  const server: Server = await listen(createAppFromConfig(config, options, parts), config.port);
   const { port } = server.address() as AddressInfo;
+  writeServerFile(options.homeDir, { pid: process.pid, port, token: parts.planHub.token });
+  server.on('close', () => {
+    parts.projectFolder.close();
+    removeServerFile(options.homeDir, process.pid);
+  });
   options.logger.info(`Nautink server on http://${HOST}:${String(port)}`);
   if (config.repoDir !== null) {
     options.logger.info(`Repo-aware mode: ${config.repoDir}`);

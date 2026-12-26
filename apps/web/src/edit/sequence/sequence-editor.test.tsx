@@ -9,12 +9,13 @@ import {
   within,
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { SequenceEditor } from './sequence-editor.tsx';
 import { DARK_CODE_SVG_FILL } from '../canvas/code-colors.ts';
 import { agentEditingText } from '../read-only-reason.ts';
 import { requestSelection, useCanvasSelectionStore } from '../selection/canvas-selection.ts';
+import { loadMermaidDiagram } from '../sync/mermaid-loader.ts';
 import { SYNTAX_ERROR_REASON } from '../use-editor-core.ts';
 
 import type { VisualEditorProps } from '../editor-props.ts';
@@ -106,8 +107,16 @@ function rowWith(text: string): Element {
   return found;
 }
 
+/** Loading Mermaid and its sequence parser once can take many seconds on a busy CI runner. */
+const WARM_UP_TIMEOUT_MS: number = 60_000;
+
 describe('SequenceEditor', () => {
-  it('draws every participant kind, row kind and block, with an inspector for each', async () => {
+  // The first test to parse would pay for that load inside its own 15 s budget; pay it here instead.
+  beforeAll(async () => {
+    await loadMermaidDiagram(CODE);
+  }, WARM_UP_TIMEOUT_MS);
+
+  it('draws every participant kind and row kind, with an inspector for each', async () => {
     const { onChange } = renderEditor({ code: RICH });
     const user = userEvent.setup();
     expect(await screen.findByTestId('sequence-participant-Y')).toBeTruthy();
@@ -123,6 +132,11 @@ describe('SequenceEditor', () => {
     expect(within(inspector()).getByRole('heading', { name: 'Activate' })).toBeTruthy();
     clickRow(rowWith('autonumber off'));
     expect(within(inspector()).getByRole('heading', { name: 'Autonumber' })).toBeTruthy();
+  });
+
+  it('draws blocks and boxes with an inspector for each, and selects several rows', async () => {
+    renderEditor({ code: RICH });
+    await screen.findByTestId('sequence-participant-Y');
     clickRow(rowWith('alt'));
     expect(within(inspector()).getByRole('heading', { name: 'Block' })).toBeTruthy();
     expect(within(inspector()).getByLabelText('else 1')).toBeTruthy();

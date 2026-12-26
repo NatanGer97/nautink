@@ -36,6 +36,12 @@ describe('record schemas', () => {
     expect(diagramSchema.parse(diagram)).toEqual(diagram);
   });
 
+  it('accepts a diagram linked to a project file, and refuses a bad link', () => {
+    const file = { path: 'docs/a.md', block: 0, hash: 'h', code: 'flowchart TD' };
+    expect(diagramSchema.parse({ ...diagram, file })).toEqual({ ...diagram, file });
+    expect(() => diagramSchema.parse({ ...diagram, file: { ...file, block: -1 } })).toThrow();
+  });
+
   it('rejects an unknown view and an unknown chat role', () => {
     expect(() => diagramSchema.parse({ ...diagram, view: 'code' })).toThrow();
     expect(() => chatMessageSchema.parse({ role: 'system', text: '' })).toThrow();

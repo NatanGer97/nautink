@@ -26,11 +26,30 @@ function makeDeps(overrides: Partial<RunDeps> = {}): RunDeps & { lines: string[]
     },
     startServer: vi.fn(async () => Promise.resolve(server as unknown as Server)),
     openBrowser: vi.fn(async () => Promise.resolve(null)),
+    runMcp: vi.fn(async () => Promise.resolve()),
     ...overrides,
   };
 }
 
 describe('run', () => {
+  it('serves the MCP tools for nautink mcp, and reports a bad setting', async () => {
+    const deps = makeDeps();
+    await expect(run(['mcp'], deps)).resolves.toBe(0);
+    expect(deps.runMcp).toHaveBeenCalledOnce();
+    expect(deps.startServer).not.toHaveBeenCalled();
+    const failing = makeDeps({ runMcp: vi.fn(async () => Promise.reject(new Error('bad wait'))) });
+    await expect(run(['mcp'], failing)).resolves.toBe(1);
+    expect(failing.lines).toEqual(['error: bad wait']);
+  });
+
+  it('prints the /plan skill for nautink skill', async () => {
+    const deps = makeDeps();
+    await expect(run(['skill'], deps)).resolves.toBe(0);
+    expect(deps.lines[0]).toMatch(/^info: ---\nname: plan\n/);
+    expect(deps.lines[0]).toContain('Never edit the plan');
+    expect(deps.startServer).not.toHaveBeenCalled();
+  });
+
   it('starts the server with the shipped web app, prints the URL and opens it', async () => {
     const deps = makeDeps();
     await expect(run([], deps)).resolves.toBe(0);

@@ -50,6 +50,10 @@ const GATED: GatedPackage[] = [
     name: 'packages/editors',
     root: path.join(import.meta.dirname, '..', 'packages', 'editors'),
   },
+  {
+    name: 'packages/plan-core',
+    root: path.join(import.meta.dirname, '..', 'packages', 'plan-core'),
+  },
 ];
 
 // A noisy suite overruns `spawnSync`'s 1 MB default and would truncate away the very line this

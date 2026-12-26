@@ -16,7 +16,12 @@ export interface BuildOptions {
 const PACKAGE_DIR: string = path.join(import.meta.dirname, '..');
 
 /** The npm packages the bundle imports at runtime; each must be in this package's `dependencies`. */
-export const RUNTIME_DEPENDENCIES: readonly string[] = ['express', 'zod'];
+export const RUNTIME_DEPENDENCIES: readonly string[] = [
+  '@modelcontextprotocol/sdk',
+  'express',
+  'mermaid',
+  'zod',
+];
 
 export async function buildCli(options: BuildOptions): Promise<void> {
   if (!existsSync(path.join(options.webDistDir, 'index.html'))) {

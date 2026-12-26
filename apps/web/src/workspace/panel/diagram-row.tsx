@@ -1,5 +1,5 @@
 import { typeName } from '@nautink/storage/diagram-type';
-import { Pin } from 'lucide-react';
+import { FileText, Pin } from 'lucide-react';
 
 import { DiagramRowMenu } from './diagram-row-menu.tsx';
 import { MatchSnippet } from './match-snippet.tsx';
@@ -36,6 +36,7 @@ function rowLabel(hit: SearchHit, now: number): string {
     displayTitle(diagram.title),
     typeName(diagram.code),
     relativeTime(diagram.updatedAt, now),
+    ...(diagram.file === undefined ? [] : [`in ${diagram.file.path}`]),
   ];
   return [...parts, ...(diagram.pinned ? ['pinned'] : [])].join(', ');
 }
@@ -81,6 +82,12 @@ export function DiagramRow(props: DiagramRowProps): ReactElement {
             {typeName(diagram.code)}
           </span>
           {relativeTime(diagram.updatedAt, now)}
+          {diagram.file === undefined ? null : (
+            <span title={diagram.file.path} className="flex min-w-0 items-center gap-0.5">
+              <FileText aria-hidden="true" className="size-3 shrink-0" />
+              <span className="truncate font-mono">{diagram.file.path}</span>
+            </span>
+          )}
         </span>
         {hit.matchedIn === 'content' ? <MatchSnippet match={hit.match} /> : null}
       </span>
