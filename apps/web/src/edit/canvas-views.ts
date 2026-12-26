@@ -9,7 +9,7 @@ import type { DiagramView } from '@nautink/storage/records';
 export const CANVAS_VIEWS: readonly DiagramView[] = ['preview', 'edit', 'split'];
 
 export const CANVAS_VIEW_LABELS: Readonly<Record<DiagramView, string>> = {
-  preview: 'Preview',
+  preview: 'View',
   edit: 'Edit',
   split: 'Split',
 };

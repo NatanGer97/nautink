@@ -194,12 +194,11 @@ async function tabThrough(page: Page): Promise<FocusStop[]> {
 
 /** The workspace's main controls by the start of their name; the keyboard must reach each (PRD §9). */
 const MAIN_CONTROLS: readonly string[] = [
-  'Preview',
+  'View',
   'Code',
   'Undo',
   'Redo',
-  // The shortcut follows: "Search or run… Ctrl+K".
-  'Search or run…',
+  'Search or run a command',
   'Export',
   'New',
   'Collapse sidebar',
@@ -253,7 +252,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
         expect(missed, `Tab stops: ${names.join(' | ')}`).toEqual([]);
         expect(stops.filter((stop) => !stop.isRingShown)).toEqual([]);
         // The view switch is one tab stop; the arrows move inside it (roving focus).
-        await page.getByRole('radio', { name: 'Preview', exact: true }).focus();
+        await page.getByRole('radio', { name: 'View', exact: true }).focus();
         await page.keyboard.press('ArrowRight');
         await expect(page.getByRole('radio', { name: 'Edit', exact: true })).toBeFocused();
         await page.keyboard.press('ArrowRight');

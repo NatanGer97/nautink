@@ -20,12 +20,13 @@ export function switchView(getState: GetWorkspace, view: DiagramView): void {
   state.setView(diagram.id, view);
 }
 
-/** "Switch to preview", "Switch to edit", "Switch to split" in ⌘K. */
+/** "Switch to view", "Switch to edit", "Switch to split" in ⌘K. */
 export function buildViewCommands(getState: GetWorkspace, canEdit: boolean): AppCommand[] {
   return CANVAS_VIEWS.map((view) => ({
     id: `canvas.${view}`,
     group: 'View',
     title: `Switch to ${CANVAS_VIEW_LABELS[view].toLowerCase()}`,
+    keywords: view === 'preview' ? ['preview'] : [],
     isDisabled: view !== 'preview' && !canEdit,
     run: (): void => {
       switchView(getState, view);

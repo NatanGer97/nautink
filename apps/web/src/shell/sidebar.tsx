@@ -4,10 +4,12 @@ import { IconButton } from '@nautink/ui/icon-button';
 import { Layers, PanelLeftClose, PanelLeftOpen, SlidersHorizontal } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 
+import { AppName } from './app-name.tsx';
 import { focusOverlayContainer } from './focus-overlay.ts';
 import { NewMenu } from './new-menu.tsx';
 import { SidebarDiagrams } from './sidebar-diagrams.tsx';
 import { NARROW_QUERY, useMediaQuery } from '../lib/use-media-query.ts';
+import { RepoBadge } from '../settings/repo-badge.tsx';
 import { SettingsPopover } from '../settings/settings-popover.tsx';
 import { useUiStore } from '../state/ui-store.ts';
 
@@ -41,16 +43,20 @@ function SettingsButton({ isCompact }: { isCompact: boolean }): ReactElement {
   );
 }
 
-/** New, the diagram list and Settings, each with its label. */
+/** The app name, New, the diagram list, the codebase and Settings, each with its label. */
 function SidebarSections({ toggle }: { toggle: ReactElement }): ReactElement {
   return (
     <>
-      <div className="flex shrink-0 items-center gap-1 p-2.5 pb-1">
-        <NewMenu isCompact={false} />
+      <div className="flex shrink-0 items-center gap-1 pr-2 pl-4">
+        <AppName isCompact={false} />
         {toggle}
+      </div>
+      <div className="flex shrink-0 px-2.5 pb-1">
+        <NewMenu isCompact={false} />
       </div>
       <SidebarDiagrams />
       <div className="shrink-0 border-t border-border-subtle p-2">
+        <RepoBadge isCompact={false} />
         <SettingsButton isCompact={false} />
       </div>
     </>
@@ -72,8 +78,9 @@ function CollapsedSidebar({
   return (
     <nav
       aria-label="Main"
-      className="flex w-[52px] shrink-0 flex-col items-center gap-1 border-r bg-panel py-2.5"
+      className="flex w-[52px] shrink-0 flex-col items-center gap-1 border-r bg-panel pb-2.5"
     >
+      <AppName isCompact />
       <IconButton
         ref={toggleRef}
         label="Expand sidebar"
@@ -84,6 +91,7 @@ function CollapsedSidebar({
       <NewMenu isCompact />
       <IconButton label="Diagrams" icon={<Layers />} tooltipSide="right" onClick={onExpand} />
       <div className="flex-1" />
+      <RepoBadge isCompact />
       {hasSettings ? <SettingsButton isCompact /> : null}
     </nav>
   );
@@ -173,7 +181,7 @@ function NarrowSidebar(): ReactElement {
   );
 }
 
-/** The left sidebar: New, the diagram list and Settings. */
+/** The left sidebar: the app name, New, the diagram list, the codebase and Settings. */
 export function Sidebar(): ReactElement {
   const isNarrow: boolean = useMediaQuery(NARROW_QUERY);
   return isNarrow ? <NarrowSidebar /> : <WideSidebar />;

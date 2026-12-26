@@ -153,7 +153,7 @@ async function splitScene(page: Page): Promise<void> {
 
 /** Scene 4: Claude's change waiting for review on the canvas. */
 async function reviewScene(page: Page): Promise<void> {
-  await switchView(page, 'Preview');
+  await switchView(page, 'View');
   await setReviewChanges(page, true);
   await openChat(page);
   await send(page, 'Retry a failed payment up to three times');

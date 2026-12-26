@@ -92,7 +92,7 @@ describe('canvas views for a flowchart', () => {
     expect(screen.getByRole('region', { name: 'Visual editor' })).toBeTruthy();
     expect(screen.getByRole('region', { name: 'Mermaid render' })).toBeTruthy();
     expect(await screen.findByTestId('flow-node-B', {}, { timeout: 5000 })).toBeTruthy();
-    await user.click(screen.getByRole('radio', { name: 'Preview' }));
+    await user.click(screen.getByRole('radio', { name: 'View' }));
     expect(viewOf(id)).toBe('preview');
   });
 

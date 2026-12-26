@@ -99,8 +99,8 @@ export async function replaceCodeInEditor(page: Page, code: string): Promise<voi
   await page.keyboard.insertText(code);
 }
 
-/** Switches the open diagram to Preview, Edit or Split with the top bar's segmented control. */
-export async function switchView(page: Page, view: 'Preview' | 'Edit' | 'Split'): Promise<void> {
+/** Switches the open diagram to View, Edit or Split with the top bar's segmented control. */
+export async function switchView(page: Page, view: 'View' | 'Edit' | 'Split'): Promise<void> {
   await page.getByRole('radio', { name: view, exact: true }).click();
   await expect(page.getByRole('radio', { name: view, exact: true })).toHaveAttribute(
     'aria-checked',

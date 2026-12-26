@@ -47,7 +47,7 @@ function ViewItem({ view, reason }: ViewItemProps): ReactElement {
   );
 }
 
-/** Preview, Edit and Split for the open diagram (its saved `view`); M7 disables Edit and Split for code-only types. */
+/** View, Edit and Split for the open diagram (its saved `view`); M7 disables Edit and Split for code-only types. */
 export function CanvasModeToggle(): ReactElement {
   const diagram: Diagram | undefined = useActiveDiagram();
   const availability: ViewAvailability = viewAvailability(diagram?.code ?? '');

@@ -86,3 +86,37 @@ test('should keep Not saved and Invalid on a phone, clear of the other controls'
   const undo = await banner.getByRole('button', { name: /^Undo/ }).first().boundingBox();
   expect((notSaved?.x ?? 0) + (notSaved?.width ?? 0)).toBeLessThanOrEqual(undo?.x ?? 0);
 });
+
+/** The top bar's three groups: how far each runs into the next, in px. */
+async function groupOverlaps(page: Page): Promise<number[]> {
+  return page.getByRole('banner').evaluate((header) => {
+    const edges = [...header.children].map((group) => {
+      const rects = [...group.querySelectorAll('button, span')]
+        .map((item) => item.getBoundingClientRect())
+        .filter((rect) => rect.width > 1);
+      return {
+        left: Math.min(...rects.map((rect) => rect.left)),
+        right: Math.max(...rects.map((rect) => rect.right)),
+      };
+    });
+    return edges.slice(1).map((edge, index) => (edges[index]?.right ?? 0) - edge.left);
+  });
+}
+
+for (const width of [768, 1024, 1440]) {
+  test(`should cut a long title before anything else at ${String(width)} px`, async ({ page }) => {
+    await openAt(page, width);
+    const banner = page.getByRole('banner');
+    await banner.getByRole('button', { name: /^Flowchart · / }).click();
+    await page.getByRole('menuitem', { name: 'Rename' }).click();
+    const title: string = 'Checkout with retries, refunds and a manual review of orders';
+    await banner.getByRole('textbox', { name: 'Diagram title' }).fill(title);
+    await page.keyboard.press('Enter');
+    await expect(banner.getByRole('button', { name: title })).toBeVisible();
+    await expect(banner.getByText('Saved')).toBeVisible();
+    expect(await controlsOutside(page)).toEqual([]);
+    for (const overlap of await groupOverlaps(page)) {
+      expect(overlap).toBeLessThanOrEqual(0);
+    }
+  });
+}

@@ -13,7 +13,7 @@ test.describe('app shell smoke', () => {
   });
 
   test('loads with the agent panel and the canvas', async ({ page }) => {
-    await expect(page.getByRole('banner')).toContainText('Nautink');
+    await expect(sidebar(page)).toContainText('Nautink');
     await expect(page.getByRole('complementary', { name: 'Agent' })).toBeVisible();
     await expect(page.getByRole('main', { name: 'Canvas' })).toBeVisible();
   });

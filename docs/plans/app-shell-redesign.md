@@ -101,12 +101,13 @@ Each task also updates the existing tests and e2e locators it breaks. It never s
   - Verify: `pnpm --filter @nautink/web test`, then the listed specs
   - Acceptance: every fact from the old bar has a new home: top bar, Details, or the message box
 
-- [ ] **T8 — Top bar**
+- [x] **T8 — Top bar**
   - context - the final desktop layout
   - Files: `apps/web/src/shell/top-bar.tsx`, `shell/canvas-mode-toggle.tsx`, `edit/canvas-views.ts`, `edit/view-commands.ts`, `settings/repo-badge.tsx`, `shell/sidebar.tsx`, `e2e/helpers.ts`, `e2e/a11y.spec.ts`
   - Red: the bar holds title and save state, View / Edit / Split with Code beside them, then Undo, Redo, Search, panel toggle and Export; the logo and codebase badge are in the sidebar; no overflow at 768, 1024 and 1440 px with a 60-character title
   - Green: rearrange the existing controls; Search becomes an icon button; the title truncates first
   - Verify: `pnpm --filter @nautink/web test`, then `a11y.spec.ts` and `shell.spec.ts`
+  - Decided while building: the sidebar runs the full height, so the bar covers only the canvas and the right panel; ⌘K still finds "Switch to view" by "preview"; Export shows only its icon under 768 px
   - Acceptance: matches the mockup, except the rules above
 
 - [ ] **T9 — Phone and tablet**
