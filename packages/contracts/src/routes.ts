@@ -9,10 +9,6 @@ export interface ApiRoutes {
   readonly files: '/api/files';
   readonly fileContent: '/api/files/content';
   readonly fileEvents: '/api/files/events';
-  readonly plans: '/api/plans';
-  readonly planEvents: '/api/plans/events';
-  readonly planTrust: '/api/plans/trust';
-  readonly diagramCheck: '/api/diagrams/check';
 }
 
 export const API_ROUTES: ApiRoutes = {
@@ -25,10 +21,6 @@ export const API_ROUTES: ApiRoutes = {
   files: '/api/files',
   fileContent: '/api/files/content',
   fileEvents: '/api/files/events',
-  plans: '/api/plans',
-  planEvents: '/api/plans/events',
-  planTrust: '/api/plans/trust',
-  diagramCheck: '/api/diagrams/check',
 };
 
 export type ApiRoute = ApiRoutes[keyof ApiRoutes];

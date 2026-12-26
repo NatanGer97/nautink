@@ -8,9 +8,6 @@ import { resetHistoryState, skipFirstRun } from './history-fixtures.ts';
 import { installMatchMedia, resetMediaQueries } from './media.ts';
 import { resetChatState } from '../src/chat/chat-store.ts';
 import { resetCanvasSelection } from '../src/edit/selection/canvas-selection.ts';
-import { resetPlanAgentState } from '../src/plan/plan-agent-store.ts';
-import { resetPlanState } from '../src/plan/plan-store.ts';
-import { resetPlanWorkState } from '../src/plan/plan-work-store.ts';
 import { resetConflictState } from '../src/project/conflict-store.ts';
 import { resetProjectState } from '../src/project/project-store.ts';
 import { resetReviewState } from '../src/review/review-store.ts';
@@ -77,9 +74,6 @@ beforeEach(() => {
   resetRepoState();
   resetProjectState();
   resetConflictState();
-  resetPlanState();
-  resetPlanAgentState();
-  resetPlanWorkState();
   resetModelsState();
 });
 

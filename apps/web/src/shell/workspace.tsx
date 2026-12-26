@@ -13,7 +13,6 @@ import { focusOverlayContainer } from './focus-overlay.ts';
 import { PANEL_WIDTHS, SidePanel } from './side-panel.tsx';
 import { PANEL_LABELS } from '../commands/shell-commands.ts';
 import { CanvasView } from '../edit/canvas-view.tsx';
-import { PlanViewHost } from '../plan/plan-lazy.tsx';
 import { useIsFocusMode } from '../preview/focus-mode.ts';
 import { useUiStore } from '../state/ui-store.ts';
 
@@ -54,11 +53,9 @@ export function WideWorkspace(): ReactElement {
         </>
       )}
       <ResizablePanel id="canvas" minSize={320}>
-        <PlanViewHost>
-          <CanvasArea>
-            <CanvasView />
-          </CanvasArea>
-        </PlanViewHost>
+        <CanvasArea>
+          <CanvasView />
+        </CanvasArea>
       </ResizablePanel>
       {isCodeDrawerOpen ? (
         <>
@@ -91,11 +88,9 @@ export function NarrowWorkspace(): ReactElement {
   }, [setActivePanel, setCodeDrawerOpen]);
   return (
     <div className="flex min-w-0 flex-1">
-      <PlanViewHost>
-        <CanvasArea>
-          <CanvasView />
-        </CanvasArea>
-      </PlanViewHost>
+      <CanvasArea>
+        <CanvasView />
+      </CanvasArea>
       <Sheet
         open={activePanel !== null}
         onOpenChange={(isOpen: boolean) => {
