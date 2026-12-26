@@ -1,5 +1,24 @@
 # @nautink/server
 
+## 0.2.0
+
+### Minor Changes
+
+- 3b1e58e: Take the Plan Canvas and its MCP server out of the app until they are tested in real use: the
+  `nautink mcp` and `nautink skill` commands, the `/api/plans/*` routes, `~/.nautink/server.json`, and
+  the plans in the diagrams panel. The code is kept on the `experimental/plan-canvas` branch (ADR-007).
+  Plan folders already written to a repo are plain files and stay as they are.
+
+### Patch Changes
+
+- 7cdc837: Group source files by domain. The server splits into `agents/`, `chat/`, `info/`, `repo/`,
+  `folder/`, `plan/`, `mcp/` and `http/`; the web app's `workspace/` into `store/`, `actions/`, `undo/`, `commands/`
+  and `title/`; `@nautink/storage` into `db/`, `diagrams/`, `versions/` and `backup/`; `@nautink/visual-core`
+  into `contract/`, `canvas/`, `text/` and `icons/`. Both packages now list their exports explicitly, so
+  every import path stays the same. No behavior change.
+- Updated dependencies [3b1e58e]
+  - @nautink/contracts@0.2.0
+
 ## 0.1.0
 
 ### Minor Changes
