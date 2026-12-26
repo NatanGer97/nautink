@@ -82,6 +82,11 @@ async function openChat(page: Page): Promise<void> {
   if ((await button.getAttribute('aria-pressed')) !== 'true') {
     await button.click();
   }
+  const back: Locator = page.getByRole('button', { name: 'Back to Agent' });
+  if (await back.isVisible()) {
+    await back.click();
+  }
+  await page.getByRole('tab', { name: 'Agent' }).click();
   await expect(chatPanel(page)).toBeVisible();
 }
 
@@ -121,7 +126,7 @@ async function capture(page: Page, name: string): Promise<void> {
   await writeFile(new URL(`${name}.webp`, OUT_DIR), await toWebp(page.context(), png));
 }
 
-/** Scene 1: a flowchart drawn by Claude, with the chat beside it. */
+/** Scene 1: a flowchart drawn by Claude, with the Agent panel beside it. */
 async function workspaceScene(page: Page): Promise<void> {
   await setReviewChanges(page, false);
   await openChat(page);
@@ -133,7 +138,7 @@ async function workspaceScene(page: Page): Promise<void> {
   await capture(page, 'workspace');
 }
 
-/** Scene 2: the flowchart editor with a node selected and its inspector open. */
+/** Scene 2: the flowchart editor with a node selected and its fields in Details. */
 async function editScene(page: Page): Promise<void> {
   await switchView(page, 'Edit');
   await expect(canvasNode(page, 'charge')).toBeVisible(SLOW);
@@ -158,8 +163,6 @@ async function reviewScene(page: Page): Promise<void> {
   await openChat(page);
   await send(page, 'Retry a failed payment up to three times');
   await expect(page.getByRole('region', { name: "Claude's proposal" })).toBeVisible(SLOW);
-  // The fit leaves no room for the proposal bar at the top; one step out keeps the first node clear.
-  await page.getByRole('button', { name: 'Zoom out' }).click();
   await capture(page, 'review');
 }
 
@@ -174,7 +177,7 @@ async function historyScene(page: Page): Promise<void> {
   await capture(page, 'history');
 }
 
-/** Scene 6: the dark theme, with the chat and the code drawer open. */
+/** Scene 6: the dark theme, with the Agent panel and the code drawer open. */
 async function darkScene(page: Page): Promise<void> {
   await page.emulateMedia({ colorScheme: 'dark' });
   await openChat(page);

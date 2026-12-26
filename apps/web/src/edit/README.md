@@ -1,6 +1,6 @@
 # Edit mode and the visual editors
 
-The canvas's **Preview / Edit / Split** views (PRD §3.3, §3.4, §4.4) and the host every visual editor
+The canvas's **View / Edit / Split** views (PRD §3.3, §3.4, §4.4) and the host every visual editor
 plugs into. `flow/` (the flowchart editor) is the reference editor: copy its shape.
 
 The view is saved on the diagram (`diagram.view`, set with `setView` or `switchView`). Types without

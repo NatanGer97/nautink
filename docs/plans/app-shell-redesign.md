@@ -117,15 +117,16 @@ Each task also updates the existing tests and e2e locators it breaks. It never s
   - Green: two breakpoints (768 and 1180 px); reserve room for the floating bars in the fit insets
   - Verify: `pnpm --filter @nautink/web test`, then `shell-narrow.spec.ts` and `a11y.spec.ts`
   - Acceptance: main phone controls are at least 44 px; no overlay opens by itself
-  - Decided while building: fits measure the real floating bars (`lib/floating-bars.ts`) instead of using fixed numbers; on a phone a menu button opens the sidebar and search moves into it, and Split stacks its halves; beside an open sidebar on a tablet the views also get their own row; a closed sheet gives the focus back to its button; the "main phone controls" are the top bar and Send, while the editor toolbar and the zoom bar keep 28 px buttons; layout tests are in `e2e/shell-layout.spec.ts`
+  - Decided while building: fits measure the real floating bars (`lib/floating-bars.ts`) instead of using fixed numbers; on a phone a menu button opens the sidebar and search moves into it, and Split stacks its halves; beside an open sidebar on a tablet the views also get their own row; a closed sheet gives the focus back to its button; the "main phone controls" are the top bar and Send, while the editor toolbar and the zoom bar keep 28 px buttons; layout tests are in `e2e/shell-layout.spec.ts`; also fixed: React Flow covered the zoom bar in Edit, so its buttons ignored clicks (already so on `main`)
 
-- [ ] **T10 — Docs match the app**
+- [x] **T10 — Docs match the app**
   - context - PRD §5 still describes the old shell
   - Files: `docs/PRD.md` (§4.1 selection prompt, §5, §6.3, the status bar rows), `docs/screenshots/`, `apps/web/e2e/screenshots/capture.screens.ts`, `.changeset/app-shell-redesign.md`
   - Red: the screenshot run fails on the removed Chat and History buttons
   - Green: update the capture steps, retake the screenshots, rewrite the PRD rows, add the changeset
   - Verify: `pnpm check`, `pnpm format:check`, the full e2e suite
   - Acceptance: no doc describes the rail, the status bar or the selection prompt as current
+  - Decided while building: one changeset per task instead of a single `app-shell-redesign.md`; `docs/PRD-plan-canvas.md` still names the rail and the status bar, because the Plan Canvas is parked and out of scope here
 
 ## Risks
 

@@ -30,7 +30,7 @@ the open database for stores the workspace does not own (versions); it throws be
 | Chat messages | `updateMessages(id, (messages) => [...messages, next])` (append, replace, stream into the last one) |
 | Claude session id | `setSessionId(id, sessionId \| null)` |
 | Unsent chat text | `setDraft(id, draft)` |
-| Preview / Edit / Split | `setView(id, view)` |
+| View / Edit / Split | `setView(id, view)` |
 | Rename in place in the top bar (⌘K) | `requestTitleRename()` |
 | Title, pin, duplicate, delete, download | `renameDiagram`, `togglePin`, `duplicateDiagram`, `deleteDiagram` (Undo notice), `downloadDiagram` |
 | New / open | `createDiagram()` (blank flowchart), `selectDiagram(id)` |

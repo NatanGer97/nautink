@@ -1,6 +1,6 @@
 # Chat with Claude
 
-Sending a message, streaming the reply into the diagram, auto-fix, and the chat panel (PRD §3.1,
+Sending a message, streaming the reply into the diagram, auto-fix, and the Agent panel (PRD §3.1,
 M1, M2). The server side is `POST /api/chat` (`@nautink/contracts/chat`, `/sse`).
 
 ## Sending

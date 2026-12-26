@@ -11,7 +11,7 @@ shown on the canvas for you to accept or reject. Your diagrams stay in your brow
 through your own [Claude Code](https://docs.anthropic.com/en/docs/claude-code) or
 [Codex](https://github.com/openai/codex) CLI on your machine.
 
-![The Nautink workspace: a checkout flowchart drawn by Claude, with the chat beside it](docs/screenshots/workspace.webp)
+![The Nautink workspace: a checkout flowchart drawn by Claude, with the Agent panel beside it](docs/screenshots/workspace.webp)
 
 ## Features
 
@@ -26,12 +26,13 @@ through your own [Claude Code](https://docs.anthropic.com/en/docs/claude-code) o
   code diff. You can turn review off in Settings.
 - **Live build.** While a reply streams, new nodes fade in on a read-only canvas.
 - **Five visual editors.** Flowchart (53 shapes, groups, icon nodes, auto layout), UML class, sequence,
-  ER and state diagrams, each with a floating inspector. Every visual edit writes plain Mermaid code.
-- **Preview, Edit and Split.** Preview shows Mermaid's own render with pan, zoom, fit and focus mode;
+  ER and state diagrams, with the
+  selected shape's fields in the Details panel. Every visual edit writes plain Mermaid code.
+- **View, Edit and Split.** View shows Mermaid's own render with pan, zoom, fit and focus mode;
   click a shape to jump to its line of code. Edit is the visual editor. Split puts the editor beside
   the real render, with the selection mirrored between them.
-- **Selection-aware prompts.** Select nodes and ask Claude about just those ("Ask Claude about these
-  2 nodes…"); the prompt tells Claude to leave everything else alone.
+- **Selection-aware prompts.** Select nodes and ask Claude about just those (the message box
+  shows "2 nodes selected"); the prompt tells Claude to leave everything else alone.
 - **Code drawer.** Monaco with Mermaid highlighting, autocomplete per diagram type, and the parse
   error marked on its line.
 - **History and versions.** Undo and redo cover every change (200 labelled steps). Each Claude edit
@@ -52,11 +53,11 @@ through your own [Claude Code](https://docs.anthropic.com/en/docs/claude-code) o
 
 <table>
   <tr>
-    <td><img src="docs/screenshots/edit.webp" alt="Edit mode: the flowchart editor with a node selected and its inspector open"></td>
+    <td><img src="docs/screenshots/edit.webp" alt="Edit mode: the flowchart editor with a node selected and its fields in the Details panel"></td>
     <td><img src="docs/screenshots/split.webp" alt="Split: the visual editor beside Mermaid's render"></td>
   </tr>
   <tr>
-    <td align="center">Edit mode with the inspector</td>
+    <td align="center">Edit mode with the Details panel</td>
     <td align="center">Split</td>
   </tr>
   <tr>
@@ -68,7 +69,7 @@ through your own [Claude Code](https://docs.anthropic.com/en/docs/claude-code) o
     <td align="center">Version history</td>
   </tr>
   <tr>
-    <td colspan="2"><img src="docs/screenshots/dark.webp" alt="The dark theme with the chat and the code drawer open"></td>
+    <td colspan="2"><img src="docs/screenshots/dark.webp" alt="The dark theme with the Agent panel and the code drawer open"></td>
   </tr>
   <tr>
     <td colspan="2" align="center">Dark theme with the code drawer</td>
