@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import {
   fetchActivity,
   fetchQuestions,
+  sendAgentMessage,
   sendAnswer,
   sendPhase,
   sendRecordDecision,
@@ -39,6 +40,8 @@ export interface PlanWorkState {
   answer: (question: AgentQuestion, answer: string) => Promise<void>;
   setPhase: (slug: string, phase: PlanPhase) => Promise<void>;
   recordDecision: (slug: string, optionId: string) => Promise<void>;
+  /** Sends a message to the agent sessions in the plan's repo; true when one got it. */
+  sendMessage: (slug: string, text: string) => Promise<boolean>;
 }
 
 type SetWork = StoreApi<PlanWorkState>['setState'];
@@ -102,6 +105,17 @@ function planActions(set: SetWork): Pick<PlanWorkState, 'setPhase' | 'recordDeci
   };
 }
 
+function sendMessageAction(set: SetWork): PlanWorkState['sendMessage'] {
+  return async (slug: string, text: string): Promise<boolean> => {
+    let isSent: boolean = false;
+    await sending(set, 'Could not send your message.', async () => {
+      await sendAgentMessage(slug, text);
+      isSent = true;
+    });
+    return isSent;
+  };
+}
+
 function activityAddedAction(set: SetWork, get: GetWork): PlanWorkState['activityAdded'] {
   return (activity: PlanActivity): void => {
     const isKnown: boolean = get().activity.some((entry: PlanActivity) => entry.id === activity.id);
@@ -141,6 +155,7 @@ export const usePlanWorkStore: UseBoundStore<StoreApi<PlanWorkState>> = create<P
     activityAdded: activityAddedAction(set, get),
     loadWork: loadWorkAction(set, get),
     answer: answerAction(set, get),
+    sendMessage: sendMessageAction(set),
     ...planActions(set),
   }),
 );

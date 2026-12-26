@@ -1,10 +1,18 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 
+import {
+  CHANNEL_CAPABILITIES,
+  CHANNEL_INSTRUCTIONS,
+  listenToInbox,
+  notifyChannel,
+} from './channel.ts';
 import { ServerConnection } from './connection.ts';
 import { registerPlanTools } from './tools.ts';
 
 import type { ConnectionDeps } from './connection.ts';
+import type { ServerOptions } from '@modelcontextprotocol/sdk/server/index.js';
 import type { Transport } from '@modelcontextprotocol/sdk/shared/transport.js';
+import type { AgentMessage } from '@nautink/contracts/plan-channel';
 
 // `nautink mcp` (ADR-006): an MCP server on stdio that a coding agent starts. It holds no plan state;
 // every tool call goes to the running Nautink server, which it starts when needed.
@@ -37,17 +45,55 @@ export function waitSecondsFrom(env: NodeJS.ProcessEnv): number {
   return Number(text);
 }
 
-/** The MCP server with the plan tools. */
+/** `NAUTINK_CHANNEL=off` turns the canvas-to-session channel off; it is on otherwise. */
+export function isChannelOn(env: NodeJS.ProcessEnv): boolean {
+  return env.NAUTINK_CHANNEL !== 'off';
+}
+
+/** Once the client has connected, passes the user's canvas messages to it until it goes away. */
+function startChannel(server: McpServer, connection: ServerConnection, deps: McpDeps): void {
+  const protocol: McpServer['server'] = server.server;
+  let isStopped: boolean = false;
+  protocol.onclose = (): void => {
+    isStopped = true;
+  };
+  protocol.oninitialized = (): void => {
+    void listenToInbox({
+      connection,
+      sleep: deps.sleep,
+      agent: () => protocol.getClientVersion()?.name ?? 'An agent',
+      onMessage: async (message: AgentMessage) => notifyChannel(server, message),
+      isStopped: () => isStopped,
+    });
+  };
+}
+
+function serverOptions(isChannel: boolean): ServerOptions {
+  if (!isChannel) {
+    return { instructions: INSTRUCTIONS };
+  }
+  return {
+    capabilities: CHANNEL_CAPABILITIES,
+    instructions: `${INSTRUCTIONS}\n${CHANNEL_INSTRUCTIONS}`,
+  };
+}
+
+/** The MCP server with the plan tools, and the channel when it is on. */
 export function createMcpServer(deps: McpDeps): McpServer {
+  const isChannel: boolean = isChannelOn(deps.env);
   const server: McpServer = new McpServer(
     { name: 'nautink', version: deps.version },
-    { instructions: INSTRUCTIONS },
+    serverOptions(isChannel),
   );
+  const connection: ServerConnection = new ServerConnection(deps);
   registerPlanTools(server, {
-    connection: new ServerConnection(deps),
+    connection,
     waitSeconds: waitSecondsFrom(deps.env),
     openBrowser: deps.openBrowser,
   });
+  if (isChannel) {
+    startChannel(server, connection, deps);
+  }
   return server;
 }
 

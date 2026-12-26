@@ -64,7 +64,7 @@ function deps(overrides: Partial<McpDeps> = {}): McpDeps {
   return {
     homeDir: home,
     cwd: project,
-    env: { NAUTINK_MCP_WAIT_SECONDS: '0' },
+    env: { NAUTINK_MCP_WAIT_SECONDS: '0', NAUTINK_CHANNEL: 'off' },
     version: '1.2.3',
     launchServer: (): void => {
       throw new Error('Should not start a server.');

@@ -85,8 +85,25 @@ export class ServerConnection {
     }
   }
 
+  /**
+   * Sends one call to a server that is already running and hands back the raw response, for a
+   * stream the caller reads itself. Starts no server: `null` when none answers.
+   */
+  async openRunning(call: ApiCall): Promise<Response | null> {
+    const found: ServerFile | null = currentFile(this.deps.homeDir);
+    if (found === null || !(await isUp(found))) {
+      return null;
+    }
+    return this.fetchFrom(found, call);
+  }
+
   private async sendTo(file: ServerFile, call: ApiCall): Promise<ApiAnswer> {
-    const response: Response = await fetch(`${baseUrl(file)}${call.route}`, {
+    const response: Response = await this.fetchFrom(file, call);
+    return { status: response.status, body: await response.json() };
+  }
+
+  private async fetchFrom(file: ServerFile, call: ApiCall): Promise<Response> {
+    return fetch(`${baseUrl(file)}${call.route}`, {
       method: call.method,
       headers: {
         Authorization: `Bearer ${file.token}`,
@@ -96,7 +113,6 @@ export class ServerConnection {
       },
       ...(call.body === undefined ? {} : { body: JSON.stringify(call.body) }),
     });
-    return { status: response.status, body: await response.json() };
   }
 
   private async connect(): Promise<ServerFile> {

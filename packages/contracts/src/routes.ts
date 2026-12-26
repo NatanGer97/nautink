@@ -12,6 +12,7 @@ export interface ApiRoutes {
   readonly plans: '/api/plans';
   readonly planEvents: '/api/plans/events';
   readonly planTrust: '/api/plans/trust';
+  readonly agentInbox: '/api/plans/agent-inbox';
   readonly diagramCheck: '/api/diagrams/check';
 }
 
@@ -28,6 +29,7 @@ export const API_ROUTES: ApiRoutes = {
   plans: '/api/plans',
   planEvents: '/api/plans/events',
   planTrust: '/api/plans/trust',
+  agentInbox: '/api/plans/agent-inbox',
   diagramCheck: '/api/diagrams/check',
 };
 

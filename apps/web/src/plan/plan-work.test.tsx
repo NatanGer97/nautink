@@ -197,6 +197,36 @@ describe('the agent panel', () => {
   });
 });
 
+describe('messaging Claude from the panel', () => {
+  it('sends the message and clears the box, or keeps it and says why', async () => {
+    const errors: MockInstance<typeof toast.error> = vi.spyOn(toast, 'error');
+    const user = userEvent.setup();
+    answers.set(`POST ${PLAN}/messages`, (): Response => json({ delivered: 1 }));
+    const panel: HTMLElement = await showPlan();
+    const box: HTMLElement = within(panel).getByRole('textbox', { name: 'Message to Claude Code' });
+    expect(within(panel).getByRole('button', { name: 'Send' })).toHaveProperty('disabled', true);
+    await user.type(box, 'Add a risk about invites{Enter}');
+    await waitFor(() => {
+      expect(box).toHaveProperty('value', '');
+    });
+    expect(posts().at(-1)).toMatchObject({
+      url: `${PLAN}/messages`,
+      body: { text: 'Add a risk about invites' },
+    });
+    answers.set(`POST ${PLAN}/messages`, (): Response =>
+      json({ error: 'No Claude Code session is listening.' }, 409),
+    );
+    await user.type(box, 'Hello{Enter}');
+    await waitFor(() => {
+      expect(errors).toHaveBeenCalledWith(
+        'Could not send your message. No Claude Code session is listening.',
+        expect.anything(),
+      );
+    });
+    expect(box).toHaveProperty('value', 'Hello');
+  });
+});
+
 describe('question and activity events', () => {
   it('keeps questions and lines, and offers to open a plan that is not open', async () => {
     const user = userEvent.setup();
