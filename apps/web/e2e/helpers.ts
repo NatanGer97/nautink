@@ -99,8 +99,8 @@ export async function replaceCodeInEditor(page: Page, code: string): Promise<voi
   await page.keyboard.insertText(code);
 }
 
-/** Switches the open diagram to Preview, Edit or Split with the top bar's segmented control. */
-export async function switchView(page: Page, view: 'Preview' | 'Edit' | 'Split'): Promise<void> {
+/** Switches the open diagram to View, Edit or Split with the top bar's segmented control. */
+export async function switchView(page: Page, view: 'View' | 'Edit' | 'Split'): Promise<void> {
   await page.getByRole('radio', { name: view, exact: true }).click();
   await expect(page.getByRole('radio', { name: view, exact: true })).toHaveAttribute(
     'aria-checked',
@@ -136,4 +136,31 @@ export async function dragBy(
   await page.mouse.down();
   await page.mouse.move(start.x + delta.x, start.y + delta.y, { steps });
   await page.mouse.up();
+}
+
+/** The left sidebar: New, the diagram list and Settings. */
+export function sidebar(page: Page): Locator {
+  return page.getByRole('navigation', { name: 'Main' });
+}
+
+/** Picks an entry of the sidebar's New menu. */
+export async function chooseFromNew(page: Page, item: string): Promise<void> {
+  await sidebar(page).getByRole('button', { name: 'New', exact: true }).click();
+  await page.getByRole('menuitem', { name: item }).click();
+}
+
+/** Leaves more width for the canvas, for specs that need room beside the panels. */
+export async function collapseSidebar(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Collapse sidebar' }).click();
+}
+
+/** Opens the version history from the title menu in the top bar. */
+export async function openHistory(page: Page): Promise<void> {
+  const banner: Locator = page.getByRole('banner');
+  await expect(banner).toBeVisible();
+  // Until the title loads, the first menu button is the disabled undo history.
+  await expect(banner.getByText('Loading…')).toHaveCount(0);
+  await banner.locator('[aria-haspopup="menu"]').first().click();
+  await page.getByRole('menuitem', { name: 'All versions' }).click();
+  await expect(page.getByRole('complementary', { name: 'History' })).toBeVisible();
 }

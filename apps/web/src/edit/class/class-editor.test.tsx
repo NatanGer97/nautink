@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { ClassEditor } from './class-editor.tsx';
 import { DARK_CODE_NODE_FILL } from '../canvas/code-colors.ts';
+import { DetailsHost } from '../canvas/details-host.tsx';
 import { agentEditingText } from '../read-only-reason.ts';
 import { requestSelection, useCanvasSelectionStore } from '../selection/canvas-selection.ts';
 import { SYNTAX_ERROR_REASON } from '../use-editor-core.ts';
@@ -44,6 +45,7 @@ function renderEditor(overrides: Partial<VisualEditorProps> = {}): {
   const view = render(
     <TooltipProvider>
       <ClassEditor {...props} />
+      <DetailsHost />
     </TooltipProvider>,
   );
   return {
@@ -52,6 +54,7 @@ function renderEditor(overrides: Partial<VisualEditorProps> = {}): {
       view.rerender(
         <TooltipProvider>
           <ClassEditor {...props} {...next} />
+          <DetailsHost />
         </TooltipProvider>,
       );
     },

@@ -9,22 +9,12 @@ afterEach(() => {
 });
 
 describe('useUiStore', () => {
-  it('opens one panel at a time and toggles the open one closed', () => {
-    const { togglePanel } = useUiStore.getState();
-    togglePanel('history');
-    expect(useUiStore.getState().activePanel).toBe('history');
-    togglePanel('diagrams');
-    expect(useUiStore.getState().activePanel).toBe('diagrams');
-    togglePanel('diagrams');
-    expect(useUiStore.getState().activePanel).toBeNull();
-  });
-
-  it('opens the chat panel and asks for composer focus', () => {
-    useUiStore.getState().setActivePanel(null);
+  it('opens the agent panel and asks for composer focus', () => {
+    useUiStore.getState().setRightPanel(null);
     useUiStore.getState().setPaletteOpen(true);
     useUiStore.getState().focusComposer();
     const state = useUiStore.getState();
-    expect(state.activePanel).toBe('chat');
+    expect(state.rightPanel).toBe('agent');
     expect(state.isPaletteOpen).toBe(false);
     expect(state.composerFocusRequest).toBe(1);
   });
@@ -83,6 +73,65 @@ describe('useUiStore', () => {
     );
     await useUiStore.persist.rehydrate();
     expect(useUiStore.getState()).not.toHaveProperty('canvasMode');
+  });
+});
+
+describe('layout saved before the sidebar and the right panel', () => {
+  /** What the app saved while it had a rail with one side panel. */
+  const railSave = (activePanel: string | null): Record<string, unknown> => ({
+    activePanel,
+    isCodeDrawerOpen: false,
+    isLibraryOpen: false,
+    themePreference: 'dark',
+    agent: 'codex',
+    defaultModel: 'gpt-6-astra',
+    shouldReviewChanges: false,
+  });
+
+  it.each(['chat', 'history', 'diagrams'])(
+    'should open the sidebar and the agent panel when "%s" was open, keeping the rest',
+    (activePanel) => {
+      expect(parseSavedUiPrefs(railSave(activePanel))).toMatchObject({
+        isSidebarOpen: true,
+        rightPanel: 'agent',
+        themePreference: 'dark',
+        agent: 'codex',
+        defaultModel: 'gpt-6-astra',
+        shouldReviewChanges: false,
+      });
+    },
+  );
+
+  it('should keep the right panel closed when no panel was open', () => {
+    expect(parseSavedUiPrefs(railSave(null))).toMatchObject({
+      isSidebarOpen: true,
+      rightPanel: null,
+      themePreference: 'dark',
+    });
+  });
+
+  it('should prefer the saved right panel when a save has both', () => {
+    const saved = { ...railSave(null), isSidebarOpen: false, rightPanel: 'history' };
+    expect(parseSavedUiPrefs(saved)).toMatchObject({ isSidebarOpen: false, rightPanel: 'history' });
+  });
+});
+
+describe('sidebar and right panel', () => {
+  it('should remember the collapsed sidebar and the open panel', () => {
+    useUiStore.getState().toggleSidebar();
+    useUiStore.getState().setRightPanel('history');
+    const saved = JSON.parse(window.localStorage.getItem(UI_STORAGE_KEY) ?? '{}') as {
+      state: Record<string, unknown>;
+    };
+    expect(saved.state).toMatchObject({ isSidebarOpen: false, rightPanel: 'history' });
+  });
+
+  it('should close the open right panel and reopen it on the agent when toggled', () => {
+    useUiStore.getState().setRightPanel('history');
+    useUiStore.getState().toggleRightPanel('agent');
+    expect(useUiStore.getState().rightPanel).toBeNull();
+    useUiStore.getState().toggleRightPanel('agent');
+    expect(useUiStore.getState().rightPanel).toBe('agent');
   });
 });
 

@@ -108,6 +108,9 @@ describe('selection chip', () => {
       });
     });
     select(id, 1);
+    act(() => {
+      screen.getByRole('tab', { name: 'Agent' }).focus();
+    });
     const chips = screen.getByRole('group', { name: 'Quick actions' });
     await user.click(within(chips).getByRole('button', { name: 'Explain' }));
     await screen.findByText('Claude replied.', {}, { timeout: 10_000 });
@@ -131,7 +134,7 @@ describe('selection chip', () => {
   it('shows in the floating prompt bar while the chat is closed', async () => {
     const { id } = await renderApp();
     act(() => {
-      useUiStore.getState().setActivePanel(null);
+      useUiStore.getState().setRightPanel(null);
     });
     select(id, 1);
     const bar = screen.getByLabelText('Ask Claude to change this diagram').parentElement;

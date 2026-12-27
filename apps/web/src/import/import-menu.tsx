@@ -11,7 +11,7 @@ import { backUpAll, openFiles, pickAndRestoreBackup } from './import-files.ts';
 
 import type { ReactElement } from 'react';
 
-/** "Import or back up" in the diagrams panel footer: open files, back up all, restore a backup. */
+/** "Import or back up" in the sidebar footer: open files, back up all, restore a backup. */
 export function ImportMenu({ isDisabled }: { isDisabled: boolean }): ReactElement {
   return (
     <DropdownMenu>

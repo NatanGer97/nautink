@@ -8,7 +8,7 @@ import type { ReactElement } from 'react';
 
 /** Ink fill: primary actions never use the accent (PRD §6.1). */
 const INK_BUTTON_CLASS: string =
-  'rounded-track bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground';
+  'rounded-track bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground max-md:size-11';
 
 export interface SendButtonProps {
   /** Claude is replying in this diagram, so the button stops it. */

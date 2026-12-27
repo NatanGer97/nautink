@@ -1,6 +1,13 @@
 import { expect, test } from '@playwright/test';
 
-import { canvasNode, editCode, readCode, skipFirstRun, switchView } from './helpers.ts';
+import {
+  canvasNode,
+  collapseSidebar,
+  editCode,
+  readCode,
+  skipFirstRun,
+  switchView,
+} from './helpers.ts';
 
 import type { ChatRequest } from '@nautink/contracts/chat';
 import type { Locator, Page, Route } from '@playwright/test';
@@ -44,7 +51,7 @@ async function cannedChat(page: Page, bodies: string[]): Promise<ChatRequest[]> 
 }
 
 function chatPanel(page: Page): Locator {
-  return page.getByRole('complementary', { name: 'Chat' });
+  return page.getByRole('complementary', { name: 'Agent' });
 }
 
 function proposalBar(page: Page): Locator {
@@ -144,6 +151,7 @@ test('quick actions send the canvas selection while its chip shows', async ({ pa
   await page.keyboard.down('Shift');
   await canvasNode(page, 'B').click();
   await page.keyboard.up('Shift');
+  await page.getByRole('tab', { name: 'Agent' }).click();
   await expect(chatPanel(page).getByTestId('selection-chip')).toHaveText('2 nodes selected');
   await chatPanel(page)
     .getByRole('group', { name: 'Quick actions' })
@@ -202,18 +210,14 @@ test('gives several selected nodes one shape from the bulk inspector', async ({ 
   await expect(inspector.getByRole('button', { name: 'Group' })).toBeVisible();
 });
 
-test('keeps the inspector off the zoom bar in a narrow Split', async ({ page }) => {
-  await page.setViewportSize({ width: 1100, height: 560 });
+test('should keep the inspector off the canvas in a narrow Split', async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 560 });
   await openInEdit(page, FLOW, 'Split');
+  await collapseSidebar(page);
   await canvasNode(page, 'A').click();
-  await page.keyboard.down('Shift');
-  await canvasNode(page, 'B').click();
-  await page.keyboard.up('Shift');
-  const editor = page.locator('.nautink-flow');
-  expect((await boxOf(editor)).width).toBeLessThan(640);
   const inspector = await boxOf(page.getByRole('region', { name: 'Inspector' }));
-  const zoom = await boxOf(editor.getByRole('toolbar', { name: 'Zoom' }));
-  expect(overlaps(inspector, zoom)).toBe(false);
+  const canvas = await boxOf(page.getByRole('main', { name: 'Canvas' }));
+  expect(overlaps(inspector, canvas)).toBe(false);
 });
 
 test("fits the preview below Claude's proposal bar", async ({ page }) => {

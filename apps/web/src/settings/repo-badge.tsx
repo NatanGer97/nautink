@@ -1,3 +1,4 @@
+import { Button } from '@nautink/ui/components/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@nautink/ui/components/tooltip';
 import { FolderGit2 } from 'lucide-react';
 import { useEffect } from 'react';
@@ -9,8 +10,13 @@ import { useUiStore } from '../state/ui-store.ts';
 
 import type { ReactElement } from 'react';
 
-/** The top bar's badge while Claude can read a codebase (PRD §3.1). Opens settings to change it. */
-export function RepoBadge(): ReactElement | null {
+export interface RepoBadgeProps {
+  /** Icon only, for the collapsed sidebar. */
+  isCompact: boolean;
+}
+
+/** The sidebar's badge while Claude can read a codebase (PRD §3.1). Opens settings to change it. */
+export function RepoBadge({ isCompact }: RepoBadgeProps): ReactElement | null {
   const name: string = useAgentName();
   const repoDir: string | null = useRepoStore((state) => state.repoDir);
   useEffect(() => {
@@ -21,22 +27,28 @@ export function RepoBadge(): ReactElement | null {
   if (repoDir === null) {
     return null;
   }
+  const folder: string = folderName(repoDir);
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <button
-          type="button"
-          aria-label={`Codebase: ${folderName(repoDir)}`}
-          className="inline-flex h-[22px] max-w-40 shrink-0 items-center gap-1 rounded-control border px-1.5 text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 max-md:hidden"
+        <Button
+          variant="ghost"
+          size={isCompact ? 'icon-sm' : 'sm'}
+          aria-label={`Codebase: ${folder}`}
+          className={
+            isCompact
+              ? 'text-muted-foreground'
+              : 'w-full justify-start font-normal text-muted-foreground hover:text-foreground'
+          }
           onClick={() => {
             useUiStore.getState().setSettingsOpen(true);
           }}
         >
-          <FolderGit2 aria-hidden="true" className="size-3.5" />
-          <span className="truncate">{folderName(repoDir)}</span>
-        </button>
+          <FolderGit2 aria-hidden="true" />
+          {isCompact ? null : <span className="truncate">{folder}</span>}
+        </Button>
       </TooltipTrigger>
-      <TooltipContent>
+      <TooltipContent side="right">
         {name} can read {repoDir}
       </TooltipContent>
     </Tooltip>

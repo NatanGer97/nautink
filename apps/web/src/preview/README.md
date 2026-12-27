@@ -1,6 +1,6 @@
 # Preview canvas
 
-The canvas in Preview mode (PRD §3.3, M1): the open diagram rendered by Mermaid, with pan, zoom, fit
+The canvas in View mode (`preview` in code; PRD §3.3, M1): the open diagram rendered by Mermaid, with pan, zoom, fit
 and focus mode. Mermaid runs only through `../mermaid/` (the shared queue).
 
 ## Seams for other features
@@ -9,7 +9,7 @@ and focus mode. Mermaid runs only through `../mermaid/` (the shared queue).
 | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | Validity (`valid` / `invalid` / `empty`), the `MermaidError`, render time, the last good SVG | `usePreviewStatus()`; outside React `usePreviewStatusStore.getState()`                                                                    |
 | A version viewed in the history panel                                                        | Shown on the canvas automatically (`useViewedVersion()`), read-only, with `viewed-version-bar.tsx`; its status uses the id `version:<id>` |
-| Focus mode (rail and panels hidden)                                                          | `useIsFocusMode()`, `useFocusModeStore.getState().setFocusMode(on)`                                                                       |
+| Focus mode (sidebar and panels hidden)                                                       | `useIsFocusMode()`, `useFocusModeStore.getState().setFocusMode(on)`                                                                       |
 | A click on a rendered shape                                                                  | `<PreviewCanvas onShapeClick={(element) => …} />`; the default selects its code line (`locate.ts`, `revealLineInCode`)                    |
 
 `svg` in the status belongs to `diagramId`; it is kept while the code does not parse, and dropped when

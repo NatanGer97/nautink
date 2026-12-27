@@ -1,6 +1,6 @@
 # Chat with Claude
 
-Sending a message, streaming the reply into the diagram, auto-fix, and the chat panel (PRD §3.1,
+Sending a message, streaming the reply into the diagram, auto-fix, and the Agent panel (PRD §3.1,
 M1, M2). The server side is `POST /api/chat` (`@nautink/contracts/chat`, `/sse`).
 
 ## Sending
@@ -29,9 +29,7 @@ the floating prompt bar, the welcome examples, "Ask Claude to fix" and ⌘K.
 3. `submitDraft` and the quick-action chips send `chatSelectionFor(diagramId)`: the ids, labels and
    kinds while the chip shows, null otherwise. Welcome examples and "Ask Claude to fix" never send a
    selection.
-4. The floating "Ask Claude about these N…" prompt (`edit/selection-prompt/`) always sends the
-   selection it floats under, with `toChatSelection(items)`.
-5. The server (`apps/server/src/chat/prompt.ts`, `describeSelection`) adds the selection block: each item
+4. The server (`apps/server/src/chat/prompt.ts`, `describeSelection`) adds the selection block: each item
    as `kind id: "label"`, and the rule to change only those items and their direct links and keep
    every other line byte-identical.
 
@@ -68,7 +66,7 @@ the session (proposals are not saved) and only while the diagram still has the c
 turn. Sending a new message about a diagram rejects its open proposal first. Review off behaves
 exactly as before. The bar (`review-bar.tsx`) floats over the canvas; a code-only review (types
 without a visual editor, code that does not parse, text-only changes) shows its bar and Monaco's diff
-in the code drawer. Enter accepts and Esc rejects unless the focus is on a field or control. While the bar floats over the canvas, every fit (Preview and the visual editors) keeps its room free at the top (`review/review-bar-room.ts`, through `useFitInsets`), so it never covers the top node.
+in the code drawer. Enter accepts and Esc rejects unless the focus is on a field or control. While the bar floats over the canvas, every fit (View and the visual editors) keeps its room free, so it never covers the top node: `measureFitInsets` (`lib/floating-bars.ts`) reads the real size of every `data-floating-bar`.
 
 **Diff** on a change card (`review/reply-diff.ts`) opens the code drawer on a read-only Monaco diff
 of the code before → after that reply (`showReplyDiff(diagramId, messageIndex)`; "Back to code"
@@ -84,7 +82,7 @@ While a reply streams into the open diagram:
 - **Canvas pill** (`working-pill.tsx`): "Claude is editing · <step> · 4s" with Stop, in the same spot
   as the proposal bar that may follow (`PLACEMENT_CLASSES`, `CANVAS_PLACEMENTS` in `review/`). The
   step comes from `activityStep` (`claude-activity.ts`): the newest tool step, "Drawing the
-  diagram…", "Writing a reply…" or "Thinking…". Fits keep its room free (`useReviewBarRoom`), and the
+  diagram…", "Writing a reply…" or "Thinking…". Fits keep its room free (`measureFitInsets`), and the
   visual editors refit once when it appears.
 - **Canvas** (`shell/canvas-area.tsx`): a thin teal progress bar along the top, and
   `data-claude-working` on `<main>`, which makes the selected shapes glow (`styles.css`).

@@ -1,3 +1,4 @@
+import { revealSidebar } from '../../shell/reveal-sidebar.ts';
 import { displayTitle } from '../text.ts';
 
 import type { AppCommand } from '../../commands/command-registry.ts';
@@ -96,24 +97,14 @@ function pinSpec(isPinned: boolean): CommandSpec {
   };
 }
 
-/** Below `md` the top bar hides the title, so rename falls back to the diagrams panel. */
-const TITLE_HIDDEN_QUERY: string = '(max-width: 767.98px)';
-
-function renameSpec(getUi: GetUi): CommandSpec {
-  return {
-    id: 'diagram.rename',
-    title: 'Rename diagram',
-    isDeferred: true,
-    run: (workspace: WorkspaceState, id: string): void => {
-      if (!window.matchMedia(TITLE_HIDDEN_QUERY).matches) {
-        workspace.requestTitleRename();
-        return;
-      }
-      getUi().setActivePanel('diagrams');
-      workspace.startRename(id);
-    },
-  };
-}
+const RENAME: CommandSpec = {
+  id: 'diagram.rename',
+  title: 'Rename diagram',
+  isDeferred: true,
+  run: (workspace) => {
+    workspace.requestTitleRename();
+  },
+};
 
 function searchCommand(getState: GetWorkspace, getUi: GetUi): AppCommand {
   return {
@@ -123,7 +114,7 @@ function searchCommand(getState: GetWorkspace, getUi: GetUi): AppCommand {
     keywords: ['find', 'filter'],
     isDeferred: true,
     run: (): void => {
-      getUi().setActivePanel('diagrams');
+      revealSidebar(getUi());
       getState().requestSearchFocus();
     },
   };
@@ -146,13 +137,7 @@ export function buildDiagramCommands(
   { getState, getUi }: { getState: GetWorkspace; getUi: GetUi },
   state: DiagramCommandState,
 ): AppCommand[] {
-  const onOpen: CommandSpec[] = [
-    renameSpec(getUi),
-    DUPLICATE,
-    pinSpec(state.isPinned),
-    DOWNLOAD,
-    DELETE,
-  ];
+  const onOpen: CommandSpec[] = [RENAME, DUPLICATE, pinSpec(state.isPinned), DOWNLOAD, DELETE];
   return [
     createCommand(getState),
     searchCommand(getState, getUi),

@@ -13,6 +13,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { SequenceEditor } from './sequence-editor.tsx';
 import { DARK_CODE_SVG_FILL } from '../canvas/code-colors.ts';
+import { DetailsHost } from '../canvas/details-host.tsx';
 import { agentEditingText } from '../read-only-reason.ts';
 import { requestSelection, useCanvasSelectionStore } from '../selection/canvas-selection.ts';
 import { loadMermaidDiagram } from '../sync/mermaid-loader.ts';
@@ -39,6 +40,7 @@ function renderEditor(overrides: Partial<VisualEditorProps> = {}): {
   const view = render(
     <TooltipProvider>
       <SequenceEditor {...props} />
+      <DetailsHost />
     </TooltipProvider>,
   );
   return {
@@ -47,6 +49,7 @@ function renderEditor(overrides: Partial<VisualEditorProps> = {}): {
       view.rerender(
         <TooltipProvider>
           <SequenceEditor {...props} {...next} />
+          <DetailsHost />
         </TooltipProvider>,
       );
     },

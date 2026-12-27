@@ -13,7 +13,7 @@ export interface ProjectState {
   folder: string | null;
   status: ProjectLoadStatus;
   files: readonly ProjectFileEntry[];
-  /** Why listing the files failed, shown in the diagrams panel. */
+  /** Why listing the files failed, shown in the sidebar. */
   filesError: string | null;
   isSaving: boolean;
   saveError: string | null;

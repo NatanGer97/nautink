@@ -11,7 +11,7 @@ import type { Diagram } from '@nautink/storage/records';
 import type { ReactElement } from 'react';
 
 /**
- * The floating prompt bar shown while the chat panel is closed (M3, M7). It edits the same draft
+ * The floating prompt bar shown while the agent panel is closed (M3, M7). It edits the same draft
  * as the chat composer and sends through the same path.
  */
 export function PromptBar(): ReactElement {
@@ -28,7 +28,7 @@ export function PromptBar(): ReactElement {
   };
   return (
     <div
-      data-canvas-chrome=""
+      data-floating-bar="bottom"
       className="absolute bottom-5 left-1/2 flex w-[min(460px,calc(100%-32px))] -translate-x-1/2 items-center gap-2 rounded-float border border-input bg-panel py-1.5 pr-1.5 pl-3 shadow-float focus-within:border-ring"
     >
       <SelectionChip diagramId={diagram?.id} />

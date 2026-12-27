@@ -13,14 +13,14 @@ import { CircleHelp } from 'lucide-react';
 
 import type { DragEvent, ReactElement, ReactNode } from 'react';
 
-/** The floating tools card in the canvas's top-left corner (M1). Editors fill it. */
+/** The floating tools card in the canvas's top-left corner (M1). Editors fill it. It scrolls sideways when the canvas is narrower. */
 export function EditorToolbar({ children }: { children: ReactNode }): ReactElement {
   return (
     <div
       role="toolbar"
       aria-label="Editor tools"
-      data-canvas-chrome=""
-      className="absolute top-4 left-4 z-10 flex items-center gap-0.5 rounded-card border bg-panel p-1 shadow-float"
+      data-floating-bar="top"
+      className="absolute top-4 left-4 z-10 flex max-w-[calc(100%-32px)] items-center overflow-x-auto [scrollbar-width:none] *:shrink-0 gap-0.5 rounded-card border bg-panel p-1 shadow-float"
     >
       {children}
     </div>

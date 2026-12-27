@@ -29,7 +29,7 @@ export function ConflictDialogHost(): ReactElement | null {
   ) : null;
 }
 
-/** The project files in the diagrams panel, loaded once a folder is chosen. */
+/** The project files in the sidebar, loaded once a folder is chosen. */
 export function ProjectFilesHost(): ReactElement | null {
   const hasFolder: boolean = useProjectStore((state) => state.folder !== null);
   return hasFolder ? (

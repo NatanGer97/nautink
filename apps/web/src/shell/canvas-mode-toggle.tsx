@@ -15,7 +15,7 @@ import type { Diagram, DiagramView } from '@nautink/storage/records';
 import type { ReactElement } from 'react';
 
 const ITEM_CLASS: string =
-  'h-[26px] rounded-control px-3 text-muted-foreground hover:bg-transparent hover:text-foreground data-[state=on]:bg-panel data-[state=on]:text-foreground data-[state=on]:shadow-segment aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:text-muted-foreground';
+  'h-[26px] rounded-control px-3 max-md:h-11 text-muted-foreground hover:bg-transparent hover:text-foreground data-[state=on]:bg-panel data-[state=on]:text-foreground data-[state=on]:shadow-segment aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:text-muted-foreground';
 
 interface ViewItemProps {
   view: DiagramView;
@@ -47,7 +47,7 @@ function ViewItem({ view, reason }: ViewItemProps): ReactElement {
   );
 }
 
-/** Preview, Edit and Split for the open diagram (its saved `view`); M7 disables Edit and Split for code-only types. */
+/** View, Edit and Split for the open diagram (its saved `view`); M7 disables Edit and Split for code-only types. */
 export function CanvasModeToggle(): ReactElement {
   const diagram: Diagram | undefined = useActiveDiagram();
   const availability: ViewAvailability = viewAvailability(diagram?.code ?? '');

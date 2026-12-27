@@ -16,7 +16,7 @@ const EXPLAINED_ELSEWHERE: ReadonlySet<string> = new Set<string>([
   ]),
 ]);
 
-/** Says why the canvas is read-only (a syntax error), unless another bar already says so. */
+/** Says why the canvas is read-only (a syntax error), unless another bar already says so. Below the toolbar. */
 export function ReadOnlyBanner({ reason }: { reason: string | null }): ReactElement | null {
   if (reason === null || EXPLAINED_ELSEWHERE.has(reason)) {
     return null;
@@ -24,7 +24,8 @@ export function ReadOnlyBanner({ reason }: { reason: string | null }): ReactElem
   return (
     <p
       role="status"
-      className="absolute top-4 left-1/2 z-10 max-w-[min(420px,calc(100%-32px))] -translate-x-1/2 rounded-card border bg-panel px-3 py-1.5 text-center text-xs text-muted-foreground shadow-float"
+      data-floating-bar="top"
+      className="absolute top-16 w-max left-1/2 z-10 max-w-[min(420px,calc(100%-32px))] -translate-x-1/2 rounded-card border bg-panel px-3 py-1.5 text-center text-xs text-muted-foreground shadow-float"
     >
       {reason}
     </p>

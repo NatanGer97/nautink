@@ -1,7 +1,16 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-import { editCode, readCode, setReviewChanges, skipFirstRun, switchView } from './helpers.ts';
+import {
+  chooseFromNew,
+  editCode,
+  openHistory,
+  readCode,
+  setReviewChanges,
+  sidebar,
+  skipFirstRun,
+  switchView,
+} from './helpers.ts';
 
 import type { Locator, Page, Route } from '@playwright/test';
 
@@ -185,22 +194,22 @@ async function tabThrough(page: Page): Promise<FocusStop[]> {
 
 /** The workspace's main controls by the start of their name; the keyboard must reach each (PRD §9). */
 const MAIN_CONTROLS: readonly string[] = [
-  'Preview',
+  'View',
   'Code',
   'Undo',
   'Redo',
-  // The shortcut follows: "Search or run… Ctrl+K".
-  'Search or run…',
+  'Search or run a command',
   'Export',
+  'New',
+  'Collapse sidebar',
+  'Search diagrams',
   'Diagrams',
-  'Chat',
-  'History',
-  'Templates',
+  'Agent panel',
   'Settings',
   'New chat',
   'Message Claude',
   'Send',
-  'Resize chat',
+  'Resize right panel',
   'Zoom out',
   'Zoom in',
   'Fit to view',
@@ -243,27 +252,27 @@ for (const colorScheme of ['light', 'dark'] as const) {
         expect(missed, `Tab stops: ${names.join(' | ')}`).toEqual([]);
         expect(stops.filter((stop) => !stop.isRingShown)).toEqual([]);
         // The view switch is one tab stop; the arrows move inside it (roving focus).
-        await page.getByRole('radio', { name: 'Preview', exact: true }).focus();
+        await page.getByRole('radio', { name: 'View', exact: true }).focus();
         await page.keyboard.press('ArrowRight');
         await expect(page.getByRole('radio', { name: 'Edit', exact: true })).toBeFocused();
         await page.keyboard.press('ArrowRight');
         await expect(page.getByRole('radio', { name: 'Split', exact: true })).toBeFocused();
       });
 
-      test('workspace with the chat panel and a conversation', async ({ page }) => {
+      test('workspace with the agent panel and a conversation', async ({ page }) => {
         await openWorkspace(page);
         await setReviewChanges(page, false);
         await cannedChat(page, 'Diagrams read best when each box says one thing.');
         await page.getByLabel('Message Claude').fill('Any advice?');
         await page.getByLabel('Message Claude').press('ControlOrMeta+Enter');
-        const chat = page.getByRole('complementary', { name: 'Chat' });
+        const chat = page.getByRole('complementary', { name: 'Agent' });
         await expect(chat.getByText('each box says one thing')).toBeVisible(SLOW);
         await expectNoViolations(page);
       });
 
       test('history panel with a saved version', async ({ page }) => {
         await openWorkspace(page);
-        await page.getByRole('button', { name: 'History', exact: true }).click();
+        await openHistory(page);
         await page.keyboard.press('ControlOrMeta+s');
         const dialog = page.getByRole('dialog', { name: 'Save version' });
         await expect(dialog).toBeVisible();
@@ -275,12 +284,9 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await expectNoViolations(page);
       });
 
-      test('diagrams panel', async ({ page }) => {
+      test('sidebar', async ({ page }) => {
         await openWorkspace(page);
-        await page.getByRole('button', { name: 'Diagrams', exact: true }).click();
-        await expect(
-          page.getByRole('complementary', { name: 'Diagrams' }).getByRole('option'),
-        ).toHaveCount(1);
+        await expect(sidebar(page).getByRole('option')).toHaveCount(1);
         await expectNoViolations(page);
       });
 
@@ -301,7 +307,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
       test('templates gallery', async ({ page }) => {
         await openWorkspace(page);
-        await page.getByRole('button', { name: 'Templates' }).click();
+        await chooseFromNew(page, 'From a template…');
         const gallery = page.getByRole('dialog', { name: 'New diagram' });
         await expect(gallery.locator('[data-state="image"]').first()).toBeVisible(SLOW);
         await expectNoViolations(page);

@@ -1,5 +1,4 @@
-import { Rail } from './rail.tsx';
-import { StatusBar } from './status-bar.tsx';
+import { Sidebar } from './sidebar.tsx';
 import { TopBar } from './top-bar.tsx';
 import { NarrowWorkspace, WideWorkspace } from './workspace.tsx';
 import { FirstRunScreen } from '../first-run/first-run-screen.tsx';
@@ -9,20 +8,19 @@ import { useIsFocusMode } from '../preview/focus-mode.ts';
 
 import type { ReactElement } from 'react';
 
-/** The app frame from PRD §5: top bar, rail, workspace (or the first-run screen), status bar. */
+/** The app frame: the sidebar, then the top bar over the workspace (or the first-run screen). */
 export function AppShell(): ReactElement {
   const isNarrow: boolean = useMediaQuery(NARROW_QUERY);
   const isFirstRun: boolean = useIsFirstRun();
   const isFocusMode: boolean = useIsFocusMode();
   const workspace: ReactElement = isNarrow ? <NarrowWorkspace /> : <WideWorkspace />;
   return (
-    <div className="flex h-full flex-col">
-      <TopBar />
-      <div className="flex min-h-0 flex-1">
-        {isFocusMode ? null : <Rail />}
-        {isFirstRun ? <FirstRunScreen /> : workspace}
+    <div className="flex h-full">
+      {isFocusMode ? null : <Sidebar />}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <TopBar />
+        <div className="flex min-h-0 flex-1">{isFirstRun ? <FirstRunScreen /> : workspace}</div>
       </div>
-      <StatusBar />
     </div>
   );
 }

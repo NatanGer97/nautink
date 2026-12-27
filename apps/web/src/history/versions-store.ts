@@ -53,7 +53,7 @@ export async function loadVersions(db: NautinkDb, diagramId: string): Promise<vo
   }
 }
 
-/** How many versions the open diagram has, or `null` while they load. For the status bar. */
+/** How many versions the open diagram has, or `null` while they load. For the Details tab. */
 export function useVersionCount(): number | null {
   return useVersionsStore((state) => state.versions?.length ?? null);
 }

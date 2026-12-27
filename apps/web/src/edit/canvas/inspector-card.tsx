@@ -1,7 +1,10 @@
 import { Button } from '@nautink/ui/components/button';
 import { cn } from '@nautink/ui/lib/utils';
+import { createPortal } from 'react-dom';
 
-import type { ReactElement, ReactNode } from 'react';
+import { useDetailsHost } from './details-host-store.ts';
+
+import type { ReactElement, ReactNode, ReactPortal } from 'react';
 
 export interface InspectorCardProps {
   /** "Node", "2 nodes", "Link", "Group". */
@@ -13,24 +16,19 @@ export interface InspectorCardProps {
   children: ReactNode;
 }
 
-/**
- * The floating inspector in the canvas's top-right corner (M1): 248 px, tokens only. It stops above
- * the zoom bar under it (`preview/zoom-controls.tsx`: 16 px from the bottom, 72 px under 52rem,
- * about 38 px tall) and scrolls, so it never covers the zoom bar, however narrow the canvas is
- * (Split). Under 40rem it starts below the wrapped toolbar.
- */
+/** What is selected, drawn in the right panel's Details tab. Nothing while that tab is not shown. */
 export function InspectorCard({
   title,
   subtitle,
   isReadOnly,
   children,
-}: InspectorCardProps): ReactElement {
-  return (
-    <section
-      aria-label="Inspector"
-      data-canvas-chrome=""
-      className="absolute top-4 right-4 z-10 flex max-h-[calc(100%-82px)] w-[248px] flex-col gap-3.5 overflow-y-auto rounded-float border bg-panel p-3.5 shadow-float @max-[52rem]:max-h-[calc(100%-138px)] @max-[40rem]:top-[68px] @max-[40rem]:max-h-[calc(100%-190px)]"
-    >
+}: InspectorCardProps): ReactPortal | null {
+  const host: HTMLElement | null = useDetailsHost();
+  if (host === null) {
+    return null;
+  }
+  return createPortal(
+    <section aria-label="Inspector" className="flex flex-col gap-3.5 p-4">
       <header className="flex min-w-0 items-baseline justify-between gap-2">
         <h2 className="shrink-0 font-semibold">{title}</h2>
         {subtitle === undefined ? null : (
@@ -40,7 +38,8 @@ export function InspectorCard({
       <fieldset disabled={isReadOnly} className="flex min-w-0 flex-col gap-3.5">
         {children}
       </fieldset>
-    </section>
+    </section>,
+    host,
   );
 }
 

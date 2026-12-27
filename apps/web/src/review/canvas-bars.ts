@@ -17,16 +17,6 @@ export const CANVAS_PLACEMENTS: Readonly<Record<DiagramView, CanvasPlacement>> =
   split: 'split',
 };
 
-/**
- * Room the floating bar takes at the top of the canvas, by placement: its offset (`top-4`,
- * `top-16`, `top-26` in `review-bar.tsx`), its height (about 46 px) and a little air.
- */
-export const REVIEW_BAR_ROOM_PX: Readonly<Record<CanvasPlacement, number>> = {
-  canvas: 70,
-  editor: 118,
-  split: 158,
-};
-
 /** The open diagram's proposal bar over the canvas, and where; null while none shows there. */
 export function useCanvasReviewBar(): { proposal: Proposal; placement: CanvasPlacement } | null {
   const diagramId: string | null = useWorkspaceStore((state) => state.activeId);
@@ -43,17 +33,6 @@ export function useCanvasReviewBar(): { proposal: Proposal; placement: CanvasPla
   return { proposal, placement: CANVAS_PLACEMENTS[view ?? 'preview'] };
 }
 
-/**
- * The top inset a fit should keep free: the room of the bar floating at the top of the canvas,
- * Claude's proposal bar or, while Claude works, the "Claude is editing" pill in the same place.
- */
-export function useReviewBarRoom(): number {
-  const placement: CanvasPlacement | undefined = useCanvasReviewBar()?.placement;
-  const workingPlacement: CanvasPlacement | undefined = useWorkingPillPlacement();
-  const shown: CanvasPlacement | undefined = placement ?? workingPlacement;
-  return shown === undefined ? 0 : REVIEW_BAR_ROOM_PX[shown];
-}
-
 /** Where the "Claude is editing" pill floats, or undefined while it is hidden. */
 function useWorkingPillPlacement(): CanvasPlacement | undefined {
   const diagramId: string | null = useWorkspaceStore((state) => state.activeId);
@@ -63,4 +42,11 @@ function useWorkingPillPlacement(): CanvasPlacement | undefined {
   const isWorking: boolean = useClaudeActivity(diagramId) !== null;
   const isViewingVersion: boolean = useViewedVersion() !== null;
   return isWorking && !isViewingVersion ? CANVAS_PLACEMENTS[view ?? 'preview'] : undefined;
+}
+
+/** True while a bar floats at the top of the canvas: the proposal bar, or the working pill before it. */
+export function useIsTopBarShown(): boolean {
+  const isReviewBarShown: boolean = useCanvasReviewBar() !== null;
+  const isPillShown: boolean = useWorkingPillPlacement() !== undefined;
+  return isReviewBarShown || isPillShown;
 }

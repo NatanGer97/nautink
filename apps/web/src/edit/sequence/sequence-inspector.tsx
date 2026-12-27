@@ -52,7 +52,7 @@ function ItemsPanel({
 }
 
 /**
- * The floating inspector (M1), shown only while something is selected: one or several participants, a box,
+ * The inspector (M1), shown only while something is selected: one or several participants, a box,
  * one row of any kind, or several rows (v1's Inspector). Its fields write labelled undo steps.
  */
 export function SequenceInspector({

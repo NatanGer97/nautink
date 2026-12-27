@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { readCode, replaceCodeInEditor, skipFirstRun } from './helpers.ts';
+import { openHistory, readCode, replaceCodeInEditor, skipFirstRun } from './helpers.ts';
 
 test.beforeEach(async ({ context }) => {
   await skipFirstRun(context);
@@ -9,7 +9,7 @@ test.beforeEach(async ({ context }) => {
 test('saves a version with ⌘S, restores it, and undoes the restore', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('group', { name: 'Diagram preview' })).toBeVisible();
-  await page.getByRole('button', { name: 'History', exact: true }).click();
+  await openHistory(page);
   const panel = page.getByRole('complementary', { name: 'History' });
   await replaceCodeInEditor(page, 'flowchart TD\n  A --> B\n');
   await page.keyboard.press('ControlOrMeta+s');

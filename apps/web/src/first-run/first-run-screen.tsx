@@ -52,12 +52,12 @@ function startCards(name: string): readonly StartCard[] {
   ];
 }
 
-/** While the screen shows no panel is open; opening one from the rail leaves the screen. */
+/** While the screen shows no panel is open; opening the right one leaves the screen. */
 function useLeaveOnPanel(): void {
   useEffect(() => {
-    useUiStore.getState().setActivePanel(null);
+    useUiStore.getState().setRightPanel(null);
     return useUiStore.subscribe((state: UiState, previous: UiState) => {
-      if (state.activePanel !== null && state.activePanel !== previous.activePanel) {
+      if (state.rightPanel !== null && state.rightPanel !== previous.rightPanel) {
         finishFirstRun();
       }
     });

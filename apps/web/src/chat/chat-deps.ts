@@ -22,7 +22,7 @@ export interface ChatDeps {
   agent: () => AgentId;
   /** The model to ask for; `null` is the agent CLI's default. */
   model: () => string | null;
-  /** True when the chat panel shows the reply, so an error needs no extra notice. */
+  /** True when the agent panel shows the reply, so an error needs no extra notice. */
   isChatOpen: () => boolean;
   notifyError: (message: string) => void;
   /** True when a turn should end in a proposal to accept or reject (PRD §4.2). */
@@ -40,7 +40,7 @@ export function defaultChatDeps(): ChatDeps {
     workspace: useWorkspaceStore.getState,
     agent: () => useUiStore.getState().agent,
     model: () => useUiStore.getState().defaultModel,
-    isChatOpen: () => useUiStore.getState().activePanel === 'chat',
+    isChatOpen: () => useUiStore.getState().rightPanel === 'agent',
     notifyError: (message: string): void => {
       toast.error(message, { duration: ERROR_TOAST_MS });
     },

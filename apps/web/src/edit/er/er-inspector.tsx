@@ -281,7 +281,7 @@ function ManyInspector({
   );
 }
 
-/** The floating inspector (M1) for what is selected: an entity, a relationship, a group or several items. */
+/** The inspector (M1) for what is selected: an entity, a relationship, a group or several items. */
 export function ErInspector({
   model,
   selection,

@@ -3,7 +3,7 @@ import { create } from 'zustand';
 
 import type { StoreApi, UseBoundStore } from 'zustand';
 
-/** Focus mode hides the rail, the side panel and the code drawer (v1's fullscreen preview). */
+/** Focus mode hides the sidebar, the right panel and the code drawer (v1's fullscreen preview). */
 export interface FocusModeState {
   isFocusMode: boolean;
   setFocusMode: (isOn: boolean) => void;
@@ -23,7 +23,7 @@ export const useFocusModeStore: UseBoundStore<StoreApi<FocusModeState>> = create
   }),
 );
 
-/** True while focus mode hides the rail and the panels. */
+/** True while focus mode hides the sidebar and the panels. */
 export function useIsFocusMode(): boolean {
   return useFocusModeStore((state) => state.isFocusMode);
 }

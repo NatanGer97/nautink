@@ -375,7 +375,7 @@ function ItemInspector({ id, ...shared }: Shared & { id: string }): ReactElement
   );
 }
 
-/** The floating inspector (M1, v1's `Inspector`) for what is selected; nothing when nothing is. */
+/** The inspector (M1, v1's `Inspector`) for what is selected; nothing when nothing is. */
 export function StateInspector({
   shouldFocusEdgeLabel,
   ...shared

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { skipFirstRun, readCode } from './helpers.ts';
+import { chooseFromNew, readCode, sidebar, skipFirstRun } from './helpers.ts';
 
 test.beforeEach(async ({ context }) => {
   await skipFirstRun(context);
@@ -9,7 +9,7 @@ test.beforeEach(async ({ context }) => {
 test('creates a diagram from a template in the gallery', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('group', { name: 'Diagram preview' })).toBeVisible();
-  await page.getByRole('button', { name: 'Templates' }).click();
+  await chooseFromNew(page, 'From a template…');
   const gallery = page.getByRole('dialog', { name: 'New diagram' });
   await gallery.getByRole('button', { name: /^Charts/ }).click();
   await expect(gallery.getByRole('article')).toHaveCount(2);
@@ -20,8 +20,5 @@ test('creates a diagram from a template in the gallery', async ({ page }) => {
   await expect(
     page.getByRole('banner').getByRole('button', { name: 'Traffic sources' }),
   ).toBeVisible();
-  await page.getByRole('button', { name: 'Diagrams', exact: true }).click();
-  await expect(
-    page.getByRole('complementary', { name: 'Diagrams' }).getByRole('option'),
-  ).toHaveCount(2);
+  await expect(sidebar(page).getByRole('option')).toHaveCount(2);
 });

@@ -77,7 +77,7 @@ export function DiagramList(props: DiagramListProps): ReactElement {
       aria-label="Diagrams"
       tabIndex={0}
       aria-activedescendant={cursorId === null ? undefined : rowDomId(cursorId)}
-      className="group/list flex min-h-0 flex-1 flex-col gap-0.5 overflow-auto px-2 pt-1 pb-3 outline-none"
+      className="group/list flex min-h-0 flex-1 flex-col gap-0.5 overflow-auto px-2 pt-1 pb-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
       onKeyDown={onKeyDown}
       onFocus={onFocus}
     >

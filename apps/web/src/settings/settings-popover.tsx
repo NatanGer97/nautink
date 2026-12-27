@@ -1,7 +1,7 @@
 import { Popover, PopoverContent, PopoverTrigger } from '@nautink/ui/components/popover';
 import { IconButton } from '@nautink/ui/icon-button';
 import { X } from 'lucide-react';
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 
 import { useConnectionStatus } from './use-connection-status.ts';
 import { focusOverlayContainer } from '../shell/focus-overlay.ts';
@@ -16,18 +16,36 @@ const LazySettingsFields: ComponentType<{ connection: ConnectionCheck }> = lazy(
 }));
 
 export interface SettingsPopoverProps {
-  /** The rail's Settings button, which the popover opens from. */
+  /** The sidebar's Settings button, which the popover opens from. */
   children: ReactNode;
+}
+
+/**
+ * False until the frame after the button appeared. Opened from elsewhere on a phone, the button
+ * arrives with the sidebar sheet, which takes the focus as it opens and would dismiss the popover.
+ */
+function useIsButtonSettled(): boolean {
+  const [isSettled, setIsSettled] = useState<boolean>(false);
+  useEffect(() => {
+    const frame: number = requestAnimationFrame(() => {
+      setIsSettled(true);
+    });
+    return (): void => {
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+  return isSettled;
 }
 
 /** Settings (M8): appearance, agent, default model, change review, CLI connection, codebase and backup. */
 export function SettingsPopover({ children }: SettingsPopoverProps): ReactElement {
   const isOpen: boolean = useUiStore((state) => state.isSettingsOpen);
   const setOpen: (isOpen: boolean) => void = useUiStore((state) => state.setSettingsOpen);
+  const isSettled: boolean = useIsButtonSettled();
   const agent: AgentId = useUiStore((state) => state.agent);
   const connection: ConnectionCheck = useConnectionStatus(isOpen, agent);
   return (
-    <Popover open={isOpen} onOpenChange={setOpen}>
+    <Popover open={isOpen && isSettled} onOpenChange={setOpen}>
       <PopoverTrigger asChild>{children}</PopoverTrigger>
       <PopoverContent
         side="right"

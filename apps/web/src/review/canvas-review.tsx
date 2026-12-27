@@ -1,4 +1,4 @@
-import { useCanvasReviewBar } from './review-bar-room.ts';
+import { useCanvasReviewBar } from './canvas-bars.ts';
 import { ReviewBar } from './review-bar.tsx';
 import { useReviewKeys } from './use-review-keys.ts';
 import { useWorkspaceStore } from '../workspace/use-workspace.ts';

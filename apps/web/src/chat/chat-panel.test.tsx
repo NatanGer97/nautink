@@ -79,7 +79,7 @@ async function sendFromComposer(
 }
 
 function chatPanel(): HTMLElement {
-  return screen.getByRole('complementary', { name: 'Chat' });
+  return screen.getByRole('complementary', { name: 'Agent' });
 }
 
 describe('chat panel', () => {
@@ -335,7 +335,7 @@ describe('a Codex chat', () => {
 
 describe('sending from elsewhere', () => {
   it('sends from the floating prompt bar while the chat is closed', async () => {
-    useUiStore.getState().setActivePanel(null);
+    useUiStore.getState().setRightPanel(null);
     replies.push(() => eventsResponse(replyEvents(fenced(VALID))));
     const user = await renderApp();
     const input = screen.getByLabelText('Ask Claude to change this diagram');

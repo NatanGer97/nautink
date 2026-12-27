@@ -35,7 +35,7 @@ afterEach(() => {
 });
 
 describe('codebase setting', () => {
-  it('chooses a folder, shows server errors inline, badges the top bar and clears', async () => {
+  it('chooses a folder, shows server errors inline, badges the sidebar and clears', async () => {
     useUiStore.getState().setSettingsOpen(true);
     const user = userEvent.setup();
     render(<App />);
@@ -55,11 +55,11 @@ describe('codebase setting', () => {
     await user.click(within(settings).getByRole('button', { name: 'Save' }));
     expect(await within(settings).findByText('/Users/me/code/shop')).toBeTruthy();
     expect(within(settings).queryByRole('alert')).toBeNull();
-    const banner = screen.getByRole('banner');
-    expect(within(banner).getByRole('button', { name: 'Codebase: shop' })).toBeTruthy();
+    const sidebar = screen.getByRole('navigation', { name: 'Main' });
+    expect(within(sidebar).getByRole('button', { name: 'Codebase: shop' })).toBeTruthy();
     await user.click(within(settings).getByRole('button', { name: 'Clear' }));
     expect(await within(settings).findByText('None')).toBeTruthy();
-    expect(within(banner).queryByRole('button', { name: /^Codebase/ })).toBeNull();
+    expect(within(sidebar).queryByRole('button', { name: /^Codebase/ })).toBeNull();
   });
 
   it('shows the folder the server already has, and cancels an edit', async () => {

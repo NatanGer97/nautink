@@ -1,5 +1,6 @@
 import { Button } from '@nautink/ui/components/button';
 import { IconButton } from '@nautink/ui/icon-button';
+import { cn } from '@nautink/ui/lib/utils';
 import { X } from 'lucide-react';
 import { useEffect } from 'react';
 
@@ -29,25 +30,36 @@ function useBackOnEscape(): void {
 export interface ViewedVersionBarProps {
   version: Version;
   currentCode: string;
+  /** In Edit the bar sits below the editor's toolbar. */
+  isBelowToolbar?: boolean;
 }
 
 /**
  * Floats over the canvas while the history panel shows an older version on it (M5): what is on
  * view, "Compare with current", "Restore this version", and a way back to the current code.
  */
-export function ViewedVersionBar({ version, currentCode }: ViewedVersionBarProps): ReactElement {
+export function ViewedVersionBar({
+  version,
+  currentCode,
+  isBelowToolbar = false,
+}: ViewedVersionBarProps): ReactElement {
   const isCompareOpen: boolean = useViewedVersionStore((state) => state.isCompareOpen);
   useBackOnEscape();
   const isCurrent: boolean = version.code === currentCode;
   return (
     <section
       aria-label="Viewed version"
-      className="absolute top-4 left-1/2 flex max-w-[calc(100%-32px)] -translate-x-1/2 items-center gap-2 rounded-float border bg-panel py-1.5 pr-1.5 pl-3 shadow-float"
+      data-floating-bar="top"
+      className={cn(
+        'absolute left-1/2 flex w-max max-w-[calc(100%-32px)] -translate-x-1/2 flex-wrap items-center gap-x-2 gap-y-1.5 rounded-float border bg-panel py-1.5 pr-1.5 pl-3 shadow-float',
+        isBelowToolbar ? 'top-16' : 'top-4',
+      )}
     >
       <p className="min-w-0 truncate" aria-live="polite">
         <span className="text-muted-foreground">Viewing</span> {clockTime(version.createdAt)} ·{' '}
         {versionText(version)}
       </p>
+      <span className="shrink-0 text-xs text-muted-foreground">Read-only</span>
       <Button
         variant="outline"
         size="sm"

@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { selectActiveDiagram, useWorkspaceStore } from './use-workspace.ts';
+import { chooseFromTitle } from '../../tests/title-menu.ts';
 import { App } from '../app.tsx';
 
 beforeEach(() => {
@@ -24,28 +25,25 @@ async function renderLoadedApp(): Promise<ReturnType<typeof userEvent.setup>> {
 }
 
 describe('workspace in the shell', () => {
-  it('shows the open diagram in the canvas, top bar and status bar', async () => {
+  it('shows the open diagram in the canvas and top bar', async () => {
     await renderLoadedApp();
     expect(selectActiveDiagram(useWorkspaceStore.getState())?.code).toBe('flowchart TD\n');
     const banner = screen.getByRole('banner');
     expect(within(banner).getByRole('button', { name: /^Flowchart · / })).toBeTruthy();
     expect(within(banner).getByText('Saved')).toBeTruthy();
-    const footer = screen.getByRole('contentinfo');
-    expect(footer.textContent).toContain('Flowchart');
-    expect(footer.textContent).toContain('1 line');
     expect(document.title).toMatch(/^Flowchart · .* · Nautink$/);
   });
 
   it('renames the diagram from the top bar title', async () => {
     const user = await renderLoadedApp();
     const banner = screen.getByRole('banner');
-    await user.click(within(banner).getByRole('button', { name: /^Flowchart · / }));
+    await chooseFromTitle(user, { title: /^Flowchart · /, item: 'Rename' });
     await user.keyboard('Checkout flow{Enter}');
     expect(within(banner).getByRole('button', { name: 'Checkout flow' })).toBeTruthy();
-    await user.click(within(banner).getByRole('button', { name: 'Checkout flow' }));
+    await chooseFromTitle(user, { title: 'Checkout flow', item: 'Rename' });
     await user.keyboard('Other{Escape}');
     expect(within(banner).getByRole('button', { name: 'Checkout flow' })).toBeTruthy();
-    await user.click(within(banner).getByRole('button', { name: 'Checkout flow' }));
+    await chooseFromTitle(user, { title: 'Checkout flow', item: 'Rename' });
     await user.clear(within(banner).getByLabelText('Diagram title'));
     await user.tab();
     expect(within(banner).getByRole('button', { name: 'Checkout flow' })).toBeTruthy();
@@ -53,17 +51,16 @@ describe('workspace in the shell', () => {
 
   it('shows the save state as changes are written', async () => {
     await renderLoadedApp();
-    const footer = screen.getByRole('contentinfo');
+    const banner = screen.getByRole('banner');
     useWorkspaceStore.getState().applyEdit('flowchart LR\n  a --> b\n', {
       label: 'Pasted code',
       source: 'code',
     });
-    expect(await within(footer).findByText('Saving…')).toBeTruthy();
-    expect(footer.textContent).toContain('2 lines');
+    expect(await within(banner).findByText('Saving…')).toBeTruthy();
     await waitFor(() => {
-      expect(within(footer).getByText('Saved')).toBeTruthy();
+      expect(within(banner).getByText('Saved')).toBeTruthy();
     });
     useWorkspaceStore.setState({ saveState: 'error' });
-    expect(await within(footer).findByText('Not saved')).toBeTruthy();
+    expect(await within(banner).findByText('Not saved')).toBeTruthy();
   });
 });

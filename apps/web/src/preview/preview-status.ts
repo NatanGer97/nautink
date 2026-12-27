@@ -57,7 +57,7 @@ export interface PreviewStatusState extends PreviewStatus {
   reset: () => void;
 }
 
-/** The preview's status, written by the preview canvas and read by the status bar, export, code. */
+/** The preview's status, written by the preview canvas and read by the top bar, Details, export, code. */
 export const usePreviewStatusStore: UseBoundStore<StoreApi<PreviewStatusState>> =
   create<PreviewStatusState>()((set) => ({
     ...INITIAL_PREVIEW_STATUS,

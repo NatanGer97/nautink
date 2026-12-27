@@ -54,7 +54,7 @@ export function DiagramSearchBox({
         value={query}
         placeholder="Search titles and content"
         autoComplete="off"
-        className="h-8 bg-subtle"
+        className="h-8 bg-subtle focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid"
         onChange={(event) => {
           onQueryChange(event.target.value);
         }}

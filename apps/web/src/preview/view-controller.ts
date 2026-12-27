@@ -33,7 +33,7 @@ export class ViewController {
   private isFollowing: boolean = true;
   private viewport: Size = { width: 0, height: 0 };
   private content: Size = { width: 0, height: 0 };
-  private insets: FitInsets = NO_INSETS;
+  private measureInsets: () => FitInsets = () => NO_INSETS;
   private drag: Drag | null = null;
   private readonly listeners: Set<() => void> = new Set<() => void>();
 
@@ -47,7 +47,7 @@ export class ViewController {
   /** Fits now and follows the diagram from here on. */
   fit = (): void => {
     this.isFollowing = true;
-    this.publish(fitView(this.content, this.viewport, this.insets));
+    this.publish(fitView(this.content, this.viewport, this.measureInsets()));
   };
 
   /** A different diagram: fit it once it has a size. */
@@ -60,10 +60,9 @@ export class ViewController {
     this.refit();
   }
 
-  /** Room to keep free at the top and bottom (the floating bars); refits while following. */
-  setInsets(insets: FitInsets): void {
-    this.insets = insets;
-    this.refit();
+  /** Where each fit reads the room to keep free (the floating bars). */
+  setInsetsSource(measure: () => FitInsets): void {
+    this.measureInsets = measure;
   }
 
   setContent(size: Size): void {
@@ -111,9 +110,10 @@ export class ViewController {
     return drag === null || drag.isMoved ? null : drag.target;
   }
 
-  private refit(): void {
+  /** Fits again while following, after the diagram, the window or a floating bar changed. */
+  refit(): void {
     if (this.isFollowing) {
-      this.publish(fitView(this.content, this.viewport, this.insets));
+      this.publish(fitView(this.content, this.viewport, this.measureInsets()));
     }
   }
 

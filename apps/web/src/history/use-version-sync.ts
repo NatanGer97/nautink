@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { changedDiagramId, loadVersions, VERSIONS_CHANGED_EVENT } from './versions-store.ts';
 import { viewVersion } from './viewed-version.ts';
 import { showError } from '../lib/notices.ts';
+import { useUiStore } from '../state/ui-store.ts';
 import { errorMessage } from '../workspace/store/workspace-context.ts';
 import { useWorkspaceStore } from '../workspace/use-workspace.ts';
 
@@ -30,16 +31,23 @@ function listenForChanges(): () => void {
 
 /**
  * Keeps the versions store on the open diagram: reloads when another diagram opens and when
- * `nautink:versions-changed` names the open one. Opening another diagram stops viewing a version.
+ * `nautink:versions-changed` names the open one. Opening another diagram, or closing the history,
+ * stops viewing a version.
  */
 export function useVersionSync(): void {
   const activeId: string | null = useWorkspaceStore((state) => state.activeId);
   const isReady: boolean = useWorkspaceStore((state) => state.status === 'ready');
+  const isHistoryOpen: boolean = useUiStore((state) => state.rightPanel === 'history');
   useEffect(() => {
     viewVersion(null);
     if (isReady && activeId !== null) {
       void refresh(activeId);
     }
   }, [activeId, isReady]);
+  useEffect(() => {
+    if (!isHistoryOpen) {
+      viewVersion(null);
+    }
+  }, [isHistoryOpen]);
   useEffect(listenForChanges, []);
 }

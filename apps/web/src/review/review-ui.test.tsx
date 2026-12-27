@@ -55,7 +55,7 @@ function fenced(code: string): string {
 const code = (): string | undefined => selectActiveDiagram(useWorkspaceStore.getState())?.code;
 
 function chatPanel(): HTMLElement {
-  return screen.getByRole('complementary', { name: 'Chat' });
+  return screen.getByRole('complementary', { name: 'Agent' });
 }
 
 async function renderAndSend(reply: string): Promise<ReturnType<typeof userEvent.setup>> {

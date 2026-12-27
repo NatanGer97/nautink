@@ -3,6 +3,7 @@ import { FileText, Pin } from 'lucide-react';
 
 import { DiagramRowMenu } from './diagram-row-menu.tsx';
 import { MatchSnippet } from './match-snippet.tsx';
+import { useOpenProposal } from '../../review/use-review.ts';
 import { relativeTime } from '../relative-time.ts';
 import { displayTitle } from '../text.ts';
 import { InlineRenameInput } from '../title/inline-rename-input.tsx';
@@ -30,7 +31,13 @@ export interface DiagramRowProps {
   onMenuClosed: () => void;
 }
 
-function rowLabel(hit: SearchHit, now: number): string {
+interface RowLabelInput {
+  hit: SearchHit;
+  now: number;
+  isWaiting: boolean;
+}
+
+function rowLabel({ hit, now, isWaiting }: RowLabelInput): string {
   const { diagram } = hit;
   const parts: string[] = [
     displayTitle(diagram.title),
@@ -38,7 +45,24 @@ function rowLabel(hit: SearchHit, now: number): string {
     relativeTime(diagram.updatedAt, now),
     ...(diagram.file === undefined ? [] : [`in ${diagram.file.path}`]),
   ];
-  return [...parts, ...(diagram.pinned ? ['pinned'] : [])].join(', ');
+  if (diagram.pinned) {
+    parts.push('pinned');
+  }
+  if (isWaiting) {
+    parts.push('change waiting for review');
+  }
+  return parts.join(', ');
+}
+
+/** Marks a diagram whose proposal waits for review; the row's label says it in words. */
+function WaitingDot(): ReactElement {
+  return (
+    <span
+      aria-hidden="true"
+      title="Change waiting for review"
+      className="size-2 shrink-0 rounded-full bg-accent-ink"
+    />
+  );
 }
 
 /** One diagram in the list: title, type badge, relative time, pin, search snippet and ⋯ menu. */
@@ -46,6 +70,7 @@ export function DiagramRow(props: DiagramRowProps): ReactElement {
   const { hit, now, isActive, isCursor, isRenaming } = props;
   const { diagram } = hit;
   const title: string = displayTitle(diagram.title);
+  const isWaiting: boolean = useOpenProposal(diagram.id) !== undefined;
   return (
     // The list owns the keyboard (aria-activedescendant listbox): arrows, Enter and F2 are handled
     // on it, so the row itself only needs the pointer handlers.
@@ -55,7 +80,7 @@ export function DiagramRow(props: DiagramRowProps): ReactElement {
       role="option"
       tabIndex={-1}
       aria-selected={isActive}
-      aria-label={rowLabel(hit, now)}
+      aria-label={rowLabel({ hit, now, isWaiting })}
       data-cursor={isCursor}
       className="group/row flex cursor-pointer items-center gap-2 rounded-track p-2 outline-none hover:bg-muted/60 aria-selected:bg-muted group-focus-within/list:data-[cursor=true]:ring-2 group-focus-within/list:data-[cursor=true]:ring-ring/60"
       onClick={props.onOpen}
@@ -91,6 +116,7 @@ export function DiagramRow(props: DiagramRowProps): ReactElement {
         </span>
         {hit.matchedIn === 'content' ? <MatchSnippet match={hit.match} /> : null}
       </span>
+      {isWaiting ? <WaitingDot /> : null}
       {diagram.pinned ? <Pin aria-hidden="true" className="size-3.5 shrink-0 text-faint" /> : null}
       <DiagramRowMenu
         diagram={diagram}

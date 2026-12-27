@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 
 import { InlineRenameInput } from './inline-rename-input.tsx';
 import { SAVE_STATE_LABELS } from './save-state-label.ts';
+import { TitleMenu } from './title-menu.tsx';
 import { displayTitle } from '../text.ts';
 import { useActiveDiagram, useSaveState, useWorkspaceStore } from '../use-workspace.ts';
 
@@ -22,8 +23,7 @@ function useTitleRenameRequest(isLoaded: boolean, setEditing: (isEditing: boolea
 }
 
 /**
- * The open diagram's title in the top bar; click it (or run ⌘K "Rename diagram") to rename it in
- * place. Also names the browser tab.
+ * The open diagram's title in the top bar and its menu. Rename (there or in ⌘K) edits it in place. Also names the browser tab.
  */
 export function DiagramTitle(): ReactElement {
   const diagram: Diagram | undefined = useActiveDiagram();
@@ -37,14 +37,14 @@ export function DiagramTitle(): ReactElement {
   }, [title]);
   useTitleRenameRequest(diagram !== undefined, setEditing);
   if (diagram === undefined) {
-    return <span className="truncate text-muted-foreground max-md:hidden">Loading…</span>;
+    return <span className="truncate text-muted-foreground">Loading…</span>;
   }
   if (isEditing) {
     return (
       <InlineRenameInput
         initialValue={diagram.title}
         label="Diagram title"
-        className="w-56 max-md:hidden"
+        className="w-56 min-w-0 shrink"
         onCommit={(next) => {
           renameDiagram(diagram.id, next);
           setEditing(false);
@@ -56,25 +56,26 @@ export function DiagramTitle(): ReactElement {
     );
   }
   return (
-    <button
-      type="button"
-      title="Rename"
-      className="h-7 min-w-0 truncate rounded-control px-1.5 font-medium hover:bg-muted max-md:hidden"
-      onClick={() => {
+    <TitleMenu
+      diagramId={diagram.id}
+      title={title}
+      onRename={() => {
         setEditing(true);
       }}
-    >
-      {title}
-    </button>
+    />
   );
 }
 
-/** "Saved", "Saving…" or "Not saved", for the top bar and the status bar. */
-export function SaveStatus({ className }: { className?: string }): ReactElement {
+/** "Saved", "Saving…" or "Not saved" in the top bar. A phone has room only for "Not saved". */
+export function SaveStatus(): ReactElement {
   const saveState: SaveState = useSaveState();
+  const isError: boolean = saveState === 'error';
   return (
     <span
-      className={cn(saveState === 'error' ? 'text-destructive' : undefined, className)}
+      className={cn(
+        'shrink-0 text-xs',
+        isError ? 'text-destructive' : 'text-muted-foreground max-md:hidden',
+      )}
       title="Diagrams are saved in this browser"
     >
       {SAVE_STATE_LABELS[saveState]}

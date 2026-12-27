@@ -209,10 +209,13 @@ export function ExportMenu(): ReactElement {
         <Button
           variant="outline"
           size="sm"
-          className={cn(OUTLINE_BUTTON_CLASS, 'aria-expanded:bg-muted')}
+          className={cn(
+            OUTLINE_BUTTON_CLASS,
+            'aria-expanded:bg-muted max-md:size-11 max-md:border-transparent',
+          )}
         >
           <Upload aria-hidden="true" />
-          Export
+          <span className="max-md:sr-only">Export</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-[300px] rounded-float p-1.5 shadow-menu">

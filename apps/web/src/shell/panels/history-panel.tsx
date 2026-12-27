@@ -1,6 +1,5 @@
 import { Button } from '@nautink/ui/components/button';
 import { Kbd } from '@nautink/ui/components/kbd';
-import { useEffect } from 'react';
 
 import { EmptyState } from './empty-state.tsx';
 import { PanelHeader } from './panel-header.tsx';
@@ -9,7 +8,7 @@ import { openSaveVersionDialog } from '../../history/save-version-dialog-store.t
 import { VersionDetail } from '../../history/version-detail.tsx';
 import { VersionList } from '../../history/version-list.tsx';
 import { useVersionsStore, versionCountLabel } from '../../history/versions-store.ts';
-import { useViewedVersion, viewVersion } from '../../history/viewed-version.ts';
+import { useViewedVersion } from '../../history/viewed-version.ts';
 import { SHORTCUTS, shortcutLabel } from '../../lib/shortcuts.ts';
 import { useActiveDiagram } from '../../workspace/use-workspace.ts';
 import { OUTLINE_BUTTON_CLASS } from '../button-styles.ts';
@@ -74,16 +73,11 @@ function HistoryBody({
 export function HistoryPanel(): ReactElement {
   const versions: readonly Version[] | null = useVersionsStore((state) => state.versions);
   const diagram: Diagram | undefined = useActiveDiagram();
-  useEffect(
-    () => (): void => {
-      viewVersion(null);
-    },
-    [],
-  );
   return (
     <>
       <PanelHeader
         title="History"
+        hasBack
         subtitle={subtitle(versions)}
         actions={<SaveVersionButton isDisabled={diagram === undefined} />}
       />

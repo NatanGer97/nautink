@@ -47,15 +47,15 @@ Every row must ship in v2.0. "Change" notes where behavior intentionally differs
 
 | v1 feature | v1 reference | v2 location | Change |
 |---|---|---|---|
-| Chat with streaming replies, stop, new chat | `src/Chat.jsx`, `src/App.jsx` (`send`), `src/api.js` | Chat panel, left of canvas (M1, M2) | Reply text may stream into the canvas as a live build (§4.3) |
+| Chat with streaming replies, stop, new chat | `src/Chat.jsx`, `src/App.jsx` (`send`), `src/api.js` | Agent tab of the right panel | Reply text may stream into the canvas as a live build (§4.3) |
 | Claude via local CLI, session resume, lean flags | `server/index.js` (`claudeArgs`, `--resume`, `--setting-sources project`, `--strict-mcp-config`) | Same server bridge, ported to TypeScript (§7.4); loads no settings (`--setting-sources ""`), so a chosen codebase's hooks and `CLAUDE.md` never apply | Codex CLI as a second agent, picked in Settings (ADR-002) |
 | System prompt (shapes, icon packs, UML guidance) | `server/index.js` `SYSTEM_PROMPT` | Same, versioned in `server/prompt.ts` | Add selection and review context (§4) |
 | Auto-fix retry loop (2 retries on parse error) | `src/App.jsx` (`MAX_AUTO_FIX`, `validate`) | Same | Retries merge into one undo step (as v1) |
-| "Ask Claude to fix" on parse error | `src/App.jsx` pane header button | Status bar error + inline action in code drawer | None |
+| "Ask Claude to fix" on parse error | `src/App.jsx` pane header button | "Invalid" badge in the top bar + inline action in code drawer | None |
 | Quick-action chips (per diagram type) | `src/Chat.jsx` `COMMON_ACTIONS`, `TYPE_ACTIONS` | Under each Claude reply (M1) and in the prompt bar | Shown after replies, not only above the composer |
 | Per-message Diff and Restore | `src/Chat.jsx` `Message`, `src/DiffView.jsx` | Change card in the reply: "Diff", "Undo" (M1) | Restore lives in History |
-| Model picker (default, Opus, Sonnet, Haiku) | `src/App.jsx` header select | Chat header chip + Settings default (M1, M8) | None |
-| Repo-aware mode (`REPO_DIR`, Read/Grep/Glob) | `server/index.js` | Settings: "Codebase Claude can read" (M8); repo badge in top bar | Folder chosen in UI, not only by env var |
+| Model picker (default, Opus, Sonnet, Haiku) | `src/App.jsx` header select | Message box + Settings default (M8) | None |
+| Repo-aware mode (`REPO_DIR`, Read/Grep/Glob) | `server/index.js` | Settings: "Codebase Claude can read" (M8); codebase badge in the sidebar | Folder chosen in UI, not only by env var |
 | Tool steps ("Read file…") | `src/Chat.jsx` `tools` | Steps list in the reply (M2) | None |
 | ⌘/ focus chat | `src/App.jsx` keydown | Same | None |
 
@@ -72,12 +72,12 @@ Every row must ship in v2.0. "Change" notes where behavior intentionally differs
 
 | v1 feature | v1 reference | v2 location | Change |
 |---|---|---|---|
-| Mermaid render, pan, zoom, fit | `src/Preview.jsx` | Canvas in **Preview** mode (M1) | Same render queue |
+| Mermaid render, pan, zoom, fit | `src/Preview.jsx` | Canvas in **View** mode (M1) | Same render queue |
 | Serialized render queue | `src/renderQueue.js` | Same | None |
-| Click a shape → jump to its code line | `src/locate.js`, `src/Preview.jsx` | Preview mode and Split's preview half (M4) | Also selects the node on the canvas in Split |
-| Fullscreen preview | `src/App.jsx` `fullscreen` | Focus mode: hide rail and panels | None |
+| Click a shape → jump to its code line | `src/locate.js`, `src/Preview.jsx` | View mode and Split's render half (M4) | Also selects the node on the canvas in Split |
+| Fullscreen preview | `src/App.jsx` `fullscreen` | Focus mode: hide the sidebar and panels | None |
 | Icon packs registered for Mermaid | `src/visual/icons.js` `mermaidIconPacks` | Same | None |
-| Code and Visual tabs | `src/App.jsx` tabs | **Preview / Edit / Split** switch in top bar (M1, M4) | Split = visual editor beside the real render (decision §11) |
+| Code and Visual tabs | `src/App.jsx` tabs | **View / Edit / Split** switch in top bar (M1, M4) | Split = visual editor beside the real render (decision §11) |
 | Type chooser for empty diagram | `src/visual/VisualEditor.jsx` `Chooser` | First-run screen (M8) and New gallery (M6) | None |
 
 ### 3.4 Visual editors (Edit mode)
@@ -93,7 +93,7 @@ The five editors and their contract port as-is (logic in TypeScript, new UI chro
 | Sequence editor | `src/visual/sequence/*` | Same |
 | ER editor | `src/visual/er/*` | Same |
 | State editor | `src/visual/state/*` | Same |
-| Inspector per editor | `src/visual/*/Inspector.jsx` | Floating inspector card (M1) |
+| Inspector per editor | `src/visual/*/Inspector.jsx` | Details tab of the right panel |
 | Labelled commits `commit(next, label)` | `src/visual/shared/sync.js` `editLabel`, `deleteLabel` | Same |
 | Editor toolbar Undo/Redo buttons | each editor's `.palette` | **Removed**: undo/redo live in the top bar only (fixes v1 duplicate) |
 
@@ -102,12 +102,12 @@ The five editors and their contract port as-is (logic in TypeScript, new UI chro
 | v1 feature | v1 reference | v2 location | Change |
 |---|---|---|---|
 | Many diagrams in IndexedDB, one record each | `src/storage.js` (`newDiagram`, stores `diagrams`, `versions`) | Same schema (§7.3) | Typed; DB name `nautink` |
-| Diagram list: search title + content, pin, rename, duplicate, download, delete with undo | `src/Sidebar.jsx`, `src/workspace.js` | Diagrams panel from the rail (M3) | Adds type filter chips |
+| Diagram list: search title + content, pin, rename, duplicate, download, delete with undo | `src/Sidebar.jsx`, `src/workspace.js` | Sidebar | Adds type filter chips |
 | Auto titles | `src/workspace.js` `autoTitle` | Same | Also read titles from `pie title`, `gantt title` (v1 gap) |
 | Per-diagram code, chat, session, mode, positions | `src/App.jsx`, `src/storage.js` | Same | Chat draft kept per diagram (v1 gap) |
-| Version history: Claude snapshots, ⌘S named saves, before-restore, cap 50 | `src/storage.js` `addVersion`, `MAX_VERSIONS`; `src/History.jsx` | History panel from the rail; compare drawer (M5) | Viewing a version shows it on the canvas, read-only |
+| Version history: Claude snapshots, ⌘S named saves, before-restore, cap 50 | `src/storage.js` `addVersion`, `MAX_VERSIONS`; `src/History.jsx` | History in the right panel, from the title menu; compare drawer (M5) | Viewing a version shows it on the canvas, read-only |
 | Unified undo/redo, labelled steps, ⌘Z/⌘⇧Z/⌘Y | `src/editHistory.js`, `src/UndoRedo.jsx` | Top bar ↶ ↷ with step menu (M7) | None |
-| Import `.mmd`/`.md` by drop or picker | `src/workspace.js` `readDiagramFiles`, `src/App.jsx` drop overlay | Diagrams panel footer, drop overlay, first-run (M8) | None |
+| Import `.mmd`/`.md` by drop or picker | `src/workspace.js` `readDiagramFiles`, `src/App.jsx` drop overlay | New menu, sidebar footer, drop overlay, first-run (M8) | None |
 | JSON backup export/import | `src/storage.js` `exportAll`, `validateBackup`, `importAll` (`BACKUP_FORMAT`, `BACKUP_VERSION`) | Settings (M8) | Must import v1 backups (§8) |
 
 ### 3.6 Creation, export, chrome
@@ -116,10 +116,10 @@ The five editors and their contract port as-is (logic in TypeScript, new UI chro
 |---|---|---|---|
 | New diagram: 14 types, 19 starters (14 examples + 5 blanks for the visual types) | `src/templates.js`, `src/NewMenu.jsx` | Gallery dialog with categories (M6) | "Use example" and "Blank" per card |
 | Export: SVG, PNG (scale, transparent), copy image/SVG/code/Markdown/HTML embed, mermaid.live | `src/export.js`, `src/ExportMenu.jsx` | Export menu in top bar (M4) | None |
-| ⌘K command palette | `src/CommandPalette.jsx`, `src/App.jsx` `commands` | "Search or run…" in top bar | shadcn Command (cmdk) |
-| Status bar: type, validity, save state, counts, render time, model | `src/StatusBar.jsx` | Same footer (M1) | None |
+| ⌘K command palette | `src/CommandPalette.jsx`, `src/App.jsx` `commands` | Search button in top bar; in the sidebar on a phone | shadcn Command (cmdk) |
+| Status bar: type, validity, save state, counts, render time, model | `src/StatusBar.jsx` | Save state and "Invalid" in the top bar | **Removed** as a bar: counts and render time are gone |
 | Theme: system / light / dark | `src/App.jsx` `useTheme`, `index.html` bootstrap | Settings (M8) | None |
-| Resizable panes | `src/Splitter.jsx`, `src/App.jsx` `sizes` | Chat panel, side panels, code drawer, split divider | react-resizable-panels |
+| Resizable panes | `src/Splitter.jsx`, `src/App.jsx` `sizes` | Right panel, code drawer, split divider | react-resizable-panels |
 | Toasts | `src/Toast.jsx` | Sonner | None |
 
 ---
@@ -127,8 +127,8 @@ The five editors and their contract port as-is (logic in TypeScript, new UI chro
 ## 4. New in v2
 
 ### 4.1 Selection-aware prompts (M1)
-- Selecting nodes on the canvas shows a small floating prompt under the selection: "Ask Claude about these N…", plus a Group action.
-- The chat composer shows a chip for the selection ("2 nodes selected") that can be removed.
+- Selecting nodes on the canvas opens their fields in the Details tab, with the message box below them.
+- The message box shows a chip for the selection ("2 nodes selected") that can be removed.
 - The prompt sent to Claude includes the selected node ids and labels, with an instruction to limit changes to them and their direct links unless asked otherwise.
 - **Done when:** a prompt with a selection changes only the selected nodes in at least 9 of 10 scripted test prompts; the chip can be removed so the prompt applies to the whole diagram.
 
@@ -143,7 +143,7 @@ The five editors and their contract port as-is (logic in TypeScript, new UI chro
 - As Mermaid code streams, new nodes fade in on the canvas (Motion, under 150 ms). The canvas is read-only during streaming (as v1).
 
 ### 4.4 Split mode (M4)
-- Edit and Preview side by side with a resizable divider. Selection is mirrored between the two halves. Click-to-line works in the preview half.
+- Edit and the Mermaid render side by side (stacked on a phone) with a resizable divider. Selection is mirrored between the two halves. Click-to-line works in the render half.
 
 ### 4.5 First run and settings (M8)
 - Empty state: one prompt box with a diagram-type picker, example chips, and "start from" cards (blank, templates, import, from a codebase).
@@ -154,20 +154,25 @@ The five editors and their contract port as-is (logic in TypeScript, new UI chro
 ## 5. Layout and information architecture
 
 ```
-┌ Top bar 48 ─ logo / diagram title ▾ · saved │ Preview|Edit|Split · Code │ ↶ ↷ · ⌘K · Export ┐
-├ Rail 52 ┬ Panel (Chat 360 | Diagrams 296 | History 320) ┬ Canvas (flex) ┬ Code drawer 400–420 ┤
-│ Diagrams│                                                │  floating:    │  (optional)          │
-│ Chat    │                                                │  tools TL     │                      │
-│ History │                                                │  inspector TR │                      │
-│ Templates│                                               │  zoom BR      │                      │
-│ ⋮       │                                                │  prompt bar   │                      │
-│ Settings│                                                │  bottom-center│                      │
-└ Status bar 28 ─ type · validity · saved │ lines · versions · render ms ───────────────────────────┘
+┌ Sidebar 224 ──┬ Top bar 48 ─ title ▾ · saved │ View|Edit|Split · Code │ ↶ ↷ · ⌘K · panel · Export ┐
+│ logo          ├ Canvas (flex) ───────────────┬ Code drawer 400–420 ┬ Right panel 320 ─────────────┤
+│ New           │  floating:                   │  (optional)         │  Agent | Details             │
+│ Diagrams      │  tools TL                    │                     │  (or History, with Back)     │
+│  search       │  zoom BR                     │                     │                              │
+│  type filters │  prompt bar                  │                     │                              │
+│  list         │  bottom-center               │                     │                              │
+│ codebase      │                              │                     │                              │
+│ Settings      │                              │                     │  message box                 │
+└───────────────┴──────────────────────────────┴─────────────────────┴──────────────────────────────┘
 ```
 
-- One rail panel is open at a time (Chat, Diagrams or History). The panel collapses to give the canvas full width.
-- The floating prompt bar shows when the chat panel is closed (M3, M7), or under a selection (M1).
-- **Narrow windows (under 1024 px):** panels become overlays (Sheet) over the canvas; the code drawer becomes a bottom sheet.
+- The sidebar collapses to a 52 px strip of icons and remembers it.
+- The right panel shows one view at a time: Agent (the chat), Details (the fields of the selected shapes) or History, which opens from the title menu. It closes to give the canvas full width.
+- There is one message box. It sits at the bottom of Agent and Details; when neither is open, it floats over the canvas as the prompt bar.
+- The top bar shows the save state, and "Invalid" while the code does not parse; the canvas shows the parse error.
+- **Under 1180 px:** the right panel is a sheet over the canvas, closed on load; the code drawer is a bottom sheet.
+- **Under 768 px:** the sidebar is a sheet too, opened by a menu button in the top bar. The views get their own row, and Split stacks its two halves.
+- A fit keeps the diagram clear of every bar that floats over the canvas.
 - **Code-only types** (Gantt, pie, mindmap, …): Edit and Split are disabled with an explanation (M7).
 
 ---
@@ -193,7 +198,7 @@ Source of truth: the mockup values below, expressed as CSS variables mapped to s
 | `--faint` | `#5D6C7E` | `#8796A9` | Meta, placeholders (4.5:1 on every surface) |
 | `--accent-ink` (`--ring`) | `#00727F` | `#2FB6C4` | Selection, focus, active (the logo teal, deepened to pass 4.5:1) |
 | `--accent-ink-strong` | `#005A65` | `#9BE7EE` | Accent text on accent backgrounds |
-| `--accent-wash` | `#E2F3F5` | `#0D2B36` | Selected rail item, chips |
+| `--accent-wash` | `#E2F3F5` | `#0D2B36` | Selected item, chips |
 | `--selection-ring` | `#C4E7EB` | `#144B57` | 3 px halo around selected nodes |
 | `--success` / bg | `#1F6630` / `#E6F3E8` | `#8EDB94` / `#142B1A` | Added, valid |
 | `--destructive` / bg | `#B4362F` / `#FBEAE8` | `#F07A72` / `#2E1716` | Removed, errors, delete |
@@ -224,7 +229,7 @@ Rules: never use the accent for primary buttons (those use the ink fill). Contra
 
 ### 6.3 Spacing, size, radius, elevation
 - **Spacing:** 4 px grid. Panel padding 12–16. Gaps 4, 6, 8, 10, 12, 16.
-- **Bar heights:** top bar 48, rail 52 wide, status bar 28, panel headers 44.
+- **Bar heights:** top bar 48, panel headers 44. **Sidebar:** 224 wide, 52 collapsed.
 - **Control heights:** 32, compact 26–28.
 - **Radius:**
   - 6: controls
@@ -251,13 +256,13 @@ Rules: never use the accent for primary buttons (those use the ink fill). Contra
 
 | Need | Component |
 |---|---|
-| Rail, panels | Sidebar, Sheet (narrow) |
+| Sidebar, right panel | Resizable, Tabs, Sheet (narrow) |
 | Pane sizing, split | Resizable |
 | Palette | Command |
 | Menus (Export, title, undo steps, row actions) | DropdownMenu, ContextMenu |
-| Preview/Edit/Split, segmented controls | ToggleGroup |
+| View/Edit/Split, segmented controls | ToggleGroup |
 | Dialogs (New gallery, confirm) | Dialog, AlertDialog |
-| Inspector, settings | Popover, Card, Select, Switch, Slider |
+| Details fields, settings | Popover, Card, Select, Switch, Slider |
 | Tooltips | Tooltip |
 | Toasts | Sonner |
 | Lists | ScrollArea |
@@ -387,9 +392,9 @@ Keep v1's endpoints and Server-Sent Events (SSE), typed with Zod.
 | Phase | Scope | Exit criteria |
 |---|---|---|
 | 0. Foundations | Repo, tooling, CI, tokens, shadcn components, Storybook | Tokens match §6; CI green |
-| 1. Shell | Top bar, rail, panels, status bar, ⌘K, theme, resizable layout | M1/M3/M8 chrome matches mockups in light and dark |
+| 1. Shell | Top bar, sidebar, right panel, ⌘K, theme, resizable layout | M1/M3/M8 chrome matches mockups in light and dark |
 | 2. Core loop | Server bridge, chat streaming, auto-fix, Monaco drawer, preview canvas, click-to-line | §3.1–3.3 rows pass end-to-end |
-| 3. Workspace | Storage, diagrams panel, versions, history, undo, import/backup (v1 compatible) | §3.5 rows pass; v1 backup imports |
+| 3. Workspace | Storage, diagram list, versions, history, undo, import/backup (v1 compatible) | §3.5 rows pass; v1 backup imports |
 | 4. Editors | Port five editors to TS; Edit and Split modes; library and icons | §3.4 rows pass; round-trip suites green |
 | 5. AI-native | Selection prompts, review accept/reject, live build | §4 done criteria met |
 | 6. Polish and release | Accessibility audit, performance budgets, docs, notices, name | §9 and §10 met; v2.0 tag |

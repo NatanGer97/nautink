@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ErEditor } from './er-editor.tsx';
+import { DetailsHost } from '../canvas/details-host.tsx';
 import { agentEditingText } from '../read-only-reason.ts';
 import { requestSelection, useCanvasSelectionStore } from '../selection/canvas-selection.ts';
 import { SYNTAX_ERROR_REASON } from '../use-editor-core.ts';
@@ -42,6 +43,7 @@ function renderEditor(overrides: Partial<VisualEditorProps> = {}): {
   const view = render(
     <TooltipProvider>
       <ErEditor {...props} />
+      <DetailsHost />
     </TooltipProvider>,
   );
   return {
@@ -50,6 +52,7 @@ function renderEditor(overrides: Partial<VisualEditorProps> = {}): {
       view.rerender(
         <TooltipProvider>
           <ErEditor {...props} {...next} />
+          <DetailsHost />
         </TooltipProvider>,
       );
     },

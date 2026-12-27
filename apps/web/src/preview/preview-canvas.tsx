@@ -15,10 +15,11 @@ import { useChatStore } from '../chat/chat-store.ts';
 import { revealLineInCode } from '../code/code-reveal.ts';
 import { useViewedVersion } from '../history/viewed-version.ts';
 import { useIsDarkTheme } from '../lib/use-is-dark-theme.ts';
+import { useIsTopBarShown } from '../review/canvas-bars.ts';
 import { useLiveFade } from '../review/live-fade.ts';
 import { REVIEW_STAGE_CLASS, usePreviewReviewMarks } from '../review/preview-marks.ts';
 import { useIsReviewing, useShownCode, useStructuralReview } from '../review/use-review.ts';
-import { useFitInsets } from '../shell/use-fit-insets.ts';
+import { useIsPromptBarShown } from '../shell/use-prompt-bar-shown.ts';
 import { useUiStore } from '../state/ui-store.ts';
 import { useActiveDiagram } from '../workspace/use-workspace.ts';
 
@@ -129,6 +130,13 @@ export function revealShapeInCode(diagramId: string, code: string, target: Eleme
   }
 }
 
+/** Which bars float over the canvas now. */
+function useBarsKey(): string {
+  const isTopBarShown: boolean = useIsTopBarShown();
+  const isPromptBarShown: boolean = useIsPromptBarShown();
+  return `${String(isTopBarShown)}:${String(isPromptBarShown)}`;
+}
+
 function PreviewSurface({
   diagramId,
   code,
@@ -145,7 +153,7 @@ function PreviewSurface({
   const { viewportRef, stageRef, view, controller, handlers } = usePanZoom({
     svg,
     fitKey: diagramId,
-    insets: useFitInsets(),
+    barsKey: useBarsKey(),
     onShapeClick:
       onShapeClick ??
       ((target: Element): void => {

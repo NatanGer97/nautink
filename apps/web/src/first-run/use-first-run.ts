@@ -6,6 +6,13 @@ import { useWorkspaceStore } from '../workspace/use-workspace.ts';
 
 import type { RefObject } from 'react';
 
+/** The same answer outside React, for actions that depend on it. */
+export function isFirstRunShown(): boolean {
+  const { status, diagrams } = useWorkspaceStore.getState();
+  const { isDone } = useFirstRunStore.getState();
+  return !isDone && status === 'ready' && isUntouchedWorkspace(diagrams);
+}
+
 /**
  * True while the first-run screen shows (PRD §4.5): the workspace holds only the untouched blank
  * diagram of a first start, and the screen has not been left before. Once anything changes the

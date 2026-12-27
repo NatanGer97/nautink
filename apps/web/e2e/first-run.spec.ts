@@ -8,7 +8,7 @@ test('starts the first diagram from the first-run prompt', async ({ page }) => {
   await page.getByRole('radio', { name: 'Sequence' }).click();
   await page.getByLabel('Describe your diagram').fill('OAuth login with PKCE');
   await page.getByRole('button', { name: 'Create' }).click();
-  await expect(page.getByRole('complementary', { name: 'Chat' })).toBeVisible();
+  await expect(page.getByRole('complementary', { name: 'Agent' })).toBeVisible();
   await expect.poll(async () => readCode(page)).toBe('sequenceDiagram');
   await expect(page.getByRole('banner').getByText('Saved')).toBeVisible();
   await page.reload();

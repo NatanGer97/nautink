@@ -86,7 +86,11 @@ function StepMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild disabled={isHeld || entries.length <= 1}>
-        <IconButton label="Undo history" icon={<ChevronDown />} className="w-6 [&_svg]:size-3" />
+        <IconButton
+          label="Undo history"
+          icon={<ChevronDown />}
+          className="w-6 max-md:h-11 [&_svg]:size-3"
+        />
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="end"
@@ -143,6 +147,7 @@ export function UndoRedoControls(): ReactElement {
           label={next.undo === null ? 'Undo' : `Undo: ${next.undo}`}
           shortcut={shortcutLabel(SHORTCUTS.undo)}
           icon={<Undo2 />}
+          className="max-md:size-11"
           isDisabled={next.undo === null}
           onClick={undo}
         />
@@ -152,6 +157,7 @@ export function UndoRedoControls(): ReactElement {
         label={next.redo === null ? 'Redo' : `Redo: ${next.redo}`}
         shortcut={shortcutLabel(SHORTCUTS.redo)}
         icon={<Redo2 />}
+        className="max-md:size-11"
         isDisabled={next.redo === null}
         onClick={redo}
       />

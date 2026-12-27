@@ -47,7 +47,7 @@ describe('first run', () => {
     await renderFirstRun();
     expect(screen.getByRole('main', { name: 'Get started' })).toBeTruthy();
     expect(screen.queryByRole('main', { name: 'Canvas' })).toBeNull();
-    expect(useUiStore.getState().activePanel).toBeNull();
+    expect(useUiStore.getState().rightPanel).toBeNull();
   });
 
   it('starts the diagram from the prompt: type header, chat draft, chat open', async () => {
@@ -61,7 +61,7 @@ describe('first run', () => {
     expect(selectActiveStack(useWorkspaceStore.getState())?.entries.at(-1)?.label).toBe(
       'Started a er',
     );
-    expect(useUiStore.getState().activePanel).toBe('chat');
+    expect(useUiStore.getState().rightPanel).toBe('agent');
     expect(window.localStorage.getItem(FIRST_RUN_DONE_KEY)).toBe('1');
     expect(await screen.findByRole('main', { name: 'Canvas' })).toBeTruthy();
   });
@@ -83,13 +83,6 @@ describe('first run', () => {
     expect(useFirstRunStore.getState().isDone).toBe(true);
   });
 
-  it('leaves when a panel is opened from the rail', async () => {
-    const user = await renderFirstRun();
-    await user.click(screen.getByRole('button', { name: 'History' }));
-    expect(await screen.findByRole('complementary', { name: 'History' })).toBeTruthy();
-    expect(screen.getByRole('main', { name: 'Canvas' })).toBeTruthy();
-  });
-
   it('opens the gallery, and leaves once a template creates a diagram', async () => {
     const user = await renderFirstRun();
     await user.click(screen.getByRole('button', { name: /14 examples to adapt/ }));
@@ -105,7 +98,8 @@ describe('first run', () => {
     await user.click(screen.getByRole('button', { name: /^From a codebase/ }));
     expect(useUiStore.getState().isSettingsOpen).toBe(true);
     await user.keyboard('{Escape}');
-    await user.click(screen.getByRole('button', { name: /^Import/ }));
+    const main = screen.getByRole('main', { name: 'Get started' });
+    await user.click(within(main).getByRole('button', { name: /^Import/ }));
     await user.click(screen.getByRole('button', { name: 'Restore its backup.' }));
     await waitFor(() => {
       expect(pickFiles).toHaveBeenCalledTimes(2);
