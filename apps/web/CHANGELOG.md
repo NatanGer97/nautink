@@ -1,5 +1,48 @@
 # @nautink/web
 
+## 0.2.0
+
+### Minor Changes
+
+- 7837247: The right panel has two tabs, Agent and Details, over one message box. A selected shape's fields are now
+  in Details instead of floating over the diagram, and with nothing selected Details shows the diagram's
+  type, lines, versions and render time. The second message box under a selection and the status bar are
+  gone; the top bar says "Invalid" when the code does not parse.
+- 7837247: New app frame. The icon rail is replaced by a labelled left sidebar with New, your diagrams and
+  Settings; it collapses to icons. Chat is now the Agent panel, on the right of the canvas. The diagram
+  title opens a menu with rename, version history, duplicate and delete. A diagram with a change waiting
+  for review is marked in the list.
+- 7837247: Nautink works on phones and tablets: the sidebar is a sheet behind a menu button on a phone, Split stacks
+  its two halves, and the right panel is a sheet under 1180 px. Fitting a diagram now keeps it clear of every
+  floating bar, and closing a sheet gives the focus back to the button that opened it.
+  
+  Fixed: in Edit, the zoom, fit and focus buttons did not react to clicks.
+- 7837247: The sidebar runs the full height of the window, with the logo at the top and the connected codebase above
+  Settings. The top bar beside it is simpler: search is an icon button, and Preview is now called View. A
+  long title is cut before any other control.
+- 3b1e58e: Take the Plan Canvas and its MCP server out of the app until they are tested in real use: the
+  `nautink mcp` and `nautink skill` commands, the `/api/plans/*` routes, `~/.nautink/server.json`, and
+  the plans in the diagrams panel. The code is kept on the `experimental/plan-canvas` branch (ADR-007).
+  Plan folders already written to a repo are plain files and stay as they are.
+
+### Patch Changes
+
+- 7cdc837: Group source files by domain. The server splits into `agents/`, `chat/`, `info/`, `repo/`,
+  `folder/`, `plan/`, `mcp/` and `http/`; the web app's `workspace/` into `store/`, `actions/`, `undo/`, `commands/`
+  and `title/`; `@nautink/storage` into `db/`, `diagrams/`, `versions/` and `backup/`; `@nautink/visual-core`
+  into `contract/`, `canvas/`, `text/` and `icons/`. Both packages now list their exports explicitly, so
+  every import path stays the same. No behavior change.
+- e678beb: When an open diagram's `.md` or `.mmd` file changes on disk and the diagram has no edits of its own,
+  Nautink still reloads it by itself, and now also says so: a notice like "checkout.mmd was updated on
+  disk. Showing the new version." When both sides changed, the existing conflict dialog asks, as before.
+- Updated dependencies [3b1e58e]
+- Updated dependencies [7cdc837]
+  - @nautink/contracts@0.2.0
+  - @nautink/storage@0.2.0
+  - @nautink/visual-core@0.2.0
+  - @nautink/editors@0.2.0
+  - @nautink/ui@0.2.0
+
 ## 0.1.0
 
 ### Minor Changes
