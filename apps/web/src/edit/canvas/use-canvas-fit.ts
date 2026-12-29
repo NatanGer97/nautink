@@ -1,4 +1,4 @@
-import { useNodesInitialized, useReactFlow, useStore, useStoreApi } from '@xyflow/react';
+import { useNodesInitialized, useReactFlow, useStoreApi } from '@xyflow/react';
 import { useEffect, useEffectEvent, useState } from 'react';
 
 import { NO_INSETS } from '../../lib/fit-insets.ts';
@@ -59,8 +59,8 @@ export function useFitNow(): (duration?: number) => void {
  * Fits whenever `fitRequest` grows (first open, a full layout, Auto layout), once React Flow has
  * measured every node: a fit before that has no sizes to fit and leaves the view where it was.
  * The first fit is instant. Opening or closing chat later does not move the view. Returns true
- * once the first fit ran, or while there is nothing to fit, so the canvas can stay hidden until
- * the diagram is where it belongs.
+ * once the first fit ran, so the canvas can stay hidden until the diagram is where it belongs. An
+ * empty canvas is not fitted: its shapes may still be loading, and they would show before the fit.
  */
 export function useFitOnRequest(fitRequest: number): boolean {
   const fitNow: (duration?: number) => void = useFitNow();
@@ -72,8 +72,7 @@ export function useFitOnRequest(fitRequest: number): boolean {
     setFittedRequest(fitRequest);
   });
   useEffect(() => (isDue ? onNextFrame(fit) : undefined), [isDue]);
-  const isEmpty: boolean = useStore((state) => state.nodes.length === 0);
-  return fitRequest === 0 || fittedRequest > 0 || isEmpty;
+  return fittedRequest > 0;
 }
 
 /** Runs `run` on the next frame; the returned function cancels it. */
