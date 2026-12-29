@@ -1,5 +1,17 @@
 # @nautink/web
 
+## 0.2.1
+
+### Patch Changes
+
+- 6ff2ef7: Fixed: after a reload in Edit, the diagram could show in the wrong place for a moment and then jump to
+  fit. It now shows only once it is fitted.
+- @nautink/contracts@0.2.1
+  - @nautink/editors@0.2.1
+  - @nautink/storage@0.2.1
+  - @nautink/ui@0.2.1
+  - @nautink/visual-core@0.2.1
+
 ## 0.2.0
 
 ### Minor Changes
