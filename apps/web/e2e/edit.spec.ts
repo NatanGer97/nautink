@@ -11,7 +11,7 @@ import {
   switchView,
 } from './helpers.ts';
 
-import type { CDPSession, Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 const FLOW = 'flowchart TD\n  A[Start] --> B[Check]\n  B --> C[Done]\n';
 
@@ -27,6 +27,28 @@ async function openInEdit(page: Page, code: string = FLOW): Promise<void> {
   await expect(canvasNode(page, 'A')).toBeVisible();
   // The first fit animates for 250 ms; let it settle before measuring or dragging.
   await page.waitForTimeout(400);
+}
+
+/**
+ * Makes the shapes appear well after the empty canvas on the next load, as on a slow machine: the
+ * editor places them once it has read their saved positions.
+ */
+async function delaySavedPositions(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const DELAY_MS = 500;
+    const read = Reflect.get<IDBObjectStore, 'get'>(IDBObjectStore.prototype, 'get');
+    IDBObjectStore.prototype.get = function (query: IDBValidKey | IDBKeyRange): IDBRequest {
+      const request: IDBRequest = read.call(this, query);
+      if (this.name === 'positions') {
+        const listen = request.addEventListener.bind(request);
+        const listenLate = (type: string, listener: () => void): void => {
+          listen(type, () => setTimeout(listener, DELAY_MS));
+        };
+        Object.assign(request, { addEventListener: listenLate });
+      }
+      return request;
+    };
+  });
 }
 
 test.describe('canvas views', () => {
@@ -64,17 +86,14 @@ test.describe('canvas views', () => {
 
   test('shows the diagram already fitted after a reload, with no jump', async ({ page }) => {
     await openInEdit(page);
-    // The jump needs a gap between the empty canvas and its shapes; a slow machine always has one.
-    const devtools: CDPSession = await page.context().newCDPSession(page);
-    await devtools.send('Emulation.setCPUThrottlingRate', { rate: 6 });
+    await delaySavedPositions(page);
     // Record the view on every frame of the reload: once the canvas shows, it must not move.
     await page.addInitScript(() => {
       const frames: string[] = [];
       Object.assign(window, { fitFrames: frames });
       const record = (): void => {
         const viewport: HTMLElement | null = document.querySelector('.react-flow__viewport');
-        const hasNodes: boolean = document.querySelector('.react-flow__node') !== null;
-        if (viewport !== null && hasNodes && getComputedStyle(viewport).opacity !== '0') {
+        if (viewport !== null && getComputedStyle(viewport).opacity !== '0') {
           frames.push(viewport.style.transform);
         }
         requestAnimationFrame(record);
