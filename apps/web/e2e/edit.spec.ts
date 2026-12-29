@@ -11,7 +11,7 @@ import {
   switchView,
 } from './helpers.ts';
 
-import type { Page } from '@playwright/test';
+import type { CDPSession, Page } from '@playwright/test';
 
 const FLOW = 'flowchart TD\n  A[Start] --> B[Check]\n  B --> C[Done]\n';
 
@@ -64,6 +64,9 @@ test.describe('canvas views', () => {
 
   test('shows the diagram already fitted after a reload, with no jump', async ({ page }) => {
     await openInEdit(page);
+    // The jump needs a gap between the empty canvas and its shapes; a slow machine always has one.
+    const devtools: CDPSession = await page.context().newCDPSession(page);
+    await devtools.send('Emulation.setCPUThrottlingRate', { rate: 6 });
     // Record the view on every frame of the reload: once the canvas shows, it must not move.
     await page.addInitScript(() => {
       const frames: string[] = [];
